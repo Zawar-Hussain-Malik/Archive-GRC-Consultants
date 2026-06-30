@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+class Client extends Model
+{
+    public const STATUSES = ['prospect', 'active', 'on_hold', 'completed', 'archived'];
+
+    public const STATUS_LABELS = [
+        'prospect' => 'Prospect',
+        'active' => 'Active',
+        'on_hold' => 'On hold',
+        'completed' => 'Completed',
+        'archived' => 'Archived',
+    ];
+
+    protected $fillable = [
+        'reference',
+        'company',
+        'contact_name',
+        'email',
+        'phone',
+        'website',
+        'industry',
+        'location',
+        'status',
+        'owner',
+        'source',
+        'standards',
+        'tags',
+        'notes',
+        'last_contact_at',
+        'next_review_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'standards' => 'array',
+            'tags' => 'array',
+            'last_contact_at' => 'datetime',
+            'next_review_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Client $client): void {
+            if (! $client->reference) {
+                $client->reference = static::newReference();
+            }
+        });
+    }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(ClientContact::class);
+    }
+
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class);
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (! $search) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $inner) use ($search): void {
+            $like = "%{$search}%";
+            $inner
+                ->where('reference', 'like', $like)
+                ->orWhere('company', 'like', $like)
+                ->orWhere('contact_name', 'like', $like)
+                ->orWhere('email', 'like', $like)
+                ->orWhere('industry', 'like', $like)
+                ->orWhere('standards', 'like', $like);
+        });
+    }
+
+    public static function newReference(): string
+    {
+        do {
+            $reference = 'CLI-'.now()->format('Y').'-'.Str::upper(Str::random(5));
+        } while (static::where('reference', $reference)->exists());
+
+        return $reference;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? ucfirst($this->status);
+    }
+}
