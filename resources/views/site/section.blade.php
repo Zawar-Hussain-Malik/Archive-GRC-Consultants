@@ -46,7 +46,7 @@
                     @if (!empty($section['eyebrow']))
                         <p class="eyebrow">{{ $section['eyebrow'] }}</p>
                     @endif
-                    @if (!empty($section['title']))
+                    @if (!empty($section['title']) && empty($suppressTitle))
                         <h2 class="section-title">{{ $section['title'] }}</h2>
                     @endif
                     <div class="prose">{!! $section['html'] ?? '' !!}</div>
@@ -220,6 +220,13 @@
                 @break
 
             @case('contactForm')
+                @php
+                    $frameworkOptions = \App\Models\Enquiry::FRAMEWORK_OPTIONS;
+                    $serviceOptions = \App\Models\Enquiry::SERVICE_OPTIONS;
+                    $companySizeOptions = \App\Models\Enquiry::COMPANY_SIZE_OPTIONS;
+                    $complianceStateOptions = \App\Models\Enquiry::COMPLIANCE_STATE_OPTIONS;
+                    $needDriverOptions = \App\Models\Enquiry::NEED_DRIVER_OPTIONS;
+                @endphp
                 <div class="contact-section">
                     <div>
                         <p class="eyebrow">Contact</p>
@@ -248,10 +255,47 @@
                             <input name="company" value="{{ old('company') }}">
                         </label>
                         <label>
+                            <span>Framework</span>
+                            <select name="framework">
+                                <option value="">Select framework</option>
+                                @foreach ($frameworkOptions as $framework)
+                                    <option value="{{ $framework }}" @selected(old('framework') === $framework)>{{ $framework }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
                             <span>Service</span>
                             <select name="service">
-                                @foreach ($section['serviceOptions'] ?? [] as $service)
+                                <option value="">Select service</option>
+                                @foreach ($serviceOptions as $service)
                                     <option value="{{ $service }}" @selected(old('service') === $service)>{{ $service }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>Company size</span>
+                            <select name="company_size">
+                                <option value="">Select company size</option>
+                                @foreach ($companySizeOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('company_size') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>Current compliance state</span>
+                            <select name="current_compliance_state">
+                                <option value="">Select current state</option>
+                                @foreach ($complianceStateOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('current_compliance_state') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>What's driving the need?</span>
+                            <select name="need_driver">
+                                <option value="">Select driver</option>
+                                @foreach ($needDriverOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('need_driver') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </label>

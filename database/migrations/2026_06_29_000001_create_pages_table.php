@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('slug')->unique();
-            $table->enum('template', ['standard', 'landing', 'article'])->default('standard');
+            $table->string('template')->default('standard');
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft')->index();
             $table->json('seo')->nullable();
             $table->json('sections')->nullable();

@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class AuthController extends Controller
+{
+    public function showLogin(): View|RedirectResponse
+    {
+        if (Auth::guard('client')->check()) {
+            return redirect('/portal/dashboard');
+        }
+
+        return view('portal.login');
+    }
+
+    public function login(LoginRequest $request): RedirectResponse
+    {
+        $credentials = [
+            'email' => $request->validated('email'),
+            'password' => $request->validated('password'),
+            'is_active' => true,
+        ];
+
+        if (! Auth::guard('client')->attempt($credentials, $request->boolean('remember'))) {
+            return back()
+                ->withErrors(['email' => 'Invalid email or password.'])
+                ->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended('/portal/dashboard');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::guard('client')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('portal.login');
+    }
+}

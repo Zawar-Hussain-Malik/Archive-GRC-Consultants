@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services Concept 2 | Archive GRC Consultants</title>
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body class="prototype-shell">
+  <div class="cursor-orb" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AG</span>
+        <span class="brand-text">
+          <strong>Archive GRC</strong>
+          <small>Consultants</small>
+        </span>
+      </a>
+      <button class="menu-button" type="button" data-menu-button aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="lab-nav" data-lab-nav aria-label="Prototype navigation">
+        <a href="homepage-1.html">Home 1</a>
+        <a href="homepage-2.html">Home 2</a>
+        <a href="services-1.html">Services 1</a>
+        <a href="services-2.html" aria-current="page">Services 2</a>
+        <a href="standards-1.html">Standards 1</a>
+        <a href="standards-2.html">Standards 2</a>
+      </nav>
+      <div class="lab-actions">
+        <a class="button button--secondary" href="index.html">Gallery</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container ops-board">
+        <div class="hero-copy">
+          <p class="eyebrow">Services concept 2</p>
+          <h1 class="hero-title">A service page that feels like an operations board.</h1>
+          <p class="hero-body">This direction is denser and more work-focused. It still feels interactive, but the visual metaphor is a live compliance workspace where actions, evidence, and review stages move forward.</p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#maturity">Use maturity selector</a>
+            <a class="button button--secondary" href="#matrix">Compare outputs</a>
+          </div>
+        </div>
+
+        <div class="ops-screen tilt-card" aria-label="Compliance operations board">
+          <div class="ops-toolbar"><span></span><span></span><span></span></div>
+          <div class="ops-lanes">
+            <section class="ops-lane">
+              <strong>Review</strong>
+              <article class="ops-ticket">Evidence request list</article>
+              <article class="ops-ticket">Framework gap notes</article>
+              <article class="ops-ticket">Risk owners</article>
+            </section>
+            <section class="ops-lane">
+              <strong>Build</strong>
+              <article class="ops-ticket">Policy refresh</article>
+              <article class="ops-ticket">Register cleanup</article>
+              <article class="ops-ticket">Training record map</article>
+            </section>
+            <section class="ops-lane">
+              <strong>Assure</strong>
+              <article class="ops-ticket">Internal audit plan</article>
+              <article class="ops-ticket">Corrective actions</article>
+              <article class="ops-ticket">Maintenance rhythm</article>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="maturity" data-reveal>
+      <div class="container ops-board">
+        <article class="lab-card maturity-panel tilt-card" data-maturity-panel>
+          <p class="eyebrow" data-maturity-meta></p>
+          <div class="maturity-stage">
+            <strong data-maturity-title></strong>
+            <p data-maturity-body></p>
+          </div>
+          <input type="range" min="0" max="5" value="0" data-maturity-range aria-label="Service maturity stage">
+          <div class="chip-row">
+            <span class="chip">Discover</span>
+            <span class="chip">Structure</span>
+            <span class="chip">Build</span>
+            <span class="chip">Test</span>
+            <span class="chip">Support</span>
+            <span class="chip">Maintain</span>
+          </div>
+        </article>
+
+        <div>
+          <p class="eyebrow">Interactive service fit</p>
+          <h2 class="section-title">Let the visitor slide through the compliance lifecycle.</h2>
+          <p class="section-intro">This is a more playful version of the services overview. The slider makes the page feel responsive while the copy stays precise enough for real buyers.</p>
+          <div class="button-row">
+            <a class="button button--primary" href="#">Start at this stage</a>
+            <a class="button button--secondary" href="services-1.html">Compare concept 1</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="matrix" data-reveal>
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Output comparison</p>
+          <h2 class="section-title">Compare services by what the client receives.</h2>
+          <p class="section-intro">A matrix can stay compact and practical while avoiding a bland service-card wall.</p>
+        </div>
+
+        <div class="service-matrix">
+          <div class="matrix-head">Service</div>
+          <div class="matrix-head">Best for</div>
+          <div class="matrix-head">What happens</div>
+          <div class="matrix-head">Output</div>
+
+          <div><strong>Gap Assessment</strong></div>
+          <div>Unclear current state</div>
+          <div>Review documents, records, and practices</div>
+          <div>Gap list and action plan</div>
+
+          <div><strong>Implementation</strong></div>
+          <div>System needs building</div>
+          <div>Create documents, registers, roles, routines</div>
+          <div>Working management system</div>
+
+          <div><strong>Internal Audit</strong></div>
+          <div>Readiness needs testing</div>
+          <div>Check evidence and interview owners</div>
+          <div>Findings and corrective actions</div>
+
+          <div><strong>Maintenance</strong></div>
+          <div>Certified system needs rhythm</div>
+          <div>Review records, actions, updates, audits</div>
+          <div>Evidence health checks</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" data-reveal>
+      <div class="container evidence-stack">
+        <div>
+          <p class="eyebrow">Visual direction</p>
+          <h2 class="section-title">Designed for repeated scanning.</h2>
+          <p class="section-intro">For a service hub, this layout can be more operational and less illustrative. It suits a buyer who wants to quickly understand fit, scope, and deliverables.</p>
+        </div>
+        <figure class="visual-photo tilt-card">
+          <img src="../assets/images/iso-blueprint-hero.png" alt="Compliance workspace with process map and records">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section--dark" data-reveal>
+      <div class="container cta-panel">
+        <div>
+          <p class="eyebrow">Services CTA</p>
+          <h2>Send the current state. Get the right starting point.</h2>
+          <p>This concept makes the services page feel like a diagnostic tool without needing a complex backend workflow yet.</p>
+        </div>
+        <a class="button button--dark" href="#">Request service guidance</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container">
+      <span>Services concept 2: Operations Board</span>
+      <a href="standards-1.html">Next concept</a>
+    </div>
+  </footer>
+
+  <script src="prototype.js"></script>
+</body>
+</html>

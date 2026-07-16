@@ -17,12 +17,53 @@
         <input name="phone" value="{{ old('phone', $enquiry->phone ?? '') }}">
     </label>
     <label>
+        <span>Framework</span>
+        <select name="framework">
+            <option value="">Not specified</option>
+            @foreach ($frameworkOptions as $framework)
+                <option value="{{ $framework }}" @selected(old('framework', $enquiry->framework ?? '') === $framework)>{{ $framework }}</option>
+            @endforeach
+        </select>
+    </label>
+    <label>
         <span>Service</span>
-        <input name="service" value="{{ old('service', $enquiry->service ?? 'ISO 9001') }}">
+        <select name="service">
+            <option value="">Not specified</option>
+            @foreach ($serviceOptions as $service)
+                <option value="{{ $service }}" @selected(old('service', $enquiry->service ?? '') === $service)>{{ $service }}</option>
+            @endforeach
+        </select>
     </label>
     <label>
         <span>Source</span>
-        <input name="source" value="{{ old('source', $enquiry->source ?? 'Portal') }}">
+        <input name="source" value="{{ old('source', $enquiry->source ?? 'Manual') }}">
+    </label>
+    <label>
+        <span>Company size</span>
+        <select name="company_size">
+            <option value="">Not specified</option>
+            @foreach ($companySizeOptions as $value => $label)
+                <option value="{{ $value }}" @selected(old('company_size', $enquiry->company_size ?? '') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </label>
+    <label>
+        <span>Current compliance state</span>
+        <select name="current_compliance_state">
+            <option value="">Not specified</option>
+            @foreach ($complianceStateOptions as $value => $label)
+                <option value="{{ $value }}" @selected(old('current_compliance_state', $enquiry->current_compliance_state ?? '') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </label>
+    <label>
+        <span>Need driver</span>
+        <select name="need_driver">
+            <option value="">Not specified</option>
+            @foreach ($needDriverOptions as $value => $label)
+                <option value="{{ $value }}" @selected(old('need_driver', $enquiry->need_driver ?? '') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
     </label>
     <label>
         <span>Status</span>
@@ -39,10 +80,6 @@
                 <option value="{{ $priority }}" @selected(old('priority', $enquiry->priority ?? 'medium') === $priority)>{{ ucfirst($priority) }}</option>
             @endforeach
         </select>
-    </label>
-    <label>
-        <span>Assigned to</span>
-        <input name="assignee" value="{{ old('assignee', $enquiry->assignee ?? auth()->user()->name) }}">
     </label>
     <label>
         <span>Next action</span>

@@ -16,6 +16,11 @@ class UpdateEnquiryRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'framework' => ['nullable', 'required_without:service', Rule::in(Enquiry::FRAMEWORK_OPTIONS)],
+            'service' => ['nullable', 'required_without:framework', Rule::in(Enquiry::SERVICE_OPTIONS)],
+            'company_size' => ['nullable', Rule::in(array_keys(Enquiry::COMPANY_SIZE_OPTIONS))],
+            'current_compliance_state' => ['nullable', Rule::in(array_keys(Enquiry::COMPLIANCE_STATE_OPTIONS))],
+            'need_driver' => ['nullable', Rule::in(array_keys(Enquiry::NEED_DRIVER_OPTIONS))],
             'status' => ['required', Rule::in(Enquiry::STATUSES)],
             'priority' => ['required', Rule::in(Enquiry::PRIORITIES)],
             'assignee' => ['nullable', 'string', 'max:255'],

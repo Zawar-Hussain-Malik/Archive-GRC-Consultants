@@ -71,7 +71,7 @@
                     @forelse ($dueFollowUps as $request)
                         <a href="{{ route('admin.requests.show', $request) }}">
                             <strong>{{ $request->company ?: $request->name }}</strong>
-                            <span>{{ $request->service }} - {{ optional($request->next_action_at)->diffForHumans() }}</span>
+                            <span>{{ $request->focusLabel() }} - {{ optional($request->next_action_at)->diffForHumans() }}</span>
                         </a>
                     @empty
                         <p class="portal-empty">No follow-ups are overdue.</p>
@@ -94,6 +94,7 @@
                         <tr>
                             <th>Reference</th>
                             <th>Client</th>
+                            <th>Framework</th>
                             <th>Service</th>
                             <th>Status</th>
                             <th>Received</th>
@@ -104,7 +105,8 @@
                             <tr>
                                 <td><a href="{{ route('admin.requests.show', $request) }}">{{ $request->reference }}</a></td>
                                 <td>{{ $request->company ?: $request->name }}</td>
-                                <td>{{ $request->service }}</td>
+                                <td>{{ $request->framework ?: 'Not specified' }}</td>
+                                <td>{{ $request->service ?: 'Not specified' }}</td>
                                 <td><span class="status-pill status-pill--{{ $request->status }}">{{ $request->statusLabel() }}</span></td>
                                 <td>{{ $request->created_at->diffForHumans() }}</td>
                             </tr>

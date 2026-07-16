@@ -9,18 +9,24 @@
         <meta name="description" content="@yield('meta_description')">
     @endif
     <link rel="preload" as="image" href="{{ asset('assets/images/iso-blueprint-hero.png') }}">
-    <link rel="stylesheet" href="{{ asset('assets/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
+    @unless(View::hasSection('prototype_design'))
+        <link rel="stylesheet" href="{{ asset('assets/site-refresh.css') }}">
+    @endunless
+    <link rel="stylesheet" href="{{ asset('assets/site-corporate.css') }}?v={{ filemtime(public_path('assets/site-corporate.css')) }}">
+    @stack('styles')
+    <link rel="stylesheet" href="{{ asset('assets/site-motion.css') }}?v={{ filemtime(public_path('assets/site-motion.css')) }}">
 </head>
-<body>
+<body class="@yield('body_class')">
     <div class="site-shell">
         <header class="site-header">
             <div class="nav-shell">
                 <div class="container site-header__inner">
                     <a class="brand" href="{{ route('site.home') }}">
-                        <span class="brand-mark">ISO</span>
+                        <span class="brand-mark">AG</span>
                         <span class="brand-text">
-                            <strong>ISO Pro</strong>
-                            <small>Consulting Services</small>
+                            <strong>Archive GRC</strong>
+                            <small>Consultants</small>
                         </span>
                     </a>
 
@@ -30,15 +36,38 @@
 
                     <nav class="site-nav" data-site-nav aria-label="Primary navigation">
                         <a href="{{ route('site.home') }}">Home</a>
-                        <a href="{{ route('site.page', 'services') }}">ISO Consulting</a>
+                        <details class="nav-dropdown">
+                            <summary>Frameworks</summary>
+                            <div class="nav-dropdown__menu">
+                                <a href="{{ route('site.standards') }}">Frameworks overview</a>
+                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-9001']) }}">ISO 9001</a>
+                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-14001']) }}">ISO 14001</a>
+                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-45001']) }}">ISO 45001</a>
+                                <a href="{{ route('site.page', ['slug' => 'frameworks/ndis-practice-standards']) }}">NDIS Practice Standards</a>
+                                <a href="{{ route('site.page', ['slug' => 'frameworks/aged-care-quality-standards']) }}">Aged Care Quality Standards</a>
+                            </div>
+                        </details>
+                        <details class="nav-dropdown">
+                            <summary>Services</summary>
+                            <div class="nav-dropdown__menu">
+                                <a href="{{ route('site.page', 'services') }}">Services overview</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/gap-assessment']) }}">Gap Assessment</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/risk-documentation']) }}">Risk Documentation</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/implementation-support']) }}">Implementation Support</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/internal-audit']) }}">Internal Audit</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/certification-audit-support']) }}">Certification Audit Support</a>
+                                <a href="{{ route('site.page', ['slug' => 'services/ongoing-maintenance']) }}">Ongoing Maintenance</a>
+                            </div>
+                        </details>
+                        <a href="{{ route('site.page', 'case-studies') }}">Case Studies</a>
+                        <a href="{{ route('site.page', 'insights') }}">Insights</a>
                         <a href="{{ route('site.page', 'about-us') }}">About Us</a>
-                        <a href="{{ route('site.page', 'news-and-blogs') }}">News and Blog</a>
                         <a href="{{ route('site.page', 'contact-us') }}">Contact</a>
                     </nav>
 
                     <div class="header-actions">
                         <a class="header-link" href="{{ route('login') }}">Portal</a>
-                        <a class="header-cta" href="{{ route('site.page', 'contact-us') }}">Get Certified</a>
+                        <a class="header-cta" href="{{ route('site.page', 'contact-us') }}">Book a call</a>
                     </div>
                 </div>
             </div>
@@ -53,39 +82,37 @@
         </main>
 
         <footer class="site-footer">
-            <div class="container footer-grid">
+            <div class="container footer-grid footer-grid--minimal">
                 <div class="footer-brand">
-                    <strong>ISO Pro Solutions</strong>
-                    <p>Blue-white clarity for ISO consulting, management systems, audit readiness, and ongoing compliance support.</p>
+                    <strong>Archive GRC Consultants</strong>
+                    <p>Practical governance, risk, compliance, and audit-readiness systems your team can explain.</p>
+                    <div class="footer-contact-links" aria-label="Office telephone numbers">
+                        <a href="tel:+610289359472">Sydney (+61) 02 8935 9472</a>
+                        <a href="tel:+610391908986">Melbourne (+61) 03 9190 8986</a>
+                        <a href="tel:+610737269590">Brisbane (+61) 07 3726 9590</a>
+                    </div>
                 </div>
-                <div>
-                    <h3>Pages</h3>
-                    <a href="{{ route('site.home') }}">Home</a>
-                    <a href="{{ route('site.page', 'services') }}">ISO Consulting</a>
-                    <a href="{{ route('site.page', 'about-us') }}">About Us</a>
-                    <a href="{{ route('site.page', 'news-and-blogs') }}">News and Blog</a>
-                </div>
-                <div>
-                    <h3>Consulting</h3>
-                    <a href="{{ route('site.page', 'services') }}">Implementation Planning</a>
-                    <a href="{{ route('site.page', 'services') }}">Gap Assessment</a>
-                    <a href="{{ route('site.page', 'services') }}">Internal Audits</a>
-                    <a href="{{ route('site.page', 'services') }}">System Maintenance</a>
-                </div>
-                <div>
-                    <h3>Contact Us</h3>
-                    <a href="tel:+610289359472">Sydney (+61) 02 8935 9472</a>
-                    <a href="tel:+610391908986">Melbourne (+61) 03 9190 8986</a>
-                    <a href="tel:+610737269590">Brisbane (+61) 07 3726 9590</a>
-                    <a href="{{ route('site.page', 'contact-us') }}">Send an Enquiry</a>
+                <div class="footer-navigation">
+                    <h3>Navigate</h3>
+                    <div class="footer-link-list">
+                        <a href="{{ route('site.home') }}">Home</a>
+                        <a href="{{ route('site.page', 'services') }}">Services</a>
+                        <a href="{{ route('site.standards') }}">Frameworks</a>
+                        <a href="{{ route('site.page', 'case-studies') }}">Case Studies</a>
+                        <a href="{{ route('site.page', 'insights') }}">Insights</a>
+                        <a href="{{ route('site.page', 'about-us') }}">About</a>
+                        <a href="{{ route('site.page', 'contact-us') }}">Contact</a>
+                        <a href="{{ route('login') }}">Portal</a>
+                    </div>
                 </div>
             </div>
             <div class="container footer-bottom">
-                <span>&copy; {{ now()->year }} ISO Pro Solutions. All rights reserved.</span>
+                <span>&copy; {{ now()->year }} Archive GRC Consultants. All rights reserved.</span>
                 <span>Designed for calm, audit-ready momentum.</span>
             </div>
         </footer>
     </div>
-    <script src="{{ asset('assets/app.js') }}" defer></script>
+    <script src="{{ asset('assets/app.js') }}?v={{ filemtime(public_path('assets/app.js')) }}" defer></script>
+    @stack('scripts')
 </body>
 </html>

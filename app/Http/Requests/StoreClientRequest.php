@@ -26,6 +26,7 @@ class StoreClientRequest extends FormRequest
             'status' => ['required', Rule::in(Client::STATUSES)],
             'owner' => ['nullable', 'string', 'max:255'],
             'source' => ['nullable', 'string', 'max:255'],
+            'case_study_candidate' => ['nullable', 'boolean'],
             'standards' => ['nullable', 'string', 'max:1000'],
             'tags' => ['nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:10000'],

@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Client extends Model
 {
+    use SoftDeletes;
+
     public const STATUSES = ['prospect', 'active', 'on_hold', 'completed', 'archived'];
 
     public const STATUS_LABELS = [
@@ -31,6 +34,7 @@ class Client extends Model
         'status',
         'owner',
         'source',
+        'case_study_candidate',
         'standards',
         'tags',
         'notes',
@@ -43,6 +47,7 @@ class Client extends Model
         return [
             'standards' => 'array',
             'tags' => 'array',
+            'case_study_candidate' => 'boolean',
             'last_contact_at' => 'datetime',
             'next_review_at' => 'datetime',
         ];
@@ -65,6 +70,16 @@ class Client extends Model
     public function enquiries(): HasMany
     {
         return $this->hasMany(Enquiry::class);
+    }
+
+    public function engagements(): HasMany
+    {
+        return $this->hasMany(Engagement::class)->latest('updated_at');
+    }
+
+    public function clientUsers(): HasMany
+    {
+        return $this->hasMany(ClientUser::class);
     }
 
     public function scopeSearch(Builder $query, ?string $search): Builder

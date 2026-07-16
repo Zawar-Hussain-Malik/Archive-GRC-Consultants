@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homepage Concept 1 | Archive GRC Consultants</title>
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body class="prototype-shell concept-home-one">
+  <div class="cursor-orb" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AG</span>
+        <span class="brand-text">
+          <strong>Archive GRC</strong>
+          <small>Consultants</small>
+        </span>
+      </a>
+      <button class="menu-button" type="button" data-menu-button aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="lab-nav" data-lab-nav aria-label="Prototype navigation">
+        <a href="homepage-1.html" aria-current="page">Home 1</a>
+        <a href="homepage-2.html">Home 2</a>
+        <a href="services-1.html">Services 1</a>
+        <a href="services-2.html">Services 2</a>
+        <a href="standards-1.html">Standards 1</a>
+        <a href="standards-2.html">Standards 2</a>
+      </nav>
+      <div class="lab-actions">
+        <a class="button button--secondary" href="index.html">Gallery</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <canvas class="network-canvas" data-network-canvas="dense" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Homepage concept 1</p>
+          <h1 class="hero-title">Audit readiness that feels guided, visible, and calm.</h1>
+          <p class="hero-body">Archive GRC Consultants helps organisations turn scattered documents, unclear risks, and deadline pressure into practical management systems with evidence the team can explain.</p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#starting-points">Plan a consultation</a>
+            <a class="button button--secondary" href="services-1.html">Explore services</a>
+          </div>
+        </div>
+
+        <div class="hero-visual tilt-card">
+          <div class="radar" aria-hidden="true"></div>
+          <figure class="visual-photo">
+            <img src="../assets/images/iso-blueprint-hero.png" alt="Consultant reviewing a compliance process map and checklist">
+          </figure>
+          <div class="cockpit-panel">
+            <div class="cockpit-panel__top">
+              <strong>Readiness signal</strong>
+              <span class="pulse-dot" aria-hidden="true"></span>
+            </div>
+            <div class="metric-ribbon">
+              <span><strong>5</strong> frameworks</span>
+              <span><strong>6</strong> service paths</span>
+              <span><strong>1</strong> evidence map</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="starting-points" data-reveal>
+      <div class="container stage-switch" data-content-picker>
+        <div>
+          <p class="eyebrow">Guided starting points</p>
+          <h2 class="section-title">Let the page react to the visitor's situation.</h2>
+          <p class="section-intro">Instead of showing four static cards, this section behaves like a small decision console. The visitor chooses a current state and the page immediately translates it into a service direction.</p>
+          <div class="stage-tabs">
+            <button class="stage-tab" type="button" data-pick data-title="Start with a gap assessment" data-meta="Best first move" data-body="Review the current system, identify missing evidence, and turn uncertainty into a prioritised action plan." data-out1="Current-state review" data-out2="Gap and risk list" data-out3="Action plan">
+              <i>01</i><span><strong>Need to know the gap</strong> Unsure what is missing</span>
+            </button>
+            <button class="stage-tab" type="button" data-pick data-title="Clean the risk and control structure" data-meta="Best when records are messy" data-body="Bring registers, obligations, controls, owners, and closure evidence into one usable system." data-out1="Risk register" data-out2="Control map" data-out3="Action tracking">
+              <i>02</i><span><strong>Risks are messy</strong> Registers need structure</span>
+            </button>
+            <button class="stage-tab" type="button" data-pick data-title="Build the working management system" data-meta="Best for implementation" data-body="Create the policies, procedures, forms, responsibilities, and review rhythm needed to run the framework." data-out1="Policies" data-out2="Registers" data-out3="Review rhythm">
+              <i>03</i><span><strong>Need to build</strong> Practical tools are missing</span>
+            </button>
+            <button class="stage-tab" type="button" data-pick data-title="Prepare for audit activity" data-meta="Best near the deadline" data-body="Organise evidence, test readiness, brief owners, and respond to findings with clear corrective actions." data-out1="Audit pack" data-out2="Owner briefing" data-out3="Findings response">
+              <i>04</i><span><strong>Audit is coming</strong> Evidence needs order</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-board">
+          <article class="lab-card stage-output tilt-card">
+            <p class="eyebrow" data-pick-meta></p>
+            <h3 data-pick-title></h3>
+            <p data-pick-body></p>
+          </article>
+          <article class="lab-card tilt-card">
+            <h3 data-pick-output>Current-state review</h3>
+            <p>Plain-language evidence review against the selected standard or framework.</p>
+          </article>
+          <article class="lab-card tilt-card">
+            <h3 data-pick-output>Gap and risk list</h3>
+            <p>Missing, weak, duplicated, or urgent items separated from lower-priority improvements.</p>
+          </article>
+          <article class="lab-card tilt-card">
+            <h3 data-pick-output>Action plan</h3>
+            <p>Owners, deadlines, proof expectations, and practical next steps.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="container">
+        <div class="section-heading section-heading--center">
+          <p class="eyebrow">Signature homepage section</p>
+          <h2 class="section-title">A vertical runway from confusion to audit calm.</h2>
+          <p class="section-intro">This replaces the usual step-by-step list with a stronger page rhythm. It gives the visitor a visual path while still keeping the copy practical and professional.</p>
+        </div>
+        <div class="runway">
+          <article class="lab-card runway-step" data-step="01">
+            <h3>Review the current state</h3>
+            <p>Documents, registers, records, actions, and owner responsibilities are collected and tested.</p>
+          </article>
+          <article class="lab-card runway-step" data-step="02">
+            <h3>Map requirements to evidence</h3>
+            <p>The selected framework is translated into proof points the team can find and explain.</p>
+          </article>
+          <article class="lab-card runway-step" data-step="03">
+            <h3>Build the missing system</h3>
+            <p>Policies, procedures, controls, forms, and review routines are created only where they are useful.</p>
+          </article>
+          <article class="lab-card runway-step" data-step="04">
+            <h3>Prepare for external review</h3>
+            <p>Evidence packs, owner briefing, internal audit findings, and corrective actions are brought into focus.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" data-reveal>
+      <div class="container evidence-stack">
+        <div>
+          <p class="eyebrow">Proof, not vague promises</p>
+          <h2 class="section-title">Show the tangible outputs as layered evidence.</h2>
+          <p class="section-intro">The homepage can make outcomes concrete without feeling like a document library. Each layer is a practical thing the client receives and can use with staff, management, clients, and auditors.</p>
+          <div class="chip-row">
+            <span class="chip">Evidence map</span>
+            <span class="chip">Controlled documents</span>
+            <span class="chip">Corrective actions</span>
+            <span class="chip">Maintenance calendar</span>
+          </div>
+        </div>
+        <div class="document-stack" aria-label="Layered evidence visual">
+          <article class="doc-layer tilt-card">
+            <strong>Audit evidence map</strong>
+            <div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div>
+          </article>
+          <article class="doc-layer tilt-card">
+            <strong>Risk and action register</strong>
+            <div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div>
+          </article>
+          <article class="doc-layer tilt-card">
+            <strong>Management review pack</strong>
+            <div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" data-reveal>
+      <div class="container cta-panel">
+        <div>
+          <p class="eyebrow">Low-friction enquiry</p>
+          <h2>Know the framework, deadline, and current state.</h2>
+          <p>The CTA can ask for the three facts that help qualify the lead without making the first contact feel like an audit.</p>
+        </div>
+        <a class="button button--dark" href="#">Start an enquiry</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container">
+      <span>Homepage concept 1: Audit Cockpit</span>
+      <a href="homepage-2.html">Next concept</a>
+    </div>
+  </footer>
+
+  <script src="prototype.js"></script>
+</body>
+</html>

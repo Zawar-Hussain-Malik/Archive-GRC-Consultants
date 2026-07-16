@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standards Concept 1 | Archive GRC Consultants</title>
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body class="prototype-shell">
+  <div class="cursor-orb" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AG</span>
+        <span class="brand-text">
+          <strong>Archive GRC</strong>
+          <small>Consultants</small>
+        </span>
+      </a>
+      <button class="menu-button" type="button" data-menu-button aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="lab-nav" data-lab-nav aria-label="Prototype navigation">
+        <a href="homepage-1.html">Home 1</a>
+        <a href="homepage-2.html">Home 2</a>
+        <a href="services-1.html">Services 1</a>
+        <a href="services-2.html">Services 2</a>
+        <a href="standards-1.html" aria-current="page">Standards 1</a>
+        <a href="standards-2.html">Standards 2</a>
+      </nav>
+      <div class="lab-actions">
+        <a class="button button--secondary" href="index.html">Gallery</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <canvas class="network-canvas" data-network-canvas="dense" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Standards concept 1</p>
+          <h1 class="hero-title">Standards shown as connected systems, not acronyms.</h1>
+          <p class="hero-body">This concept turns the standards page into a constellation. The visitor sees that each framework has its own focus, but the practical support pattern is consistent: map, build, test, maintain.</p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#standard-focus">Explore framework focus</a>
+            <a class="button button--secondary" href="#evidence">View evidence map</a>
+          </div>
+        </div>
+
+        <div class="standards-orbit" aria-label="Framework constellation">
+          <canvas class="network-canvas" data-network-canvas="dense" aria-hidden="true"></canvas>
+          <article class="standard-planet standard-planet--core">
+            <strong>Framework support</strong>
+            <small>Map, build, test, maintain</small>
+          </article>
+          <article class="standard-planet standard-planet--a">
+            <strong>ISO 9001</strong>
+            <small>Quality and process control</small>
+          </article>
+          <article class="standard-planet standard-planet--b">
+            <strong>ISO 14001</strong>
+            <small>Environmental controls</small>
+          </article>
+          <article class="standard-planet standard-planet--c">
+            <strong>ISO 45001</strong>
+            <small>Health and safety risk</small>
+          </article>
+          <article class="standard-planet standard-planet--d">
+            <strong>Care standards</strong>
+            <small>NDIS and aged care evidence</small>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="standard-focus" data-reveal>
+      <div class="container standard-tabs" data-content-picker>
+        <div>
+          <p class="eyebrow">Framework focus</p>
+          <h2 class="section-title">Make each standard feel specific.</h2>
+          <p class="section-intro">This tabbed section keeps the page compact while making the selected framework feel alive and page-specific.</p>
+          <div class="standard-tab-list">
+            <button class="standard-tab" type="button" data-pick data-title="ISO 9001" data-meta="Quality management" data-body="Support focuses on process control, customer requirements, document control, internal audit, corrective action, and management review." data-out1="Process maps" data-out2="Document control" data-out3="Internal audit" data-out4="Management review" data-out5="Action tracking">ISO 9001</button>
+            <button class="standard-tab" type="button" data-pick data-title="ISO 14001" data-meta="Environmental management" data-body="Support focuses on aspects and impacts, legal obligations, operational controls, monitoring, emergency planning, and improvement objectives." data-out1="Aspect register" data-out2="Legal obligations" data-out3="Controls" data-out4="Monitoring" data-out5="Objectives">ISO 14001</button>
+            <button class="standard-tab" type="button" data-pick data-title="ISO 45001" data-meta="Health and safety management" data-body="Support focuses on hazards, risk controls, consultation, incidents, competence, contractors, operational controls, and audit evidence." data-out1="Hazard controls" data-out2="Consultation" data-out3="Incident learning" data-out4="Competence" data-out5="Contractors">ISO 45001</button>
+            <button class="standard-tab" type="button" data-pick data-title="NDIS Practice Standards" data-meta="Registration and safeguards" data-body="Support focuses on policy evidence, participant safeguards, incidents, complaints, risk processes, practice evidence, and readiness mapping." data-out1="Safeguards" data-out2="Policy evidence" data-out3="Incidents" data-out4="Complaints" data-out5="Practice proof">NDIS Practice Standards</button>
+            <button class="standard-tab" type="button" data-pick data-title="Aged Care Quality Standards" data-meta="Quality review readiness" data-body="Support focuses on governance, policy refresh, evidence organisation, improvement actions, reviews, and ongoing compliance rhythm." data-out1="Governance" data-out2="Policy refresh" data-out3="Evidence files" data-out4="Improvement actions" data-out5="Review rhythm">Aged Care Quality Standards</button>
+          </div>
+        </div>
+
+        <article class="lab-card standard-panel tilt-card">
+          <p class="eyebrow" data-pick-meta></p>
+          <h3 data-pick-title></h3>
+          <p data-pick-body></p>
+          <div class="evidence-map">
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="evidence" data-reveal>
+      <div class="container">
+        <div class="section-heading section-heading--center">
+          <p class="eyebrow">Evidence map</p>
+          <h2 class="section-title">Every framework becomes a proof trail.</h2>
+          <p class="section-intro">The standards page can show the practical work behind certification or readiness without listing clauses like a manual.</p>
+        </div>
+        <div class="interactive-band">
+          <article>
+            <p class="eyebrow">Step 01</p>
+            <h3>Translate</h3>
+            <p>Turn requirements into plain-language obligations, owners, and records.</p>
+          </article>
+          <article>
+            <p class="eyebrow">Step 02</p>
+            <h3>Collect</h3>
+            <p>Find current policies, procedures, registers, reviews, and evidence.</p>
+          </article>
+          <article>
+            <p class="eyebrow">Step 03</p>
+            <h3>Build</h3>
+            <p>Create or improve the missing system pieces without adding pointless paperwork.</p>
+          </article>
+          <article>
+            <p class="eyebrow">Step 04</p>
+            <h3>Assure</h3>
+            <p>Use internal audit, action tracking, and review routines to keep evidence ready.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" data-reveal>
+      <div class="container cta-panel">
+        <div>
+          <p class="eyebrow">Standards CTA</p>
+          <h2>Ask for support by framework and deadline.</h2>
+          <p>The CTA should connect standards directly to services, so a visitor does not get stuck choosing between pages.</p>
+        </div>
+        <a class="button button--dark" href="#">Discuss a framework</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container">
+      <span>Standards concept 1: Framework Constellation</span>
+      <a href="standards-2.html">Next concept</a>
+    </div>
+  </footer>
+
+  <script src="prototype.js"></script>
+</body>
+</html>

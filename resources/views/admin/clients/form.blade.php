@@ -44,6 +44,10 @@
         <span>Source</span>
         <input name="source" value="{{ old('source', $client->source ?? 'Portal') }}">
     </label>
+    <label class="portal-checkbox">
+        <input type="checkbox" name="case_study_candidate" value="1" @checked(old('case_study_candidate', $client->case_study_candidate ?? false))>
+        <span>Case-study candidate</span>
+    </label>
     <label>
         <span>Last contact</span>
         <input type="date" name="last_contact_at" value="{{ old('last_contact_at', optional($client->last_contact_at ?? null)->format('Y-m-d')) }}">

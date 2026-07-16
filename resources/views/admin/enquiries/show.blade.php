@@ -18,7 +18,7 @@
                 <div class="portal-panel__heading">
                     <div>
                         <h2>Request details</h2>
-                        <p>{{ $enquiry->service ?: 'Service not specified' }}</p>
+                        <p>{{ $enquiry->focusLabel() }}</p>
                     </div>
                     <span class="priority-pill priority-pill--{{ $enquiry->priority }}">{{ ucfirst($enquiry->priority) }}</span>
                 </div>
@@ -44,8 +44,22 @@
                             </select>
                         </label>
                         <label>
-                            <span>Assigned to</span>
-                            <input name="assignee" value="{{ old('assignee', $enquiry->assignee) }}">
+                            <span>Framework</span>
+                            <select name="framework">
+                                <option value="">Not specified</option>
+                                @foreach ($frameworkOptions as $framework)
+                                    <option value="{{ $framework }}" @selected(old('framework', $enquiry->framework) === $framework)>{{ $framework }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>Service</span>
+                            <select name="service">
+                                <option value="">Not specified</option>
+                                @foreach ($serviceOptions as $service)
+                                    <option value="{{ $service }}" @selected(old('service', $enquiry->service) === $service)>{{ $service }}</option>
+                                @endforeach
+                            </select>
                         </label>
                         <label>
                             <span>Linked client</span>
@@ -64,6 +78,33 @@
                             <span>Last contact</span>
                             <input type="date" name="last_contact_at" value="{{ old('last_contact_at', optional($enquiry->last_contact_at)->format('Y-m-d')) }}">
                         </label>
+                        <label>
+                            <span>Company size</span>
+                            <select name="company_size">
+                                <option value="">Not specified</option>
+                                @foreach ($companySizeOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('company_size', $enquiry->company_size) === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>Current compliance state</span>
+                            <select name="current_compliance_state">
+                                <option value="">Not specified</option>
+                                @foreach ($complianceStateOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('current_compliance_state', $enquiry->current_compliance_state) === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span>Need driver</span>
+                            <select name="need_driver">
+                                <option value="">Not specified</option>
+                                @foreach ($needDriverOptions as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('need_driver', $enquiry->need_driver) === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
                         <label class="is-wide">
                             <span>Tags</span>
                             <input name="tags" value="{{ old('tags', implode(', ', $enquiry->tags ?? [])) }}">
@@ -77,7 +118,12 @@
                 <div class="portal-info-grid">
                     <div><span>Email</span><a href="mailto:{{ $enquiry->email }}">{{ $enquiry->email }}</a></div>
                     <div><span>Phone</span><p>{{ $enquiry->phone ?: 'Not recorded' }}</p></div>
-                    <div><span>Source</span><p>{{ $enquiry->source ?: 'Not recorded' }}</p></div>
+                    <div><span>Framework</span><p>{{ $enquiry->framework ?: 'Not recorded' }}</p></div>
+                    <div><span>Service</span><p>{{ $enquiry->service ?: 'Not recorded' }}</p></div>
+                    <div><span>Source</span><p>{{ $enquiry->sourceLabel() }}</p></div>
+                    <div><span>Company size</span><p>{{ $enquiry->companySizeLabel() }}</p></div>
+                    <div><span>Compliance state</span><p>{{ $enquiry->complianceStateLabel() }}</p></div>
+                    <div><span>Need driver</span><p>{{ $enquiry->needDriverLabel() }}</p></div>
                     <div><span>Received</span><p>{{ $enquiry->created_at->format('d M Y, g:ia') }}</p></div>
                 </div>
 

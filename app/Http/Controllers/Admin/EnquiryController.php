@@ -8,19 +8,17 @@ use App\Http\Requests\StoreEnquiryRequest;
 use App\Http\Requests\UpdateEnquiryRequest;
 use App\Models\Client;
 use App\Models\Enquiry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
 
 class EnquiryController extends Controller
 {
     public function index(Request $request): View
     {
-        $enquiries = Enquiry::query()
-            ->with('client')
-            ->search($request->string('search')->toString())
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
-            ->when($request->filled('priority'), fn ($query) => $query->where('priority', $request->priority))
+        $enquiries = $this->filteredQuery($request)
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -29,8 +27,71 @@ class EnquiryController extends Controller
             'enquiries' => $enquiries,
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
-            'filters' => $request->only(['search', 'status', 'priority']),
+            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
+            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
+            'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
+            'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
+            'sourceOptions' => Enquiry::SOURCE_FILTERS,
+            'filters' => $request->only(['search', 'framework', 'service', 'company_size', 'current_compliance_state', 'need_driver', 'source', 'status', 'priority']),
         ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $enquiries = $this->filteredQuery($request)->latest();
+
+        return response()->streamDownload(function () use ($enquiries): void {
+            $handle = fopen('php://output', 'w');
+
+            fputcsv($handle, [
+                'Reference',
+                'Name',
+                'Email',
+                'Phone',
+                'Company',
+                'Framework',
+                'Service',
+                'Company Size',
+                'Compliance State',
+                'Need Driver',
+                'Status',
+                'Priority',
+                'Source',
+                'Source Page',
+                'Tags',
+                'Next Action',
+                'Last Contact',
+                'Created At',
+            ]);
+
+            $enquiries->chunk(100, function ($rows) use ($handle): void {
+                foreach ($rows as $enquiry) {
+                    fputcsv($handle, [
+                        $enquiry->reference,
+                        $enquiry->name,
+                        $enquiry->email,
+                        $enquiry->phone,
+                        $enquiry->company,
+                        $enquiry->framework,
+                        $enquiry->service,
+                        $enquiry->companySizeLabel(),
+                        $enquiry->complianceStateLabel(),
+                        $enquiry->needDriverLabel(),
+                        $enquiry->statusLabel(),
+                        ucfirst($enquiry->priority),
+                        $enquiry->source,
+                        $enquiry->source_page,
+                        implode(', ', $enquiry->tags ?? []),
+                        optional($enquiry->next_action_at)->toDateString(),
+                        optional($enquiry->last_contact_at)->toDateString(),
+                        optional($enquiry->created_at)->toDateTimeString(),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, 'requests.csv', ['Content-Type' => 'text/csv']);
     }
 
     public function create(): View
@@ -38,6 +99,12 @@ class EnquiryController extends Controller
         return view('admin.enquiries.create', [
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
+            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
+            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
+            'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
+            'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
+            'sourceOptions' => Enquiry::SOURCE_FILTERS,
         ]);
     }
 
@@ -46,7 +113,7 @@ class EnquiryController extends Controller
         $validated = $request->validated();
         $enquiry = Enquiry::create([
             ...$validated,
-            'source' => $validated['source'] ?: 'Portal',
+            'source' => $validated['source'] ?: 'Manual',
             'status' => $validated['status'] ?: 'new',
             'tags' => $this->splitList($validated['tags'] ?? ''),
         ]);
@@ -69,6 +136,12 @@ class EnquiryController extends Controller
             'clients' => Client::orderBy('company')->get(['id', 'company', 'reference']),
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
+            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
+            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
+            'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
+            'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
+            'sourceOptions' => Enquiry::SOURCE_FILTERS,
         ]);
     }
 
@@ -115,6 +188,13 @@ class EnquiryController extends Controller
         return redirect()->route('admin.requests.show', $enquiry)->with('success', 'Activity added.');
     }
 
+    public function destroy(Enquiry $enquiry): RedirectResponse
+    {
+        $enquiry->delete();
+
+        return redirect()->route('admin.requests.index')->with('success', 'Request deleted.');
+    }
+
     public function convert(Enquiry $enquiry): RedirectResponse
     {
         $client = Client::query()
@@ -133,7 +213,7 @@ class EnquiryController extends Controller
                 'status' => 'active',
                 'owner' => $enquiry->assignee ?: auth()->user()->name,
                 'source' => $enquiry->source,
-                'standards' => array_filter([$enquiry->service]),
+                'standards' => array_filter([$enquiry->framework]),
                 'tags' => $enquiry->tags ?? [],
                 'notes' => "Converted from {$enquiry->reference}.",
                 'last_contact_at' => $enquiry->last_contact_at,
@@ -168,5 +248,20 @@ class EnquiryController extends Controller
             ->filter()
             ->values()
             ->all();
+    }
+
+    private function filteredQuery(Request $request): Builder
+    {
+        return Enquiry::query()
+            ->with('client')
+            ->search($request->string('search')->toString())
+            ->when($request->filled('framework'), fn ($query) => $query->where('framework', $request->framework))
+            ->when($request->filled('service'), fn ($query) => $query->where('service', $request->service))
+            ->when($request->filled('company_size'), fn ($query) => $query->where('company_size', $request->company_size))
+            ->when($request->filled('current_compliance_state'), fn ($query) => $query->where('current_compliance_state', $request->current_compliance_state))
+            ->when($request->filled('need_driver'), fn ($query) => $query->where('need_driver', $request->need_driver))
+            ->when($request->filled('source'), fn ($query) => $query->where('source', $request->source))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
+            ->when($request->filled('priority'), fn ($query) => $query->where('priority', $request->priority));
     }
 }

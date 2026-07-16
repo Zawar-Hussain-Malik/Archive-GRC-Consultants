@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,16 +16,24 @@ class DatabaseSeeder extends Seeder
     {
         $this->seedUsers();
         $this->seedPages();
+        $this->call(ServicePageDetailSeeder::class);
         $this->seedPortalRecords();
     }
 
     private function seedUsers(): void
     {
+        $adminEmail = env('ADMIN_EMAIL');
+        $adminPassword = env('ADMIN_PASSWORD');
+
+        if (blank($adminEmail) || blank($adminPassword)) {
+            throw new RuntimeException('ADMIN_EMAIL and ADMIN_PASSWORD must be set before seeding the admin user.');
+        }
+
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@isoprosolutions.com')],
+            ['email' => $adminEmail],
             [
                 'name' => 'Zawar Hussain',
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'password1234')),
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'is_active' => true,
             ],
@@ -163,7 +172,11 @@ class DatabaseSeeder extends Seeder
                 'email' => 'amelia@harbourcare.com.au',
                 'phone' => '+61 412 883 201',
                 'company' => 'Harbour Care Group',
-                'service' => 'NDIS Registration',
+                'framework' => 'NDIS Practice Standards',
+                'service' => null,
+                'company_size' => '51-200',
+                'current_compliance_state' => 'no_system',
+                'need_driver' => 'client_requirement',
                 'message' => 'We are preparing for our initial NDIS registration audit and need support with policies, evidence mapping and readiness.',
                 'source' => 'Website',
                 'status' => 'new',
@@ -178,7 +191,11 @@ class DatabaseSeeder extends Seeder
                 'email' => 'daniel@kineticfab.com',
                 'phone' => '+61 438 220 991',
                 'company' => 'Kinetic Fabrication',
-                'service' => 'ISO 9001',
+                'framework' => 'ISO 9001',
+                'service' => null,
+                'company_size' => '11-50',
+                'current_compliance_state' => 'has_system_needs_review',
+                'need_driver' => 'tender_requirement',
                 'message' => 'We have 35 staff across two sites and want to certify our quality management system before a major tender closes.',
                 'source' => 'Referral',
                 'status' => 'qualified',
@@ -193,7 +210,11 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Priya Nair',
                 'email' => 'priya@northstarlogistics.com',
                 'company' => 'Northstar Logistics',
-                'service' => 'ISO 45001',
+                'framework' => 'ISO 45001',
+                'service' => null,
+                'company_size' => '51-200',
+                'current_compliance_state' => 'has_system_needs_review',
+                'need_driver' => 'internal_initiative',
                 'message' => 'Need a gap assessment and implementation plan for an integrated safety system.',
                 'source' => 'Google',
                 'status' => 'proposal',
@@ -209,7 +230,11 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Marcus Lee',
                 'email' => 'marcus@brightpathagedcare.com',
                 'company' => 'BrightPath Aged Care',
-                'service' => 'Aged Care Compliance',
+                'framework' => 'Aged Care Quality Standards',
+                'service' => null,
+                'company_size' => '201-500',
+                'current_compliance_state' => 'certified_needs_maintenance',
+                'need_driver' => 'internal_initiative',
                 'message' => 'Support required for our upcoming quality review and policy refresh.',
                 'source' => 'Website',
                 'status' => 'in_progress',
@@ -225,7 +250,11 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Elena Rossi',
                 'email' => 'elena@verdantenergy.com',
                 'company' => 'Verdant Energy',
-                'service' => 'ISO 14001',
+                'framework' => 'ISO 14001',
+                'service' => null,
+                'company_size' => '51-200',
+                'current_compliance_state' => 'certified_needs_maintenance',
+                'need_driver' => 'other',
                 'message' => 'Looking for support to migrate our environmental system and train internal auditors.',
                 'source' => 'LinkedIn',
                 'status' => 'waiting_client',
@@ -259,6 +288,9 @@ class DatabaseSeeder extends Seeder
     private function pages(): array
     {
         $contact = $this->contactSection();
+        $frameworks = $this->frameworks();
+        $serviceOffers = $this->serviceOffers();
+        $caseStudies = $this->caseStudies();
 
         return [
             [
@@ -325,16 +357,16 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
             [
-                'title' => 'ISO Consulting',
+                'title' => 'Services',
                 'slug' => 'services',
                 'sections' => [
                     $this->hero(
-                        'ISO Consulting',
-                        'Develop, implement, certify, and maintain your management system',
-                        'Consulting support for ISO 9001, ISO 14001, ISO 45001, integrated systems, internal audits, and practical system maintenance.',
+                        'Services',
+                        'Focused support across the compliance lifecycle',
+                        'Choose a full implementation pathway or targeted help for gap assessment, risk documentation, internal audit, certification support, and ongoing maintenance.',
                         [
                             ['label' => 'Start with a gap review', 'href' => '/contact-us', 'variant' => 'primary'],
-                            ['label' => 'Read our notes', 'href' => '/news-and-blogs', 'variant' => 'ghost'],
+                            ['label' => 'Read insights', 'href' => '/insights', 'variant' => 'ghost'],
                         ],
                     ),
                     [
@@ -345,12 +377,15 @@ class DatabaseSeeder extends Seeder
                         'eyebrow' => 'Services',
                         'title' => 'Focused consulting support',
                         'intro' => 'Choose a full implementation pathway or targeted help where your system needs momentum.',
-                        'cards' => [
-                            ['id' => 'implementation', 'title' => 'Implementation Consulting', 'description' => 'Create policies, procedures, forms, registers, and controls needed for certification.'],
-                            ['id' => 'gap', 'title' => 'Auditing and Gap Assessment', 'description' => 'Review the current system and prioritise work before audit.'],
-                            ['id' => 'maintenance', 'title' => 'Ongoing System Maintenance', 'description' => 'Keep the system current through reviews, audits, and improvements.'],
-                            ['id' => 'training', 'title' => 'Awareness Training', 'description' => 'Help teams understand the system and their role in making it work.'],
-                        ],
+                        'cards' => array_map(
+                            fn (array $service): array => [
+                                'id' => $service['slug'],
+                                'title' => $service['title'],
+                                'description' => $service['summary'],
+                                'href' => '/services/'.$service['slug'],
+                            ],
+                            $serviceOffers,
+                        ),
                     ],
                     [
                         'id' => 'services-process',
@@ -358,14 +393,15 @@ class DatabaseSeeder extends Seeder
                         'isVisible' => true,
                         'background' => ['color' => 'white'],
                         'eyebrow' => 'Delivery model',
-                        'title' => 'A smoother way to get certified',
-                        'intro' => 'Each stage has a defined output, so progress is visible from the first workshop.',
-                        'steps' => [
-                            ['title' => 'Discovery', 'description' => 'Confirm standards, scope, stakeholders, current documents, and urgent risks.'],
-                            ['title' => 'Design', 'description' => 'Shape a system architecture that fits the organisation instead of copying templates.'],
-                            ['title' => 'Implementation', 'description' => 'Build documents, registers, training records, internal audit plans, and review evidence.'],
-                            ['title' => 'Certification Support', 'description' => 'Prepare for stage reviews, respond to findings, and keep corrective actions visible.'],
-                        ],
+                        'title' => 'The stages in order',
+                        'intro' => 'The overview follows the normal path from first review through certification and maintenance, with each stage producing a clear output.',
+                        'steps' => array_map(
+                            fn (array $service): array => [
+                                'title' => $service['title'],
+                                'description' => $service['summary'],
+                            ],
+                            $serviceOffers,
+                        ),
                     ],
                     [
                         'id' => 'services-faq',
@@ -429,16 +465,16 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
             [
-                'title' => 'News and Blog',
-                'slug' => 'news-and-blogs',
+                'title' => 'Insights',
+                'slug' => 'insights',
                 'sections' => [
                     $this->hero(
-                        'News and Blog',
+                        'Insights',
                         'Clear notes for better management systems',
                         'Short, practical articles on ISO consulting, audit readiness, document control, risk thinking, and certification preparation.',
                     ),
                     [
-                        'id' => 'blog-list',
+                        'id' => 'insights-list',
                         'type' => 'insightList',
                         'isVisible' => true,
                         'background' => ['color' => 'light'],
@@ -452,7 +488,7 @@ class DatabaseSeeder extends Seeder
                         ],
                     ],
                     [
-                        'id' => 'blog-cta',
+                        'id' => 'insights-cta',
                         'type' => 'cta',
                         'isVisible' => true,
                         'background' => ['color' => 'dark'],
@@ -464,6 +500,49 @@ class DatabaseSeeder extends Seeder
                     ],
                 ],
             ],
+            ...array_map(fn (array $framework): array => $this->frameworkPage($framework), $frameworks),
+            ...array_map(fn (array $service): array => $this->serviceDetailPage($service), $serviceOffers),
+            [
+                'title' => 'Case Studies',
+                'slug' => 'case-studies',
+                'sections' => [
+                    $this->hero(
+                        'Case Studies',
+                        'Anonymised examples of practical compliance work',
+                        'A small set of anonymised examples showing how gap review, implementation, audit preparation, and maintenance support translate into usable systems.',
+                    ),
+                    [
+                        'id' => 'case-studies-grid',
+                        'type' => 'cardGrid',
+                        'isVisible' => true,
+                        'background' => ['color' => 'light'],
+                        'eyebrow' => 'Examples',
+                        'title' => 'Recent project patterns',
+                        'intro' => 'These examples are anonymised and focused on the type of work delivered, not client identity.',
+                        'cards' => array_map(
+                            fn (array $caseStudy): array => [
+                                'id' => $caseStudy['slug'],
+                                'title' => $caseStudy['title'],
+                                'description' => $caseStudy['summary'],
+                                'href' => '/case-studies/'.$caseStudy['slug'],
+                            ],
+                            $caseStudies,
+                        ),
+                    ],
+                    [
+                        'id' => 'case-studies-cta',
+                        'type' => 'cta',
+                        'isVisible' => true,
+                        'background' => ['color' => 'dark'],
+                        'title' => 'Want a similar pathway mapped for your organisation?',
+                        'body' => 'Share the standard, audit date, or client requirement driving the work and we will help define the next practical step.',
+                        'buttons' => [
+                            ['label' => 'Start an enquiry', 'href' => '/contact-us', 'variant' => 'secondary'],
+                        ],
+                    ],
+                ],
+            ],
+            ...array_map(fn (array $caseStudy): array => $this->caseStudyPage($caseStudy), $caseStudies),
             [
                 'title' => 'Contact',
                 'slug' => 'contact-us',
@@ -488,6 +567,235 @@ class DatabaseSeeder extends Seeder
                         ],
                     ],
                     $contact,
+                ],
+            ],
+        ];
+    }
+
+    private function frameworks(): array
+    {
+        return [
+            [
+                'title' => 'ISO 9001',
+                'slug' => 'iso-9001',
+                'summary' => 'Quality management system support for organisations that need clearer processes, stronger records, and a practical certification pathway.',
+                'html' => '<p>ISO 9001 work focuses on how the organisation controls quality, manages process risk, handles customer requirements, and improves over time.</p><p>Support can include a gap review, process mapping, document control, internal audit preparation, management review evidence, and certification audit readiness.</p>',
+                'features' => [
+                    ['title' => 'Process control', 'description' => 'Map core processes, owners, inputs, outputs, risks, and records so the system reflects how work is actually done.'],
+                    ['title' => 'Lean documentation', 'description' => 'Build policies, procedures, registers, and forms that are useful without becoming document clutter.'],
+                    ['title' => 'Audit readiness', 'description' => 'Prepare internal audit records, corrective actions, management review inputs, and evidence packs for certification.'],
+                ],
+            ],
+            [
+                'title' => 'ISO 14001',
+                'slug' => 'iso-14001',
+                'summary' => 'Environmental management system support for identifying aspects, obligations, controls, objectives, and audit-ready evidence.',
+                'html' => '<p>ISO 14001 support turns environmental obligations and site-level controls into a management system your team can maintain.</p><p>The work usually covers environmental aspect review, legal and other obligations, operational controls, emergency preparedness, objectives, monitoring, internal audit, and management review evidence.</p>',
+                'features' => [
+                    ['title' => 'Aspect review', 'description' => 'Clarify environmental aspects, impacts, controls, obligations, and monitoring expectations.'],
+                    ['title' => 'Operational controls', 'description' => 'Document the routines, responsibilities, inspections, and records needed to manage environmental risk.'],
+                    ['title' => 'Improvement rhythm', 'description' => 'Connect objectives, incidents, audits, actions, and management review into one practical cycle.'],
+                ],
+            ],
+            [
+                'title' => 'ISO 45001',
+                'slug' => 'iso-45001',
+                'summary' => 'Occupational health and safety management system support for risk control, consultation, incident learning, and certification readiness.',
+                'html' => '<p>ISO 45001 support helps organisations organise safety risk controls, worker consultation, competence, incident response, and monitoring into a clear system.</p><p>Engagements can include a safety system gap review, hazard and risk register structure, consultation evidence, operational controls, internal audits, corrective action tracking, and certification support.</p>',
+                'features' => [
+                    ['title' => 'Risk controls', 'description' => 'Align hazard identification, risk assessment, controls, inspections, and evidence with the standard.'],
+                    ['title' => 'Consultation evidence', 'description' => 'Make worker participation and communication visible through practical records and meeting rhythms.'],
+                    ['title' => 'Finding closure', 'description' => 'Track incidents, audits, corrective actions, and improvement items through to verified closure.'],
+                ],
+            ],
+            [
+                'title' => 'NDIS Practice Standards',
+                'slug' => 'ndis-practice-standards',
+                'summary' => 'NDIS registration and audit-readiness support for providers that need policy, evidence, and practice alignment.',
+                'html' => '<p>NDIS Practice Standards support focuses on aligning policies, participant safeguards, worker screening, incident processes, complaints, risk, and evidence with registration expectations.</p><p>The work can include evidence mapping, document review, practice gap assessment, corrective action planning, and readiness support before verification or certification audit activity.</p>',
+                'features' => [
+                    ['title' => 'Evidence mapping', 'description' => 'Connect each requirement to the documents, records, interviews, and practice evidence an auditor may ask for.'],
+                    ['title' => 'Policy alignment', 'description' => 'Review and update policies so they match current service delivery rather than sitting apart from operations.'],
+                    ['title' => 'Readiness support', 'description' => 'Prepare owners, close gaps, and organise evidence before the audit window.'],
+                ],
+            ],
+            [
+                'title' => 'Aged Care Quality Standards',
+                'slug' => 'aged-care-quality-standards',
+                'summary' => 'Aged care quality review support for policy refresh, evidence organisation, internal review, and continuous improvement.',
+                'html' => '<p>Aged Care Quality Standards support helps providers prepare for review activity, refresh policies, organise evidence, and keep improvement actions visible.</p><p>Support can include a current-state review, evidence register, policy and procedure updates, internal audit planning, action tracking, and management review preparation.</p>',
+                'features' => [
+                    ['title' => 'Current-state review', 'description' => 'Check whether policies, practice evidence, risk controls, and improvement records align with quality expectations.'],
+                    ['title' => 'Evidence structure', 'description' => 'Organise records so staff can find what they need during review conversations.'],
+                    ['title' => 'Ongoing improvement', 'description' => 'Keep actions, reviews, incidents, feedback, and governance records moving after the review.'],
+                ],
+            ],
+        ];
+    }
+
+    private function serviceOffers(): array
+    {
+        return [
+            [
+                'title' => 'Gap Assessment',
+                'slug' => 'gap-assessment',
+                'summary' => 'Review the current system against the selected framework and turn gaps into a prioritised action plan.',
+                'html' => '<p>A gap assessment compares your current documents, records, practices, and evidence against the selected standard or framework.</p><p>The output is a practical action plan that separates urgent audit risks from improvement work that can be staged sensibly.</p>',
+            ],
+            [
+                'title' => 'Risk Documentation',
+                'slug' => 'risk-documentation',
+                'summary' => 'Build or clean up risk registers, controls, obligations, action tracking, and evidence expectations.',
+                'html' => '<p>Risk documentation support helps turn scattered notes, templates, and informal controls into usable registers and records.</p><p>This can include risk criteria, obligations, process controls, action tracking, review cadence, and evidence expectations for audit conversations.</p>',
+            ],
+            [
+                'title' => 'Implementation Support',
+                'slug' => 'implementation-support',
+                'summary' => 'Create the policies, procedures, registers, training records, and operating routines needed to run the system.',
+                'html' => '<p>Implementation support builds the working parts of the management system: policies, procedures, registers, forms, responsibilities, training records, and review routines.</p><p>The goal is a system that staff can operate without needing to decode the standard every time a record is needed.</p>',
+            ],
+            [
+                'title' => 'Internal Audit',
+                'slug' => 'internal-audit',
+                'summary' => 'Plan and run internal audits that test the system, surface useful findings, and prepare the team for external review.',
+                'html' => '<p>Internal audit support covers audit planning, interview preparation, evidence review, finding write-up, and corrective action tracking.</p><p>The emphasis is on findings that are specific enough to improve the system and practical enough for owners to close.</p>',
+            ],
+            [
+                'title' => 'Certification Audit Support',
+                'slug' => 'certification-audit-support',
+                'summary' => 'Prepare for certification activity, organise evidence, support responses, and keep findings moving to closure.',
+                'html' => '<p>Certification audit support helps teams prepare evidence, understand likely audit questions, and respond calmly to findings.</p><p>Support can include readiness reviews, evidence packs, stage-one preparation, stage-two support, and corrective action responses after the audit.</p>',
+            ],
+            [
+                'title' => 'Ongoing Maintenance',
+                'slug' => 'ongoing-maintenance',
+                'summary' => 'Keep the system current after certification through audits, reviews, action tracking, and evidence updates.',
+                'html' => '<p>Ongoing maintenance keeps the management system alive after the certificate or review result is achieved.</p><p>Support can include internal audit scheduling, management review preparation, action follow-up, document updates, training record checks, and surveillance audit readiness.</p>',
+            ],
+        ];
+    }
+
+    private function caseStudies(): array
+    {
+        return [
+            [
+                'title' => 'Fabrication business prepares ISO 9001 evidence for a tender',
+                'slug' => 'fabrication-iso-9001-tender-readiness',
+                'category' => 'ISO 9001',
+                'summary' => 'An anonymised fabrication team needed quality system evidence organised quickly before a tender deadline.',
+                'html' => '<p>A mid-sized fabrication business needed to show a credible ISO 9001 pathway before a tender submission. The existing process knowledge was strong, but evidence was spread across folders, emails, and informal spreadsheets.</p><p>The engagement focused on mapping core processes, cleaning up document control, building a simple action register, and preparing internal audit and management review evidence.</p><p>The team finished with a clearer evidence pack, owners for remaining actions, and a certification pathway that could be explained confidently to the client.</p>',
+            ],
+            [
+                'title' => 'Logistics operator maps ISO 45001 gaps across two depots',
+                'slug' => 'logistics-iso-45001-gap-plan',
+                'category' => 'ISO 45001',
+                'summary' => 'An anonymised logistics operator needed a safety system gap plan that worked across more than one site.',
+                'html' => '<p>A transport and logistics operator wanted to understand how close its safety system was to ISO 45001 expectations across two depots.</p><p>The review covered hazard and risk records, consultation evidence, training records, inspections, incidents, contractor controls, and management review inputs.</p><p>The result was a staged implementation plan that separated immediate safety evidence gaps from system improvements that could be built into routine operations.</p>',
+            ],
+            [
+                'title' => 'Aged care provider refreshes quality review evidence',
+                'slug' => 'aged-care-quality-standards-maintenance',
+                'category' => 'Aged Care Quality Standards',
+                'summary' => 'An anonymised aged care provider needed policy refresh and evidence structure before a quality review.',
+                'html' => '<p>An aged care provider had an established quality system, but several policies, registers, and improvement records needed review before upcoming external activity.</p><p>The work focused on refreshing policy alignment, organising evidence by requirement, reviewing open actions, and clarifying which records owners needed to maintain.</p><p>The provider finished with a cleaner evidence structure and a maintenance rhythm for audits, reviews, actions, and document updates.</p>',
+            ],
+        ];
+    }
+
+    private function frameworkPage(array $framework): array
+    {
+        return [
+            'title' => $framework['title'],
+            'slug' => 'frameworks/'.$framework['slug'],
+            'sections' => [
+                $this->hero(
+                    'Framework',
+                    $framework['title'],
+                    $framework['summary'],
+                    [
+                        ['label' => 'Discuss this framework', 'href' => '/contact-us', 'variant' => 'primary'],
+                        ['label' => 'View services', 'href' => '/services', 'variant' => 'ghost'],
+                    ],
+                ),
+                [
+                    'id' => $framework['slug'].'-overview',
+                    'type' => 'richText',
+                    'isVisible' => true,
+                    'background' => ['color' => 'white'],
+                    'eyebrow' => 'Overview',
+                    'title' => $framework['title'].' support',
+                    'html' => $framework['html'],
+                ],
+                [
+                    'id' => $framework['slug'].'-features',
+                    'type' => 'featureGrid',
+                    'isVisible' => true,
+                    'background' => ['color' => 'light'],
+                    'eyebrow' => 'Focus areas',
+                    'title' => 'What the work usually covers',
+                    'columns' => 3,
+                    'features' => $framework['features'],
+                ],
+                [
+                    'id' => $framework['slug'].'-cta',
+                    'type' => 'cta',
+                    'isVisible' => true,
+                    'background' => ['color' => 'dark'],
+                    'title' => 'Need a practical '.$framework['title'].' pathway?',
+                    'body' => 'Share your current state, audit timing, and driver for the work, and we will help map the next step.',
+                    'buttons' => [
+                        ['label' => 'Start an enquiry', 'href' => '/contact-us', 'variant' => 'secondary'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function serviceDetailPage(array $service): array
+    {
+        return [
+            'title' => $service['title'],
+            'slug' => 'services/'.$service['slug'],
+            'sections' => [
+                [
+                    'id' => $service['slug'].'-overview',
+                    'type' => 'richText',
+                    'isVisible' => true,
+                    'background' => ['color' => 'white'],
+                    'eyebrow' => 'Service',
+                    'title' => $service['title'],
+                    'html' => $service['html'],
+                ],
+                [
+                    'id' => $service['slug'].'-cta',
+                    'type' => 'cta',
+                    'isVisible' => true,
+                    'background' => ['color' => 'dark'],
+                    'title' => 'Need '.$service['title'].' support?',
+                    'body' => 'Send a short note about the framework, timing, and current evidence. We will help define the right next step.',
+                    'buttons' => [
+                        ['label' => 'Send an enquiry', 'href' => '/contact-us', 'variant' => 'secondary'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function caseStudyPage(array $caseStudy): array
+    {
+        return [
+            'title' => $caseStudy['title'],
+            'slug' => 'case-studies/'.$caseStudy['slug'],
+            'template' => 'case-study',
+            'sections' => [
+                [
+                    'id' => $caseStudy['slug'].'-detail',
+                    'type' => 'richText',
+                    'isVisible' => true,
+                    'background' => ['color' => 'white'],
+                    'eyebrow' => $caseStudy['category'].' case study',
+                    'title' => $caseStudy['title'],
+                    'html' => $caseStudy['html'],
                 ],
             ],
         ];
@@ -537,7 +845,6 @@ class DatabaseSeeder extends Seeder
             'title' => 'Ready to discuss your compliance project?',
             'body' => 'Tell us what you need and the team will respond with the right certification or registration pathway.',
             'submitLabel' => 'Send enquiry',
-            'serviceOptions' => ['ISO Consulting', 'ISO 9001', 'ISO 14001', 'ISO 45001', 'Integrated Management System', 'Internal Audit'],
         ];
     }
 }

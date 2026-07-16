@@ -30,21 +30,40 @@ Create the database in XAMPP MySQL:
 CREATE DATABASE archive_laravel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Install dependencies and run the app:
+Install dependencies, prepare Laravel, and migrate the database:
 
 ```bash
 php -d extension=zip C:/ProgramData/ComposerSetup/bin/composer.phar install
 php artisan key:generate
 php artisan migrate --seed
-php artisan serve
 ```
 
-Default admin account after seeding:
+### XAMPP Apache
 
-- Email: `admin@isoprosolutions.com`
-- Password: `password1234`
+The repository includes `apache-xampp.conf`, which maps the application to
+`http://localhost/archive-laravel` and keeps Laravel's `public` directory as the
+only web-accessible document root. Add this line to the end of
+`C:/xampp/apache/conf/httpd.conf`:
 
-Change these in `.env` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` before production seeding.
+```apache
+Include "D:/Archive GRC Consultants/Archive-laravel/apache-xampp.conf"
+```
+
+Start (or restart) Apache and MySQL from the XAMPP Control Panel, then visit
+`http://localhost/archive-laravel`. The active `.env` and `.env.example` use the
+dedicated local `archive_laravel` database account, avoiding dependency on the
+XAMPP root account.
+
+Set the seeded admin account in `.env` before running the seeder:
+
+```bash
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-a-strong-password
+```
+
+The seeder will not create the admin user unless both values are present.
+
+Email notifications for new website enquiries are sent to `ADMIN_NOTIFICATION_EMAIL`, falling back to `ADMIN_EMAIL`. Local development can use `MAIL_MAILER=log`; production needs real SMTP values for `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD`.
 
 ## Verification
 

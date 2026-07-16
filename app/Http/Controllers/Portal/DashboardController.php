@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Models\Engagement;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    public function __invoke(Request $request): View
+    {
+        $client = $request->user('client')->client;
+
+        $activeEngagements = Engagement::query()
+            ->where('client_id', $client->id)
+            ->whereIn('status', ['not_started', 'in_progress', 'on_hold'])
+            ->latest('updated_at')
+            ->get();
+
+        $allEngagements = Engagement::query()
+            ->where('client_id', $client->id)
+            ->get();
+
+        return view('portal.dashboard', [
+            'client' => $client,
+            'activeEngagements' => $activeEngagements,
+            'completedCount' => $allEngagements->where('status', 'completed')->count(),
+            'averageProgress' => (int) round($allEngagements->avg('progress_percentage') ?? 0),
+        ]);
+    }
+}

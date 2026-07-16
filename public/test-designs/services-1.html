@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services Concept 1 | Archive GRC Consultants</title>
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body class="prototype-shell">
+  <div class="cursor-orb" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AG</span>
+        <span class="brand-text">
+          <strong>Archive GRC</strong>
+          <small>Consultants</small>
+        </span>
+      </a>
+      <button class="menu-button" type="button" data-menu-button aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="lab-nav" data-lab-nav aria-label="Prototype navigation">
+        <a href="homepage-1.html">Home 1</a>
+        <a href="homepage-2.html">Home 2</a>
+        <a href="services-1.html" aria-current="page">Services 1</a>
+        <a href="services-2.html">Services 2</a>
+        <a href="standards-1.html">Standards 1</a>
+        <a href="standards-2.html">Standards 2</a>
+      </nav>
+      <div class="lab-actions">
+        <a class="button button--secondary" href="index.html">Gallery</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <canvas class="network-canvas" data-network-canvas="dense" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Services concept 1</p>
+          <h1 class="hero-title">Find the service that matches the pressure point.</h1>
+          <p class="hero-body">This page turns service selection into an interactive decision guide. Visitors do not have to understand consulting categories first; they can begin with the problem they recognise.</p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#decision-guide">Match a service</a>
+            <a class="button button--secondary" href="#lifecycle">View lifecycle</a>
+          </div>
+        </div>
+
+        <div class="service-compass" aria-label="Service compass">
+          <canvas class="network-canvas" data-network-canvas aria-hidden="true"></canvas>
+          <span class="compass-ring"></span>
+          <div class="compass-core">Compliance service compass</div>
+          <button class="service-dot" type="button"><strong>Gap Assessment</strong><small>Know what is missing</small></button>
+          <button class="service-dot" type="button"><strong>Risk Documentation</strong><small>Structure control evidence</small></button>
+          <button class="service-dot" type="button"><strong>Implementation</strong><small>Build the working system</small></button>
+          <button class="service-dot" type="button"><strong>Internal Audit</strong><small>Test readiness</small></button>
+          <button class="service-dot" type="button"><strong>Certification Support</strong><small>Prepare for review</small></button>
+          <button class="service-dot" type="button"><strong>Maintenance</strong><small>Keep it alive</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="decision-guide" data-reveal>
+      <div class="container decision-grid" data-content-picker>
+        <div>
+          <p class="eyebrow">Service decision guide</p>
+          <h2 class="section-title">Start with the client's current sentence.</h2>
+          <p class="section-intro">The service page can become a guided hub. Each sentence maps to a service, a plain-English outcome, and practical deliverables.</p>
+          <div class="decision-list">
+            <button class="decision-button" type="button" data-pick data-title="Gap Assessment" data-meta="When the current state is unclear" data-body="A structured review of documents, records, controls, and practices against the selected framework, ending with a plain action plan." data-out1="Current-state review" data-out2="Gap list" data-out3="Priority plan">We are not sure where we stand</button>
+            <button class="decision-button" type="button" data-pick data-title="Risk Documentation" data-meta="When records and controls are scattered" data-body="Clean up risk registers, obligations, controls, action tracking, and the evidence needed to prove control." data-out1="Risk register" data-out2="Control map" data-out3="Action tracker">Our risks and documents are messy</button>
+            <button class="decision-button" type="button" data-pick data-title="Implementation Support" data-meta="When the system needs to be built" data-body="Build the policies, procedures, forms, registers, responsibilities, and review routines needed to operate the framework." data-out1="Policies" data-out2="Registers" data-out3="Review rhythm">We need to build the system</button>
+            <button class="decision-button" type="button" data-pick data-title="Internal Audit" data-meta="When readiness must be tested" data-body="Plan and run practical audits that surface findings, owner actions, and closure evidence before external review." data-out1="Audit plan" data-out2="Findings report" data-out3="Closure evidence">We need to test readiness</button>
+            <button class="decision-button" type="button" data-pick data-title="Certification Audit Support" data-meta="When the audit date is close" data-body="Organise evidence packs, brief process owners, support audit activity, and respond to findings with clarity." data-out1="Evidence pack" data-out2="Owner briefing" data-out3="Finding response">Our audit is coming soon</button>
+            <button class="decision-button" type="button" data-pick data-title="Ongoing Maintenance" data-meta="When certification must stay alive" data-body="Keep documents, records, actions, reviews, audits, and evidence current between formal reviews." data-out1="Maintenance calendar" data-out2="Evidence checks" data-out3="Update support">We are already certified</button>
+          </div>
+        </div>
+
+        <article class="lab-card decision-output tilt-card">
+          <p class="eyebrow" data-pick-meta></p>
+          <h3 data-pick-title></h3>
+          <p data-pick-body></p>
+          <div class="output-pills">
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+            <span data-pick-output></span>
+          </div>
+          <a class="button button--primary" href="#">Ask about this service</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="lifecycle" data-reveal>
+      <div class="container">
+        <div class="section-heading section-heading--center">
+          <p class="eyebrow">Service lifecycle</p>
+          <h2 class="section-title">A route, not a pile of service cards.</h2>
+          <p class="section-intro">Each service can stand alone, but the visual should show how the work connects from first review through long-term maintenance.</p>
+        </div>
+        <div class="lifecycle">
+          <article class="lab-card lifecycle-step" data-index="01">
+            <h3>Gap Assessment</h3>
+            <p>Clarify what is missing and what matters first.</p>
+          </article>
+          <article class="lab-card lifecycle-step" data-index="02">
+            <h3>Risk Documentation</h3>
+            <p>Connect risks, controls, obligations, and owners.</p>
+          </article>
+          <article class="lab-card lifecycle-step" data-index="03">
+            <h3>Implementation</h3>
+            <p>Build practical documents and review routines.</p>
+          </article>
+          <article class="lab-card lifecycle-step" data-index="04">
+            <h3>Internal Audit</h3>
+            <p>Test whether the system works before review.</p>
+          </article>
+          <article class="lab-card lifecycle-step" data-index="05">
+            <h3>Certification Support</h3>
+            <p>Prepare evidence and support finding responses.</p>
+          </article>
+          <article class="lab-card lifecycle-step" data-index="06">
+            <h3>Maintenance</h3>
+            <p>Keep evidence and actions current between audits.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" data-reveal>
+      <div class="container cta-panel">
+        <div>
+          <p class="eyebrow">Services CTA</p>
+          <h2>Not every client needs every service.</h2>
+          <p>This close reinforces choice and lowers friction: send the framework, deadline, and current state, then receive a recommended starting point.</p>
+        </div>
+        <a class="button button--dark" href="#">Get a service recommendation</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container">
+      <span>Services concept 1: Service Compass</span>
+      <a href="services-2.html">Next concept</a>
+    </div>
+  </footer>
+
+  <script src="prototype.js"></script>
+</body>
+</html>

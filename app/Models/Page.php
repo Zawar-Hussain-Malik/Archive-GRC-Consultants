@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Page extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'title',
         'slug',
@@ -48,11 +51,20 @@ class Page extends Model
         $clean = trim($slug);
         $clean = $clean === '/' ? 'home' : trim($clean, '/');
 
-        return Str::slug($clean ?: 'home');
+        if ($clean === '') {
+            return 'home';
+        }
+
+        $segments = collect(explode('/', $clean))
+            ->map(fn (string $segment) => Str::slug($segment))
+            ->filter()
+            ->values();
+
+        return $segments->isEmpty() ? 'home' : $segments->implode('/');
     }
 
     public function publicPath(): string
     {
-        return $this->slug === 'home' ? route('site.home') : route('site.page', $this->slug);
+        return $this->slug === 'home' ? route('site.home') : url($this->slug);
     }
 }

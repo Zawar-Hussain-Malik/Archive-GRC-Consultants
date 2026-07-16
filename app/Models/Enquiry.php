@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Enquiry extends Model
 {
+    use SoftDeletes;
+
     public const STATUSES = [
         'new',
         'qualified',
@@ -34,13 +37,61 @@ class Enquiry extends Model
 
     public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
+    public const FRAMEWORK_OPTIONS = [
+        'ISO 9001',
+        'ISO 14001',
+        'ISO 45001',
+        'NDIS Practice Standards',
+        'Aged Care Quality Standards',
+    ];
+
+    public const SERVICE_OPTIONS = [
+        'Gap Assessment',
+        'Risk Documentation',
+        'Implementation Support',
+        'Internal Audit',
+        'Certification Audit Support',
+        'Ongoing Maintenance',
+    ];
+
+    public const COMPANY_SIZE_OPTIONS = [
+        '1-10' => '1-10 people',
+        '11-50' => '11-50 people',
+        '51-200' => '51-200 people',
+        '201-500' => '201-500 people',
+        '500-plus' => '500+ people',
+    ];
+
+    public const COMPLIANCE_STATE_OPTIONS = [
+        'no_system' => 'No system',
+        'has_system_needs_review' => 'Has system, needs review',
+        'certified_needs_maintenance' => 'Already certified, needs maintenance',
+    ];
+
+    public const NEED_DRIVER_OPTIONS = [
+        'client_requirement' => 'Client requirement',
+        'tender_requirement' => 'Tender requirement',
+        'internal_initiative' => 'Internal initiative',
+        'other' => 'Other',
+    ];
+
+    public const SOURCE_FILTERS = [
+        'Website' => 'Public site',
+        'portal' => 'Client portal',
+        'Manual' => 'Manual/admin',
+    ];
+
     protected $fillable = [
         'reference',
         'name',
         'email',
         'phone',
         'company',
+        'framework',
         'service',
+        'company_size',
+        'current_compliance_state',
+        'need_driver',
         'message',
         'source_page',
         'source',
@@ -48,6 +99,7 @@ class Enquiry extends Model
         'priority',
         'assignee',
         'client_id',
+        'client_user_id',
         'tags',
         'next_action_at',
         'last_contact_at',
@@ -76,6 +128,11 @@ class Enquiry extends Model
         return $this->belongsTo(Client::class);
     }
 
+    public function clientUser(): BelongsTo
+    {
+        return $this->belongsTo(ClientUser::class);
+    }
+
     public function activities(): HasMany
     {
         return $this->hasMany(EnquiryActivity::class)->latest();
@@ -99,6 +156,7 @@ class Enquiry extends Model
                 ->orWhere('name', 'like', $like)
                 ->orWhere('email', 'like', $like)
                 ->orWhere('company', 'like', $like)
+                ->orWhere('framework', 'like', $like)
                 ->orWhere('service', 'like', $like);
         });
     }
@@ -115,5 +173,46 @@ class Enquiry extends Model
     public function statusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? ucfirst($this->status);
+    }
+
+    public function focusLabel(): string
+    {
+        return collect([$this->framework, $this->service])
+            ->filter()
+            ->implode(' / ') ?: 'Not specified';
+    }
+
+    public function companySizeLabel(): string
+    {
+        return self::COMPANY_SIZE_OPTIONS[$this->company_size] ?? $this->company_size ?? 'Not recorded';
+    }
+
+    public function complianceStateLabel(): string
+    {
+        return self::COMPLIANCE_STATE_OPTIONS[$this->current_compliance_state] ?? $this->current_compliance_state ?? 'Not recorded';
+    }
+
+    public function needDriverLabel(): string
+    {
+        return self::NEED_DRIVER_OPTIONS[$this->need_driver] ?? $this->need_driver ?? 'Not recorded';
+    }
+
+    public function sourceLabel(): string
+    {
+        return match ($this->source) {
+            'Website' => 'Public site',
+            'portal' => 'Client portal',
+            'Manual', 'Portal' => 'Manual/admin',
+            default => $this->source ?: 'Not recorded',
+        };
+    }
+
+    public function sourceBadgeKey(): string
+    {
+        return match ($this->source) {
+            'portal' => 'portal',
+            'Website' => 'website',
+            default => 'manual',
+        };
     }
 }
