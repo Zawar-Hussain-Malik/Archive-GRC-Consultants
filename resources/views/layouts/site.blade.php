@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site-corporate.css') }}?v={{ filemtime(public_path('assets/site-corporate.css')) }}">
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('assets/site-motion.css') }}?v={{ filemtime(public_path('assets/site-motion.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/compliance-constellation.css') }}?v={{ filemtime(public_path('assets/compliance-constellation.css')) }}">
 </head>
 <body class="@yield('body_class')">
     <div class="site-shell">

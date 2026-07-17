@@ -81,13 +81,13 @@
             </div>
 
             <div class="service-list">
-                <article class="service-item">
+                <article class="service-item" id="service-iso-27001">
                     <span>01</span>
                     <h3>ISO 27001 implementation</h3>
                     <p>Scope and build an information security management system that fits the way your organisation works.</p>
                     <ul><li>Gap assessment</li><li>Policy development</li><li>Control implementation</li></ul>
                 </article>
-                <article class="service-item">
+                <article class="service-item" id="service-risk-third-party">
                     <span>02</span>
                     <h3>Risk &amp; third-party assurance</h3>
                     <p>Identify material risk, improve decision-making and apply proportionate oversight to critical suppliers.</p>
@@ -111,7 +111,7 @@
                     <p>Give people practical knowledge and clear responsibilities, supported by measurable learning activities.</p>
                     <ul><li>Role-based training</li><li>Awareness programs</li><li>Policy communication</li></ul>
                 </article>
-                <article class="service-item">
+                <article class="service-item" id="service-business-continuity">
                     <span>06</span>
                     <h3>Business continuity</h3>
                     <p>Prepare teams to respond, recover and maintain essential services through operational disruption.</p>
@@ -148,25 +148,36 @@
         </div>
     </section>
 
-    <section class="home-section frameworks-section">
-        <div class="container frameworks-grid">
-            <div>
-                <p class="home-kicker">Frameworks supported</p>
-                <h2>One operating system. Multiple obligations.</h2>
-                <p>We help you map overlapping requirements to a coherent set of controls, owners and evidence.</p>
-                <a class="home-section__link" href="{{ route('site.standards') }}">Explore frameworks <span aria-hidden="true">&rarr;</span></a>
+    @php
+        $constellationCategories = [
+            'information-security' => 'Information Security',
+            'privacy' => 'Privacy',
+            'business-continuity' => 'Business Continuity',
+            'industry-compliance' => 'Industry Compliance',
+        ];
+        $constellationStandards = [
+            ['id' => 'iso-27001', 'title' => 'ISO/IEC 27001', 'short' => 'ISO/IEC 27001', 'purpose' => 'Establish and continually improve an information security management system built around risk, controls and evidence.', 'categoryLabel' => 'Information Security · Privacy foundation', 'categories' => ['information-security', 'privacy'], 'services' => ['Gap assessment', 'ISMS implementation', 'Internal audit'], 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+            ['id' => 'iso-22301', 'title' => 'ISO 22301', 'short' => 'ISO 22301', 'purpose' => 'Build a business continuity management system that protects critical services and improves recovery readiness.', 'categoryLabel' => 'Business Continuity', 'categories' => ['business-continuity'], 'services' => ['Business impact analysis', 'Continuity planning', 'Exercises and review'], 'href' => route('site.home').'#service-business-continuity'],
+            ['id' => 'nist-csf', 'title' => 'NIST Cybersecurity Framework', 'short' => 'NIST CSF', 'purpose' => 'Organise cybersecurity outcomes across governance, identification, protection, detection, response and recovery.', 'categoryLabel' => 'Information Security', 'categories' => ['information-security'], 'services' => ['Current-state assessment', 'Risk documentation', 'Control roadmap'], 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
+            ['id' => 'essential-eight', 'title' => 'Essential Eight', 'short' => 'Essential Eight', 'purpose' => 'Prioritise practical mitigation strategies that reduce exposure to common and material cyber threats.', 'categoryLabel' => 'Information Security', 'categories' => ['information-security'], 'services' => ['Maturity assessment', 'Implementation planning', 'Evidence review'], 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+            ['id' => 'iso-9001', 'title' => 'ISO 9001', 'short' => 'ISO 9001', 'purpose' => 'Create a quality management system focused on reliable processes, customer requirements and continual improvement.', 'categoryLabel' => 'Industry Compliance · Quality', 'categories' => ['industry-compliance'], 'services' => ['Gap assessment', 'Quality system implementation', 'Certification support'], 'href' => route('site.page', ['slug' => 'frameworks/iso-9001'])],
+            ['id' => 'iso-14001', 'title' => 'ISO 14001', 'short' => 'ISO 14001', 'purpose' => 'Manage environmental obligations, operational impacts, controls and improvement objectives through a structured system.', 'categoryLabel' => 'Industry Compliance · Environment', 'categories' => ['industry-compliance'], 'services' => ['Aspect review', 'System implementation', 'Internal audit'], 'href' => route('site.page', ['slug' => 'frameworks/iso-14001'])],
+            ['id' => 'iso-45001', 'title' => 'ISO 45001', 'short' => 'ISO 45001', 'purpose' => 'Strengthen health and safety governance through risk controls, consultation, incident learning and assurance.', 'categoryLabel' => 'Industry Compliance · Health & Safety', 'categories' => ['industry-compliance'], 'services' => ['Safety system review', 'Risk controls', 'Audit readiness'], 'href' => route('site.page', ['slug' => 'frameworks/iso-45001'])],
+            ['id' => 'ndis', 'title' => 'NDIS Practice Standards', 'short' => 'NDIS Standards', 'purpose' => 'Align provider governance, safeguards, policies and practice evidence with registration and audit expectations.', 'categoryLabel' => 'Industry Compliance · Care', 'categories' => ['industry-compliance'], 'services' => ['Evidence mapping', 'Policy review', 'Readiness support'], 'href' => route('site.page', ['slug' => 'frameworks/ndis-practice-standards'])],
+            ['id' => 'aged-care', 'title' => 'Aged Care Quality Standards', 'short' => 'Aged Care Standards', 'purpose' => 'Organise governance, policy evidence, improvement actions and review routines for quality compliance.', 'categoryLabel' => 'Industry Compliance · Care', 'categories' => ['industry-compliance'], 'services' => ['Current-state review', 'Policy refresh', 'Evidence organisation'], 'href' => route('site.page', ['slug' => 'frameworks/aged-care-quality-standards'])],
+        ];
+    @endphp
+
+    <section class="home-section frameworks-section" id="compliance-ecosystem">
+        <div class="container">
+            <div class="home-section__heading">
+                <div>
+                    <p class="home-kicker">Frameworks supported</p>
+                    <h2>One operating system. Multiple obligations.</h2>
+                </div>
+                <p>Explore how the standards we support connect to a coherent set of controls, owners and evidence.</p>
             </div>
-            <div class="framework-list" aria-label="Supported compliance frameworks">
-                <span>ISO 27001</span>
-                <span>ISO 22301</span>
-                <span>ISO 9001</span>
-                <span>ISO 14001</span>
-                <span>ISO 45001</span>
-                <span>NIST CSF</span>
-                <span>Essential Eight</span>
-                <span>NDIS Practice Standards</span>
-                <span>Aged Care Quality Standards</span>
-            </div>
+            <x-compliance-constellation :standards="$constellationStandards" :categories="$constellationCategories" />
         </div>
     </section>
 

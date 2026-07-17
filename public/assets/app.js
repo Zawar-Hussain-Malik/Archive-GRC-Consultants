@@ -75,6 +75,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     syncNavigation();
     window.addEventListener('scroll', handleScroll, { passive: true });
+
+    if (window.location.hash.length > 1) {
+      const anchorId = decodeURIComponent(window.location.hash.slice(1));
+      const anchorTarget = document.getElementById(anchorId);
+
+      if (anchorTarget) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            anchorTarget.scrollIntoView({ block: 'start', behavior: 'auto' });
+          });
+        });
+      }
+    }
   }
 
   const revealTargets = document.querySelectorAll('[data-reveal], [data-motion-reveal]');
@@ -161,6 +174,113 @@ document.addEventListener('DOMContentLoaded', () => {
       counters.forEach((counter) => counterObserver.observe(counter));
     }
   }
+
+  document.querySelectorAll('[data-service-orbit]').forEach((orbit) => {
+    const nodes = Array.from(orbit.querySelectorAll('[data-service-node]'));
+    const lines = Array.from(orbit.querySelectorAll('[data-service-line]'));
+    const detailIndex = orbit.querySelector('[data-service-detail-index]');
+    const detailTitle = orbit.querySelector('[data-service-detail-title]');
+    const detailDescription = orbit.querySelector('[data-service-detail-description]');
+    const detailLink = orbit.querySelector('[data-service-detail-link]');
+
+    const activateService = (node) => {
+      const serviceId = node.dataset.serviceId;
+
+      nodes.forEach((item) => {
+        item.classList.toggle('is-active', item.dataset.serviceId === serviceId);
+      });
+      lines.forEach((line) => {
+        line.classList.toggle('is-active', line.dataset.serviceLine === serviceId);
+      });
+
+      if (detailIndex) detailIndex.textContent = node.dataset.serviceIndex || '';
+      if (detailTitle) detailTitle.textContent = node.dataset.serviceTitle || '';
+      if (detailDescription) detailDescription.textContent = node.dataset.serviceDescription || '';
+      if (detailLink && node.dataset.serviceHref) {
+        detailLink.href = node.dataset.serviceHref;
+        detailLink.setAttribute('aria-label', `Explore ${node.dataset.serviceTitle || 'this service'}`);
+      }
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateService(node));
+      node.addEventListener('focus', () => activateService(node));
+    });
+
+    if (nodes[0]) activateService(nodes[0]);
+  });
+
+  document.querySelectorAll('[data-compliance-constellation]').forEach((constellation) => {
+    const nodes = Array.from(constellation.querySelectorAll('[data-standard-node]'));
+    const lines = Array.from(constellation.querySelectorAll('[data-constellation-line]'));
+    const filters = Array.from(constellation.querySelectorAll('[data-constellation-filter]'));
+    const detailCategory = constellation.querySelector('[data-standard-detail-category]');
+    const detailTitle = constellation.querySelector('[data-standard-detail-title]');
+    const detailPurpose = constellation.querySelector('[data-standard-detail-purpose]');
+    const detailServices = constellation.querySelector('[data-standard-detail-services]');
+    const detailLink = constellation.querySelector('[data-standard-detail-link]');
+
+    const activateStandard = (node) => {
+      const standardId = node.dataset.standardId;
+
+      nodes.forEach((item) => {
+        const active = item.dataset.standardId === standardId;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      lines.forEach((line) => {
+        line.classList.toggle('is-active', line.dataset.constellationLine === standardId);
+      });
+
+      if (detailCategory) detailCategory.textContent = node.dataset.standardCategory || '';
+      if (detailTitle) detailTitle.textContent = node.dataset.standardTitle || '';
+      if (detailPurpose) detailPurpose.textContent = node.dataset.standardPurpose || '';
+
+      if (detailServices) {
+        const services = (node.dataset.standardServices || '').split('|').filter(Boolean);
+        detailServices.replaceChildren(...services.map((service) => {
+          const item = document.createElement('li');
+          item.textContent = service;
+          return item;
+        }));
+      }
+
+      if (detailLink && node.dataset.standardHref) {
+        detailLink.href = node.dataset.standardHref;
+        detailLink.setAttribute('aria-label', `Explore support for ${node.dataset.standardTitle || 'this standard'}`);
+      }
+    };
+
+    const applyFilter = (filter) => {
+      filters.forEach((button) => {
+        const active = button === filter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+
+      const category = filter.dataset.constellationFilter || 'all';
+      nodes.forEach((node) => {
+        const categories = (node.dataset.standardCategories || '').split(' ');
+        node.hidden = category !== 'all' && !categories.includes(category);
+      });
+      lines.forEach((line) => {
+        const categories = (line.dataset.standardCategories || '').split(' ');
+        line.hidden = category !== 'all' && !categories.includes(category);
+      });
+
+      const firstVisible = nodes.find((node) => !node.hidden);
+      if (firstVisible) activateStandard(firstVisible);
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateStandard(node));
+      node.addEventListener('focus', () => activateStandard(node));
+      node.addEventListener('click', () => activateStandard(node));
+    });
+    filters.forEach((filter) => filter.addEventListener('click', () => applyFilter(filter)));
+
+    if (nodes[0]) activateStandard(nodes[0]);
+  });
 
   const adminToggle = document.querySelector('[data-admin-toggle]');
   const adminSidebar = document.querySelector('[data-admin-sidebar]');

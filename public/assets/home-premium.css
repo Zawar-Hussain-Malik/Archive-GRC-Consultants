@@ -146,6 +146,7 @@
 
 .service-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--home-line); border-left: 1px solid var(--home-line); }
 .service-item { min-height: 350px; padding: 32px; border-right: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); background: var(--home-white); }
+.service-item[id] { scroll-margin-top: 92px; }
 .service-item > span { color: var(--home-gold-dark); font-size: .72rem; font-weight: 850; }
 .service-item h3 { margin: 34px 0 14px; font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; line-height: 1.25; }
 .service-item p { margin: 0 0 22px; color: var(--home-slate); font-size: .92rem; line-height: 1.65; }

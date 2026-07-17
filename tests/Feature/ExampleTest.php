@@ -122,6 +122,52 @@ class ExampleTest extends TestCase
             ->assertSee('Evidence health checks');
     }
 
+    public function test_services_overview_renders_accessible_connected_service_diagram(): void
+    {
+        $this->seed();
+
+        $this->get('/services')
+            ->assertOk()
+            ->assertSee('Connected GRC consulting services')
+            ->assertSee('GRC Consulting')
+            ->assertSee('ISO 27001 Consulting')
+            ->assertSee('Risk Management')
+            ->assertSee('Compliance Audits')
+            ->assertSee('Policy Development')
+            ->assertSee('Business Continuity')
+            ->assertSee('Third-Party Risk Management')
+            ->assertSee('/services/implementation-support', false)
+            ->assertSee('/services/risk-documentation', false)
+            ->assertSee('/services/internal-audit', false)
+            ->assertSee('#service-business-continuity', false)
+            ->assertSee('#service-risk-third-party', false);
+    }
+
+    public function test_homepage_renders_accessible_compliance_constellation(): void
+    {
+        $this->seed();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Compliance standards connected to Governance, Risk and Compliance')
+            ->assertSee('Governance, Risk &amp; Compliance', false)
+            ->assertSee('ISO/IEC 27001')
+            ->assertSee('ISO 22301')
+            ->assertSee('NIST Cybersecurity Framework')
+            ->assertSee('Essential Eight')
+            ->assertSee('NDIS Practice Standards')
+            ->assertSee('Aged Care Quality Standards')
+            ->assertSee('Filter standards by category')
+            ->assertSee('/services/implementation-support', false)
+            ->assertSee('#service-business-continuity', false)
+            ->assertSee('/services/risk-documentation', false)
+            ->assertSee('/frameworks/iso-9001', false)
+            ->assertSee('/frameworks/iso-14001', false)
+            ->assertSee('/frameworks/iso-45001', false)
+            ->assertSee('/frameworks/ndis-practice-standards', false)
+            ->assertSee('/frameworks/aged-care-quality-standards', false);
+    }
+
     public function test_seeded_case_study_pages_render_with_case_study_template(): void
     {
         $this->seed();

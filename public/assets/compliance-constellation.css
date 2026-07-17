@@ -1,0 +1,94 @@
+:root {
+  --constellation-navy: #071f5c;
+  --constellation-blue: #0a3f91;
+  --constellation-gold: #d79b16;
+  --constellation-gold-dark: #9a6700;
+  --constellation-gold-soft: #fff8e8;
+  --constellation-line: #d7e2f4;
+  --constellation-line-strong: #95a8c8;
+  --constellation-slate: #345083;
+  --constellation-soft: #f5f8fd;
+  --constellation-white: #fff;
+  --constellation-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.frameworks-section { scroll-margin-top: 88px; }
+.compliance-constellation { width: 100%; }
+.compliance-constellation__filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 38px; padding-bottom: 20px; border-bottom: 1px solid var(--constellation-line); }
+.constellation-filter { min-height: 40px; display: inline-flex; align-items: center; gap: 9px; padding: 0 13px; color: var(--constellation-slate); border: 1px solid var(--constellation-line); border-radius: 4px; background: var(--constellation-white); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 750; transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, transform 260ms var(--constellation-ease); }
+.constellation-filter span { min-width: 20px; padding: 2px 5px; color: var(--constellation-slate); border: 1px solid var(--constellation-line); border-radius: 3px; background: var(--constellation-soft); font-size: .65rem; text-align: center; }
+.constellation-filter:is(:hover, .is-active) { color: var(--constellation-navy); border-color: var(--constellation-gold); background: var(--constellation-gold-soft); }
+.constellation-filter.is-active { box-shadow: inset 0 -2px var(--constellation-gold); }
+.constellation-filter:focus-visible { outline: 2px solid var(--constellation-gold); outline-offset: 3px; }
+
+.compliance-constellation__layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(285px, .72fr); gap: 48px; align-items: center; }
+.compliance-constellation__stage { position: relative; min-width: 0; aspect-ratio: 900 / 620; }
+.compliance-constellation__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.constellation-line { fill: none; stroke: var(--constellation-line-strong); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 560; stroke-dashoffset: 0; opacity: .72; vector-effect: non-scaling-stroke; transition: stroke 260ms ease, stroke-width 260ms ease, opacity 260ms ease; }
+.constellation-line.is-active { stroke: var(--constellation-gold); stroke-width: 2.2; opacity: 1; }
+.constellation-line[hidden] { display: none; }
+.compliance-constellation__center rect { fill: var(--constellation-navy); stroke: var(--constellation-blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.compliance-constellation__center text { fill: var(--constellation-white); font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; letter-spacing: .01em; }
+
+.compliance-constellation__nodes { position: absolute; inset: 0; }
+.constellation-node { position: absolute; left: var(--node-x); top: var(--node-y); width: 19%; min-height: 66px; display: grid; grid-template-columns: 25px 1fr; gap: 7px; align-items: center; padding: 12px 12px 13px; color: var(--constellation-navy); border: 1px solid var(--constellation-line); border-radius: 4px; background: var(--constellation-white); box-shadow: 0 8px 20px rgb(7 31 92 / 4%); cursor: pointer; text-align: left; transition: color 220ms ease, border-color 240ms ease, background-color 240ms ease, box-shadow 300ms var(--constellation-ease), transform 300ms var(--constellation-ease); }
+.constellation-node__index { align-self: start; color: var(--constellation-gold-dark); font-size: .62rem; font-weight: 850; }
+.constellation-node strong { font-size: clamp(.68rem, 1vw, .82rem); line-height: 1.3; }
+.constellation-node__status { position: absolute; right: 8px; bottom: 5px; color: var(--constellation-gold-dark); font-size: .52rem; font-weight: 850; letter-spacing: .05em; opacity: 0; text-transform: uppercase; }
+.constellation-node:is(:hover, :focus-visible, .is-active) { color: var(--constellation-navy); border-color: var(--constellation-gold); background: var(--constellation-gold-soft); box-shadow: 0 12px 26px rgb(7 31 92 / 9%); transform: translateY(-2px); }
+.constellation-node.is-active .constellation-node__status { opacity: 1; }
+.constellation-node:focus-visible { outline: 2px solid var(--constellation-gold); outline-offset: 3px; }
+.constellation-node[hidden] { display: none; }
+
+.compliance-constellation__mobile-center { display: none; }
+.compliance-constellation__detail { min-height: 390px; display: flex; flex-direction: column; padding: 31px; border: 1px solid var(--constellation-line); border-top: 4px solid var(--constellation-gold); background: var(--constellation-white); box-shadow: 0 16px 38px rgb(7 31 92 / 7%); }
+.compliance-constellation__detail .home-kicker { margin-bottom: 23px; }
+.compliance-constellation__detail h3 { margin: 0 0 16px; color: var(--constellation-navy); font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 500; letter-spacing: -.025em; line-height: 1.14; }
+.compliance-constellation__detail > p:not(.home-kicker) { margin: 0 0 25px; color: var(--constellation-slate); font-size: .92rem; line-height: 1.68; }
+.constellation-detail__services { margin-bottom: 28px; padding-top: 19px; border-top: 1px solid var(--constellation-line); }
+.constellation-detail__services > span { display: block; margin-bottom: 12px; color: var(--constellation-slate); font-size: .68rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.constellation-detail__services ul { display: grid; gap: 8px; margin: 0; padding: 0; color: var(--constellation-slate); font-size: .82rem; list-style: none; }
+.constellation-detail__services li { position: relative; padding-left: 14px; }
+.constellation-detail__services li::before { content: ""; position: absolute; top: .65em; left: 0; width: 5px; height: 1px; background: var(--constellation-gold); }
+.compliance-constellation__detail .home-button { align-self: flex-start; margin-top: auto; }
+
+body.motion-ready .constellation-line { stroke-dashoffset: 560; transition: stroke-dashoffset 560ms var(--constellation-ease) calc(70ms + var(--constellation-order) * 42ms), stroke 260ms ease, stroke-width 260ms ease, opacity 260ms ease; }
+body.motion-ready .compliance-constellation.is-visible .constellation-line { stroke-dashoffset: 0; }
+body.motion-ready .constellation-node { opacity: 0; transform: translateY(7px); transition: opacity 380ms var(--constellation-ease) calc(110ms + var(--constellation-order) * 45ms), transform 380ms var(--constellation-ease) calc(110ms + var(--constellation-order) * 45ms), border-color 240ms ease, background-color 240ms ease, box-shadow 300ms var(--constellation-ease); }
+body.motion-ready .compliance-constellation.is-visible .constellation-node { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1000px) {
+  .compliance-constellation__layout { grid-template-columns: 1fr; gap: 34px; }
+  .compliance-constellation__stage { width: min(100%, 820px); margin-inline: auto; }
+  .compliance-constellation__detail { width: min(100%, 650px); min-height: 300px; margin-inline: auto; }
+  .constellation-line:not(.is-active) { opacity: 0; }
+}
+
+@media (max-width: 650px) {
+  .compliance-constellation__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 28px; }
+  .constellation-filter { justify-content: space-between; }
+  .constellation-filter:first-child { grid-column: 1 / -1; }
+  .compliance-constellation__stage { aspect-ratio: auto; }
+  .compliance-constellation__svg { display: none; }
+  .compliance-constellation__mobile-center { position: relative; z-index: 1; display: grid; gap: 5px; padding: 19px 20px; color: var(--constellation-white); border: 1px solid var(--constellation-navy); border-radius: 4px; background: var(--constellation-navy); }
+  .compliance-constellation__mobile-center span { color: #dce6f6; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .compliance-constellation__mobile-center strong { font-family: Georgia, serif; font-size: 1.18rem; font-weight: 500; }
+  .compliance-constellation__nodes { position: relative; display: grid; gap: 10px; margin-top: 18px; padding-left: 28px; }
+  .compliance-constellation__nodes::before { content: ""; position: absolute; top: -18px; bottom: 32px; left: 10px; width: 1px; background: var(--constellation-line-strong); }
+  .constellation-node { position: relative; left: auto; top: auto; width: 100%; min-height: 68px; grid-template-columns: 35px 1fr auto; padding: 13px 15px; box-shadow: none; }
+  .constellation-node::before { content: ""; position: absolute; top: 50%; left: -23px; width: 22px; height: 1px; background: var(--constellation-line-strong); }
+  .constellation-node strong { font-size: .88rem; }
+  .constellation-node__index { align-self: center; }
+  .constellation-node__status { position: static; font-size: .55rem; }
+  .constellation-node:is(:hover, :focus-visible, .is-active) { transform: translateX(3px); box-shadow: none; }
+  .compliance-constellation__detail { min-height: 0; padding: 25px 22px; }
+  .compliance-constellation__detail h3 { font-size: 1.72rem; }
+  .compliance-constellation__detail .home-button { width: 100%; }
+  body.motion-ready .constellation-node { transform: translateY(7px); }
+  body.motion-ready .compliance-constellation.is-visible .constellation-node { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation-line { stroke-dashoffset: 0 !important; }
+  .constellation-node { opacity: 1 !important; transform: none !important; }
+}

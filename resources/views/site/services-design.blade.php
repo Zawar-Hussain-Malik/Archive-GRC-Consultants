@@ -13,6 +13,15 @@
         ['title' => 'Certification Audit Support', 'short' => 'Prepare for review', 'sentence' => 'Our audit is coming soon', 'meta' => 'When the audit date is close', 'body' => 'Organise evidence packs, brief process owners, support audit activity, and respond to findings with clarity.', 'outputs' => ['Evidence pack', 'Owner briefing', 'Finding response'], 'href' => '/services/certification-audit-support'],
         ['title' => 'Ongoing Maintenance', 'short' => 'Keep it alive', 'sentence' => 'We are already certified', 'meta' => 'When certification must stay alive', 'body' => 'Keep documents, records, actions, reviews, audits, and evidence current between formal reviews.', 'outputs' => ['Maintenance calendar', 'Evidence checks', 'Update support'], 'href' => '/services/ongoing-maintenance'],
     ];
+
+    $diagramServices = [
+        ['id' => 'iso-27001', 'title' => 'ISO 27001 Consulting', 'lines' => ['ISO 27001', 'Consulting'], 'description' => 'Scope and implement an ISMS with practical controls, clear ownership and evidence aligned to ISO 27001.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+        ['id' => 'risk-management', 'title' => 'Risk Management', 'lines' => ['Risk Management'], 'description' => 'Structure risk registers, treatment plans, controls and reporting so decisions remain proportionate and traceable.', 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
+        ['id' => 'compliance-audits', 'title' => 'Compliance Audits', 'lines' => ['Compliance Audits'], 'description' => 'Test control effectiveness, surface findings early and prepare clear evidence before external review.', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
+        ['id' => 'policy-development', 'title' => 'Policy Development', 'lines' => ['Policy Development'], 'description' => 'Create usable policies, procedures, registers and review routines that teams can operate and maintain.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+        ['id' => 'business-continuity', 'title' => 'Business Continuity', 'lines' => ['Business Continuity'], 'description' => 'Build recovery responsibilities and continuity practices that protect essential services through disruption.', 'href' => route('site.home').'#service-business-continuity'],
+        ['id' => 'third-party-risk', 'title' => 'Third-Party Risk Management', 'lines' => ['Third-Party Risk', 'Management'], 'description' => 'Assess critical suppliers, document risk and apply proportionate assurance throughout the relationship.', 'href' => route('site.home').'#service-risk-third-party'],
+    ];
 @endphp
 
 @section('content')
@@ -33,6 +42,16 @@
                     @endforeach
                 </ol>
             </aside>
+        </div>
+    </section>
+
+    <section class="corp-section service-map-section" id="service-map">
+        <div class="container">
+            <div class="corp-heading">
+                <div><p class="corp-kicker">Connected GRC capabilities</p><h2>See how the core services work together.</h2></div>
+                <p>Focus or hover a service to understand its role. Each capability connects to practical implementation, evidence and assurance.</p>
+            </div>
+            <x-service-orbit :services="$diagramServices" />
         </div>
     </section>
 
