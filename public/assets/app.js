@@ -282,6 +282,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nodes[0]) activateStandard(nodes[0]);
   });
 
+  document.querySelectorAll('[data-consulting-journey]').forEach((journey) => {
+    const nodes = Array.from(journey.querySelectorAll('[data-journey-node]'));
+    const detailIndex = journey.querySelector('[data-journey-detail-index]');
+    const detailTitle = journey.querySelector('[data-journey-detail-title]');
+    const detailDescription = journey.querySelector('[data-journey-detail-description]');
+    const detailOutcome = journey.querySelector('[data-journey-detail-outcome]');
+
+    const activateStage = (node) => {
+      nodes.forEach((item) => {
+        const active = item === node;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+
+      journey.style.setProperty('--journey-progress', node.dataset.journeyProgress || '0');
+      if (detailIndex) detailIndex.textContent = `Stage ${node.dataset.journeyIndex || ''}`;
+      if (detailTitle) detailTitle.textContent = node.dataset.journeyTitle || '';
+      if (detailDescription) detailDescription.textContent = node.dataset.journeyDescription || '';
+      if (detailOutcome) detailOutcome.textContent = node.dataset.journeyOutcome || '';
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateStage(node));
+      node.addEventListener('focus', () => activateStage(node));
+      node.addEventListener('click', () => activateStage(node));
+    });
+
+    if (nodes[0]) activateStage(nodes[0]);
+  });
+
   const adminToggle = document.querySelector('[data-admin-toggle]');
   const adminSidebar = document.querySelector('[data-admin-sidebar]');
 

@@ -181,18 +181,25 @@
         </div>
     </section>
 
-    <section class="home-section home-section--navy">
+    @php
+        $consultingStages = [
+            ['id' => 'discover', 'title' => 'Discover', 'description' => 'Confirm context, obligations, deadlines and priorities.', 'outcome' => 'An agreed scope, decision context and practical starting point.'],
+            ['id' => 'assess', 'title' => 'Assess', 'description' => 'Identify gaps, risk and the evidence already available.', 'outcome' => 'A prioritised view of risk, control gaps and usable evidence.'],
+            ['id' => 'implement', 'title' => 'Implement', 'description' => 'Build controls, documents and operating routines with your team.', 'outcome' => 'Owned controls and repeatable routines that work in practice.'],
+            ['id' => 'assure', 'title' => 'Assure', 'description' => 'Test effectiveness, close actions and prepare people for review.', 'outcome' => 'Clear assurance evidence and fewer surprises during external review.'],
+        ];
+    @endphp
+
+    <section class="home-section home-section--navy" id="consulting-process">
         <div class="container">
             <div class="home-section__heading home-section__heading--light">
                 <div><p class="home-kicker">Our consulting process</p><h2>A simple route from uncertainty to assurance.</h2></div>
                 <p>Every engagement has a defined starting point, visible outputs and a practical handover.</p>
             </div>
-            <ol class="process-list">
-                <li><span>01</span><h3>Discover</h3><p>Confirm context, obligations, deadlines and priorities.</p></li>
-                <li><span>02</span><h3>Assess</h3><p>Identify gaps, risk and the evidence already available.</p></li>
-                <li><span>03</span><h3>Implement</h3><p>Build controls, documents and operating routines with your team.</p></li>
-                <li><span>04</span><h3>Assure</h3><p>Test effectiveness, close actions and prepare people for review.</p></li>
-            </ol>
+            <x-consulting-journey
+                :stages="$consultingStages"
+                :cta-href="route('site.page', 'contact-us')"
+            />
         </div>
     </section>
 

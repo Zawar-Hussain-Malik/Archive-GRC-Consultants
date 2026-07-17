@@ -168,6 +168,25 @@ class ExampleTest extends TestCase
             ->assertSee('/frameworks/aged-care-quality-standards', false);
     }
 
+    public function test_homepage_renders_accessible_consulting_journey(): void
+    {
+        $this->seed();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Consulting journey from discovery to assurance')
+            ->assertSee('Consulting journey stages')
+            ->assertSee('Discover')
+            ->assertSee('Assess')
+            ->assertSee('Implement')
+            ->assertSee('Assure')
+            ->assertSee('An agreed scope, decision context and practical starting point.')
+            ->assertSee('Clear assurance evidence and fewer surprises during external review.')
+            ->assertSee('Selected consulting stage details')
+            ->assertSee('Discuss your compliance journey')
+            ->assertSee('/contact-us', false);
+    }
+
     public function test_seeded_case_study_pages_render_with_case_study_template(): void
     {
         $this->seed();
