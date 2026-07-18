@@ -143,6 +143,24 @@ class ExampleTest extends TestCase
             ->assertSee('#service-risk-third-party', false);
     }
 
+    public function test_services_overview_renders_governance_lifecycle(): void
+    {
+        $this->seed();
+
+        $this->get('/services')
+            ->assertOk()
+            ->assertSee('Continuous governance lifecycle')
+            ->assertSee('Governance lifecycle stages')
+            ->assertSee('Policy Development')
+            ->assertSee('Control Implementation')
+            ->assertSee('Monitoring')
+            ->assertSee('Internal Audit')
+            ->assertSee('Management Review')
+            ->assertSee('Corrective Actions')
+            ->assertSee('Continuous Improvement')
+            ->assertSee('/services/ongoing-maintenance', false);
+    }
+
     public function test_homepage_renders_accessible_compliance_constellation(): void
     {
         $this->seed();

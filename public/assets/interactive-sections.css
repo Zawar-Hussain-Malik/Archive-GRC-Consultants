@@ -64,3 +64,61 @@ body.motion-ready .security-ecosystem.is-visible .security-ecosystem__node { opa
   .security-ecosystem__line { stroke-dashoffset: 0 !important; transition: none !important; }
   .security-ecosystem__node { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* Services governance lifecycle */
+.governance-lifecycle__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(285px, .68fr); gap: 48px; align-items: center; }
+.governance-lifecycle__stage { position: relative; min-width: 0; aspect-ratio: 720 / 540; }
+.governance-lifecycle__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.governance-lifecycle__line { fill: none; stroke: var(--interactive-blue-mid); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 240; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; transition: stroke 240ms ease, stroke-width 240ms ease, opacity 240ms ease; }
+.governance-lifecycle__line.is-active { stroke: var(--interactive-gold); stroke-width: 2.2; }
+.governance-lifecycle__svg marker path { fill: var(--interactive-blue-mid); }
+.governance-lifecycle__center rect { fill: var(--interactive-navy); stroke: var(--interactive-blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.governance-lifecycle__center text { fill: var(--interactive-white); font-family: Georgia, serif; font-size: 18px; font-weight: 500; }
+.governance-lifecycle__nodes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.governance-lifecycle__nodes > li { position: absolute; left: var(--lifecycle-x); top: var(--lifecycle-y); width: 23%; }
+.governance-lifecycle__node { position: relative; width: 100%; min-height: 68px; display: grid; grid-template-columns: 27px 1fr; gap: 7px; align-items: center; padding: 11px 12px; color: var(--interactive-navy); border: 1px solid var(--interactive-blue-line); border-radius: 4px; background: var(--interactive-white); box-shadow: 0 8px 19px rgb(7 31 92 / 7%); cursor: pointer; font: inherit; text-align: left; transition: border-color 240ms ease, background-color 240ms ease, box-shadow 300ms var(--interactive-ease), transform 300ms var(--interactive-ease); }
+.governance-lifecycle__node span { color: var(--interactive-gold-dark); font-size: .61rem; font-weight: 850; }
+.governance-lifecycle__node strong { font-size: clamp(.66rem, .9vw, .78rem); line-height: 1.25; }
+.governance-lifecycle__node:is(:hover, :focus-visible, .is-active) { border-color: var(--interactive-gold); background: var(--interactive-gold-soft); box-shadow: 0 12px 25px rgb(7 31 92 / 12%); transform: translateY(-2px); }
+.governance-lifecycle__node:focus-visible { outline: 2px solid var(--interactive-gold); outline-offset: 3px; }
+.governance-lifecycle__mobile-center { display: none; }
+.governance-lifecycle__detail { min-height: 360px; display: flex; flex-direction: column; padding: 30px; border: 1px solid var(--interactive-blue-line); border-top: 4px solid var(--interactive-gold); background: var(--interactive-white); box-shadow: 0 16px 38px rgb(7 31 92 / 8%); }
+.governance-lifecycle__detail h3 { margin: 0 0 16px; color: var(--interactive-navy); font-family: Georgia, serif; font-size: 1.9rem; font-weight: 500; letter-spacing: -.025em; line-height: 1.15; }
+.governance-lifecycle__detail > p:not(.corp-kicker) { margin: 0 0 24px; color: var(--interactive-blue); font-size: .9rem; line-height: 1.66; }
+.governance-lifecycle__service { margin-bottom: 26px; padding-top: 18px; border-top: 1px solid var(--interactive-blue-line); }
+.governance-lifecycle__service span { display: block; margin-bottom: 7px; color: var(--interactive-blue); font-size: .65rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.governance-lifecycle__service strong { color: var(--interactive-navy); font-size: .86rem; }
+.governance-lifecycle__detail .corp-button { align-self: flex-start; margin-top: auto; }
+body.motion-ready .governance-lifecycle__line { stroke-dashoffset: 240; transition: stroke-dashoffset 520ms var(--interactive-ease) calc(70ms + var(--lifecycle-order) * 40ms), stroke 240ms ease, stroke-width 240ms ease, opacity 240ms ease; }
+body.motion-ready .governance-lifecycle.is-visible .governance-lifecycle__line { stroke-dashoffset: 0; }
+body.motion-ready .governance-lifecycle__nodes > li { opacity: 0; transform: translateY(7px); transition: opacity 360ms var(--interactive-ease) calc(120ms + var(--lifecycle-order) * 48ms), transform 360ms var(--interactive-ease) calc(120ms + var(--lifecycle-order) * 48ms); }
+body.motion-ready .governance-lifecycle.is-visible .governance-lifecycle__nodes > li { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1000px) {
+  .governance-lifecycle__layout { grid-template-columns: 1fr; gap: 34px; }
+  .governance-lifecycle__stage { width: min(100%, 760px); margin-inline: auto; }
+  .governance-lifecycle__detail { width: min(100%, 650px); min-height: 280px; margin-inline: auto; }
+}
+
+@media (max-width: 650px) {
+  .governance-lifecycle__stage { aspect-ratio: auto; }
+  .governance-lifecycle__svg { display: none; }
+  .governance-lifecycle__mobile-center { display: grid; gap: 4px; padding: 17px 18px; color: var(--interactive-white); border-radius: 4px; background: var(--interactive-navy); }
+  .governance-lifecycle__mobile-center span { color: var(--interactive-blue-line); font-size: .61rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .governance-lifecycle__mobile-center strong { font-family: Georgia, serif; font-size: 1.12rem; font-weight: 500; }
+  .governance-lifecycle__nodes { position: relative; display: grid; gap: 9px; margin-top: 16px; padding-left: 27px; }
+  .governance-lifecycle__nodes::before { content: ""; position: absolute; top: -16px; bottom: 28px; left: 10px; width: 1px; background: var(--interactive-blue-mid); }
+  .governance-lifecycle__nodes > li { position: relative; left: auto; top: auto; width: 100%; }
+  .governance-lifecycle__node { min-height: 62px; box-shadow: none; }
+  .governance-lifecycle__node::before { content: ""; position: absolute; top: 50%; left: -18px; width: 17px; height: 1px; background: var(--interactive-blue-mid); }
+  .governance-lifecycle__node:is(:hover, :focus-visible, .is-active) { box-shadow: none; transform: translateX(3px); }
+  .governance-lifecycle__detail { min-height: 0; padding: 25px 22px; }
+  .governance-lifecycle__detail h3 { font-size: 1.65rem; }
+  .governance-lifecycle__detail .corp-button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .governance-lifecycle__line { stroke-dashoffset: 0 !important; transition: none !important; }
+  .governance-lifecycle__nodes > li { opacity: 1 !important; transform: none !important; }
+  .governance-lifecycle__node { transition: none !important; }
+}

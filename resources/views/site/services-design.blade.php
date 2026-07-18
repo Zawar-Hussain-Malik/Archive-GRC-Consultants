@@ -22,6 +22,16 @@
         ['id' => 'business-continuity', 'title' => 'Business Continuity', 'lines' => ['Business Continuity'], 'description' => 'Build recovery responsibilities and continuity practices that protect essential services through disruption.', 'href' => route('site.home').'#service-business-continuity'],
         ['id' => 'third-party-risk', 'title' => 'Third-Party Risk Management', 'lines' => ['Third-Party Risk', 'Management'], 'description' => 'Assess critical suppliers, document risk and apply proportionate assurance throughout the relationship.', 'href' => route('site.home').'#service-risk-third-party'],
     ];
+
+    $governanceStages = [
+        ['id' => 'policy-development', 'title' => 'Policy Development', 'description' => 'Translate requirements and risk decisions into clear policies, procedures and responsibilities.', 'service' => 'Implementation Support', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+        ['id' => 'control-implementation', 'title' => 'Control Implementation', 'description' => 'Put proportionate controls, records and ownership into the organisation’s normal operating rhythm.', 'service' => 'Implementation Support', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+        ['id' => 'monitoring', 'title' => 'Monitoring', 'description' => 'Keep obligations, controls, evidence and action tracking visible between formal reviews.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
+        ['id' => 'internal-audit', 'title' => 'Internal Audit', 'description' => 'Test whether the system works, surface useful findings and identify evidence that needs attention.', 'service' => 'Internal Audit', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
+        ['id' => 'management-review', 'title' => 'Management Review', 'description' => 'Give leaders a clear view of performance, risk, findings, resources and improvement priorities.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
+        ['id' => 'corrective-actions', 'title' => 'Corrective Actions', 'description' => 'Assign findings, address causes and retain clear closure evidence before the next assurance activity.', 'service' => 'Certification Audit Support', 'href' => route('site.page', ['slug' => 'services/certification-audit-support'])],
+        ['id' => 'continuous-improvement', 'title' => 'Continuous Improvement', 'description' => 'Feed lessons, results and changing obligations back into policies, controls and operating routines.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
+    ];
 @endphp
 
 @section('content')
@@ -99,15 +109,7 @@
                 <div><p class="corp-kicker">Service lifecycle</p><h2>A connected route from review to maintenance.</h2></div>
                 <p>Each service can stand alone. Together, they support the full path from understanding the gap to keeping evidence current.</p>
             </div>
-            <div class="service-lifecycle">
-                @foreach ($services as $service)
-                    <a href="{{ route('site.page', ['slug' => ltrim($service['href'], '/')]) }}">
-                        <span>{{ sprintf('%02d', $loop->iteration) }}</span>
-                        <div><h3>{{ $service['title'] }}</h3><p>{{ $service['short'] }}.</p></div>
-                        <b aria-hidden="true">&rarr;</b>
-                    </a>
-                @endforeach
-            </div>
+            <x-governance-lifecycle :stages="$governanceStages" />
         </div>
     </section>
 

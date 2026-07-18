@@ -238,6 +238,47 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nodes[0]) activateService(nodes[0]);
   });
 
+  document.querySelectorAll('[data-governance-lifecycle]').forEach((lifecycle) => {
+    const nodes = Array.from(lifecycle.querySelectorAll('[data-lifecycle-node]'));
+    const lines = Array.from(lifecycle.querySelectorAll('[data-lifecycle-line]'));
+    const detailIndex = lifecycle.querySelector('[data-lifecycle-detail-index]');
+    const detailTitle = lifecycle.querySelector('[data-lifecycle-detail-title]');
+    const detailDescription = lifecycle.querySelector('[data-lifecycle-detail-description]');
+    const detailService = lifecycle.querySelector('[data-lifecycle-detail-service]');
+    const detailLink = lifecycle.querySelector('[data-lifecycle-detail-link]');
+
+    const activateLifecycleStage = (node) => {
+      const activeIndex = nodes.indexOf(node);
+      const previousIndex = (activeIndex - 1 + nodes.length) % nodes.length;
+
+      nodes.forEach((item) => {
+        const active = item === node;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      lines.forEach((line, index) => {
+        line.classList.toggle('is-active', index === activeIndex || index === previousIndex);
+      });
+
+      if (detailIndex) detailIndex.textContent = `Stage ${node.dataset.lifecycleIndex || ''}`;
+      if (detailTitle) detailTitle.textContent = node.dataset.lifecycleTitle || '';
+      if (detailDescription) detailDescription.textContent = node.dataset.lifecycleDescription || '';
+      if (detailService) detailService.textContent = node.dataset.lifecycleService || '';
+      if (detailLink && node.dataset.lifecycleHref) {
+        detailLink.href = node.dataset.lifecycleHref;
+        detailLink.setAttribute('aria-label', `Explore ${node.dataset.lifecycleService || 'related consulting support'}`);
+      }
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateLifecycleStage(node));
+      node.addEventListener('focus', () => activateLifecycleStage(node));
+      node.addEventListener('click', () => activateLifecycleStage(node));
+    });
+
+    if (nodes[0]) activateLifecycleStage(nodes[0]);
+  });
+
   document.querySelectorAll('[data-compliance-constellation]').forEach((constellation) => {
     const nodes = Array.from(constellation.querySelectorAll('[data-standard-node]'));
     const lines = Array.from(constellation.querySelectorAll('[data-constellation-line]'));
