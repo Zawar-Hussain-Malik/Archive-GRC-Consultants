@@ -84,8 +84,13 @@
             @yield('content')
         </main>
 
-        <footer class="site-footer">
+        <footer class="site-footer" data-footer-network>
             <div class="container footer-grid footer-grid--minimal">
+                <svg class="footer-network" viewBox="0 0 1160 180" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M 410 64 C 560 64, 640 64, 790 64" />
+                    <circle cx="410" cy="64" r="4" />
+                    <circle cx="790" cy="64" r="4" />
+                </svg>
                 <div class="footer-brand">
                     <strong>Archive GRC Consultants</strong>
                     <p>Practical governance, risk, compliance, and audit-readiness systems your team can explain.</p>

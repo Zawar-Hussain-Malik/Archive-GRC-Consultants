@@ -244,7 +244,7 @@
 .service-orbit__node:is(:hover, :focus, .is-active) .service-orbit__node-shape { fill: var(--corp-gold-soft); stroke: var(--corp-gold); stroke-width: 1.75; }
 .service-orbit__node:is(:hover, :focus, .is-active) .service-orbit__node-label { fill: var(--corp-accent-dark); }
 
-body.motion-ready .service-orbit__line { stroke-dashoffset: 520; transition: stroke-dashoffset 820ms cubic-bezier(.22, 1, .36, 1) calc(100ms + var(--orbit-order) * 85ms), stroke 260ms ease, stroke-width 260ms ease; }
+body.motion-ready .service-orbit__line { stroke-dashoffset: 520; transition: stroke-dashoffset 560ms cubic-bezier(.22, 1, .36, 1) calc(80ms + var(--orbit-order) * 50ms), stroke 260ms ease, stroke-width 260ms ease; }
 body.motion-ready .service-orbit.is-visible .service-orbit__line { stroke-dashoffset: 0; }
 body.motion-ready .service-orbit__node { opacity: 0; transform: translateY(7px) scale(.985); transition: opacity 420ms cubic-bezier(.22, 1, .36, 1) calc(170ms + var(--orbit-order) * 75ms), transform 420ms cubic-bezier(.22, 1, .36, 1) calc(170ms + var(--orbit-order) * 75ms); }
 body.motion-ready .service-orbit.is-visible .service-orbit__node { opacity: 1; transform: translateY(0) scale(1); }

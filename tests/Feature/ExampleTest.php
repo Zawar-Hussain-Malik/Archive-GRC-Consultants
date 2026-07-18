@@ -265,6 +265,23 @@ class ExampleTest extends TestCase
             ->assertSee('Prove it works');
     }
 
+    public function test_homepage_renders_verified_outcomes_and_minimal_footer_network(): void
+    {
+        $this->seed();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-outcome-metric', false)
+            ->assertSee('8')
+            ->assertSee('core GRC service areas')
+            ->assertSee('9')
+            ->assertSee('supported frameworks')
+            ->assertSee('4')
+            ->assertSee('clear consulting stages')
+            ->assertSee('data-footer-network', false)
+            ->assertSee('footer-network', false);
+    }
+
     public function test_homepage_renders_accessible_consulting_journey(): void
     {
         $this->seed();

@@ -55,9 +55,9 @@
 
     <section class="home-proof-strip" aria-label="Archive GRC at a glance">
         <div class="container home-proof-strip__inner">
-            <article><strong data-countup>8</strong><span>core GRC service areas</span></article>
-            <article><strong data-countup>9</strong><span>supported frameworks</span></article>
-            <article><strong data-countup>4</strong><span>clear consulting stages</span></article>
+            <article data-outcome-metric><strong data-countup>8</strong><span>core GRC service areas</span><i aria-hidden="true"></i></article>
+            <article data-outcome-metric><strong data-countup>9</strong><span>supported frameworks</span><i aria-hidden="true"></i></article>
+            <article data-outcome-metric><strong data-countup>4</strong><span>clear consulting stages</span><i aria-hidden="true"></i></article>
         </div>
     </section>
 
