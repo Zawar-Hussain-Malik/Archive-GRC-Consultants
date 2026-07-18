@@ -279,6 +279,217 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nodes[0]) activateLifecycleStage(nodes[0]);
   });
 
+  document.querySelectorAll('[data-coverage-explorer]').forEach((explorer) => {
+    const standards = Array.from(explorer.querySelectorAll('[data-coverage-standard]'));
+    const services = Array.from(explorer.querySelectorAll('[data-coverage-service]'));
+    const lines = Array.from(explorer.querySelectorAll('[data-coverage-line]'));
+    const detailType = explorer.querySelector('[data-coverage-detail-type]');
+    const detailTitle = explorer.querySelector('[data-coverage-detail-title]');
+    const detailDescription = explorer.querySelector('[data-coverage-detail-description]');
+    const detailLink = explorer.querySelector('[data-coverage-detail-link]');
+
+    const updateCoverageDetail = (item, type) => {
+      if (detailType) detailType.textContent = type;
+      if (detailTitle) detailTitle.textContent = item.dataset.coverageTitle || '';
+      if (detailDescription) detailDescription.textContent = item.dataset.coverageDescription || '';
+      if (detailLink && item.dataset.coverageHref) {
+        detailLink.href = item.dataset.coverageHref;
+        detailLink.setAttribute('aria-label', `Explore support for ${item.dataset.coverageTitle || 'this selection'}`);
+      }
+    };
+
+    const activateCoverageStandard = (standard) => {
+      const relations = (standard.dataset.coverageRelations || '').split(' ').filter(Boolean);
+      standards.forEach((item) => {
+        const active = item === standard;
+        item.classList.toggle('is-active', active);
+        item.classList.remove('is-related', 'is-dimmed');
+        item.setAttribute('aria-pressed', String(active));
+      });
+      services.forEach((service) => {
+        const related = relations.includes(service.dataset.coverageId);
+        service.classList.toggle('is-related', related);
+        service.classList.toggle('is-dimmed', !related);
+        service.classList.remove('is-active');
+        service.setAttribute('aria-pressed', 'false');
+      });
+      lines.forEach((line) => {
+        line.classList.toggle('is-active', line.dataset.standardId === standard.dataset.coverageId);
+      });
+      updateCoverageDetail(standard, 'Selected framework');
+    };
+
+    const activateCoverageService = (service) => {
+      const serviceId = service.dataset.coverageId;
+      services.forEach((item) => {
+        const active = item === service;
+        item.classList.toggle('is-active', active);
+        item.classList.remove('is-related', 'is-dimmed');
+        item.setAttribute('aria-pressed', String(active));
+      });
+      standards.forEach((standard) => {
+        const related = (standard.dataset.coverageRelations || '').split(' ').includes(serviceId);
+        standard.classList.toggle('is-related', related);
+        standard.classList.toggle('is-dimmed', !related);
+        standard.classList.remove('is-active');
+        standard.setAttribute('aria-pressed', 'false');
+      });
+      lines.forEach((line) => {
+        line.classList.toggle('is-active', line.dataset.serviceId === serviceId);
+      });
+      updateCoverageDetail(service, 'Selected consulting service');
+    };
+
+    standards.forEach((standard) => {
+      standard.addEventListener('pointerenter', () => activateCoverageStandard(standard));
+      standard.addEventListener('focus', () => activateCoverageStandard(standard));
+      standard.addEventListener('click', () => activateCoverageStandard(standard));
+    });
+    services.forEach((service) => {
+      service.addEventListener('pointerenter', () => activateCoverageService(service));
+      service.addEventListener('focus', () => activateCoverageService(service));
+      service.addEventListener('click', () => activateCoverageService(service));
+    });
+
+    if (standards[0]) activateCoverageStandard(standards[0]);
+  });
+
+  document.querySelectorAll('[data-maturity-model]').forEach((model) => {
+    const levels = Array.from(model.querySelectorAll('[data-maturity-level]'));
+    const detailIndex = model.querySelector('[data-maturity-detail-index]');
+    const detailTitle = model.querySelector('[data-maturity-detail-title]');
+    const detailCharacteristics = model.querySelector('[data-maturity-detail-characteristics]');
+    const detailRisk = model.querySelector('[data-maturity-detail-risk]');
+    const detailNext = model.querySelector('[data-maturity-detail-next]');
+    const detailService = model.querySelector('[data-maturity-detail-service]');
+    const detailLink = model.querySelector('[data-maturity-detail-link]');
+
+    const activateMaturityLevel = (level) => {
+      levels.forEach((item) => {
+        const active = item === level;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      if (detailIndex) detailIndex.textContent = `Level ${level.dataset.maturityIndex || ''}`;
+      if (detailTitle) detailTitle.textContent = level.dataset.maturityTitle || '';
+      if (detailCharacteristics) detailCharacteristics.textContent = level.dataset.maturityCharacteristics || '';
+      if (detailRisk) detailRisk.textContent = level.dataset.maturityRisk || '';
+      if (detailNext) detailNext.textContent = level.dataset.maturityNext || '';
+      if (detailService) detailService.textContent = level.dataset.maturityService || '';
+      if (detailLink && level.dataset.maturityHref) {
+        detailLink.href = level.dataset.maturityHref;
+        detailLink.setAttribute('aria-label', `Explore ${level.dataset.maturityService || 'the recommended next step'}`);
+      }
+    };
+
+    levels.forEach((level, index) => {
+      level.addEventListener('click', () => activateMaturityLevel(level));
+      level.addEventListener('focus', () => activateMaturityLevel(level));
+      level.addEventListener('keydown', (event) => {
+        let targetIndex = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') targetIndex = (index + 1) % levels.length;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') targetIndex = (index - 1 + levels.length) % levels.length;
+        if (event.key === 'Home') targetIndex = 0;
+        if (event.key === 'End') targetIndex = levels.length - 1;
+        if (targetIndex !== null) {
+          event.preventDefault();
+          levels[targetIndex].focus();
+        }
+      });
+    });
+
+    if (levels[0]) activateMaturityLevel(levels[0]);
+  });
+
+  document.querySelectorAll('[data-industry-transformation]').forEach((explorer) => {
+    const tabs = Array.from(explorer.querySelectorAll('[data-industry-tab]'));
+    const detailStandard = explorer.querySelector('[data-industry-detail-standard]');
+    const detailTitle = explorer.querySelector('[data-industry-detail-title]');
+    const detailSummary = explorer.querySelector('[data-industry-detail-summary]');
+    const detailBefore = explorer.querySelector('[data-industry-detail-before]');
+    const detailAfter = explorer.querySelector('[data-industry-detail-after]');
+    const detailServices = explorer.querySelector('[data-industry-detail-services]');
+    const detailLink = explorer.querySelector('[data-industry-detail-link]');
+
+    const replaceList = (list, values) => {
+      if (!list) return;
+      list.replaceChildren(...values.map((value) => {
+        const item = document.createElement('li');
+        item.textContent = value;
+        return item;
+      }));
+    };
+
+    const activateIndustry = (tab) => {
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      if (detailStandard) detailStandard.textContent = tab.dataset.industryStandard || '';
+      if (detailTitle) detailTitle.textContent = tab.dataset.industryTitle || '';
+      if (detailSummary) detailSummary.textContent = tab.dataset.industrySummary || '';
+      replaceList(detailBefore, (tab.dataset.industryBefore || '').split('|').filter(Boolean));
+      replaceList(detailAfter, (tab.dataset.industryAfter || '').split('|').filter(Boolean));
+      if (detailServices) detailServices.textContent = (tab.dataset.industryServices || '').split('|').filter(Boolean).join(' · ');
+      if (detailLink && tab.dataset.industryHref) {
+        detailLink.href = tab.dataset.industryHref;
+        detailLink.setAttribute('aria-label', `Read the ${tab.dataset.industryTitle || ''} case study`);
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateIndustry(tab));
+      tab.addEventListener('focus', () => activateIndustry(tab));
+      tab.addEventListener('keydown', (event) => {
+        let targetIndex = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') targetIndex = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') targetIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') targetIndex = 0;
+        if (event.key === 'End') targetIndex = tabs.length - 1;
+        if (targetIndex !== null) {
+          event.preventDefault();
+          tabs[targetIndex].focus();
+        }
+      });
+    });
+
+    if (tabs[0]) activateIndustry(tabs[0]);
+  });
+
+  document.querySelectorAll('[data-certification-pathway]').forEach((pathway) => {
+    const nodes = Array.from(pathway.querySelectorAll('[data-pathway-node]'));
+    const detailIndex = pathway.querySelector('[data-pathway-detail-index]');
+    const detailTitle = pathway.querySelector('[data-pathway-detail-title]');
+    const detailDescription = pathway.querySelector('[data-pathway-detail-description]');
+    const detailDeliverable = pathway.querySelector('[data-pathway-detail-deliverable]');
+    const detailOutcome = pathway.querySelector('[data-pathway-detail-outcome]');
+
+    const activateMilestone = (node) => {
+      nodes.forEach((item) => {
+        const active = item === node;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      pathway.style.setProperty('--pathway-progress', node.dataset.pathwayProgress || '0');
+      if (detailIndex) detailIndex.textContent = `Milestone ${node.dataset.pathwayIndex || ''}`;
+      if (detailTitle) detailTitle.textContent = node.dataset.pathwayTitle || '';
+      if (detailDescription) detailDescription.textContent = node.dataset.pathwayDescription || '';
+      if (detailDeliverable) detailDeliverable.textContent = node.dataset.pathwayDeliverable || '';
+      if (detailOutcome) detailOutcome.textContent = node.dataset.pathwayOutcome || '';
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateMilestone(node));
+      node.addEventListener('focus', () => activateMilestone(node));
+      node.addEventListener('click', () => activateMilestone(node));
+    });
+
+    if (nodes[0]) activateMilestone(nodes[0]);
+  });
+
   document.querySelectorAll('[data-compliance-constellation]').forEach((constellation) => {
     const nodes = Array.from(constellation.querySelectorAll('[data-standard-node]'));
     const lines = Array.from(constellation.querySelectorAll('[data-constellation-line]'));

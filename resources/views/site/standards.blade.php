@@ -12,6 +12,21 @@
         ['slug' => 'ndis-practice-standards', 'title' => 'NDIS Practice Standards', 'meta' => 'Registration and safeguards', 'body' => 'Support focuses on policy evidence, participant safeguards, incidents, complaints, risk processes, practice evidence, and readiness mapping.', 'outputs' => ['Safeguards', 'Policy evidence', 'Incidents', 'Complaints', 'Practice proof']],
         ['slug' => 'aged-care-quality-standards', 'title' => 'Aged Care Quality Standards', 'meta' => 'Quality review readiness', 'body' => 'Support focuses on governance, policy refresh, evidence organisation, improvement actions, reviews, and ongoing compliance rhythm.', 'outputs' => ['Governance', 'Policy refresh', 'Evidence files', 'Improvement actions', 'Review rhythm']],
     ];
+    $coverageServices = [
+        ['id' => 'gap-assessment', 'title' => 'Gap Assessment', 'description' => 'Compare current evidence and practices against the selected framework.', 'href' => route('site.page', ['slug' => 'services/gap-assessment'])],
+        ['id' => 'risk-documentation', 'title' => 'Risk Documentation', 'description' => 'Structure risk, obligations, controls and action tracking.', 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
+        ['id' => 'implementation', 'title' => 'Implementation Support', 'description' => 'Build the policies, controls, registers and operating routines the framework needs.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
+        ['id' => 'internal-audit', 'title' => 'Internal Audit', 'description' => 'Test the system and surface useful findings before external review.', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
+        ['id' => 'certification', 'title' => 'Certification Support', 'description' => 'Prepare evidence, owners and responses for certification activity.', 'href' => route('site.page', ['slug' => 'services/certification-audit-support'])],
+        ['id' => 'maintenance', 'title' => 'Ongoing Maintenance', 'description' => 'Keep documents, evidence, reviews and actions current after assurance.', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
+    ];
+    $coverageStandards = [
+        ['id' => 'iso-9001', 'title' => 'ISO 9001', 'description' => 'Quality management support across process control, evidence, audit and improvement.', 'services' => ['gap-assessment', 'implementation', 'internal-audit', 'certification', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/iso-9001'])],
+        ['id' => 'iso-14001', 'title' => 'ISO 14001', 'description' => 'Environmental management support covering obligations, controls, monitoring and assurance.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/iso-14001'])],
+        ['id' => 'iso-45001', 'title' => 'ISO 45001', 'description' => 'Health and safety system support across hazards, controls, consultation and audit evidence.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit', 'certification'], 'href' => route('site.page', ['slug' => 'frameworks/iso-45001'])],
+        ['id' => 'ndis', 'title' => 'NDIS Practice Standards', 'description' => 'Provider governance, safeguards, policy evidence and readiness support.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit'], 'href' => route('site.page', ['slug' => 'frameworks/ndis-practice-standards'])],
+        ['id' => 'aged-care', 'title' => 'Aged Care Quality Standards', 'description' => 'Governance, policy refresh, evidence organisation and ongoing review support.', 'services' => ['gap-assessment', 'implementation', 'internal-audit', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/aged-care-quality-standards'])],
+    ];
 @endphp
 
 @section('content')
@@ -88,6 +103,7 @@
                 <article><span>03</span><h3>Build</h3><p>Create or improve missing system pieces without adding pointless paperwork.</p></article>
                 <article><span>04</span><h3>Assure</h3><p>Use internal audit, action tracking and reviews to keep evidence ready.</p></article>
             </div>
+            <x-coverage-explorer :standards="$coverageStandards" :services="$coverageServices" />
         </div>
     </section>
 

@@ -161,6 +161,68 @@ class ExampleTest extends TestCase
             ->assertSee('/services/ongoing-maintenance', false);
     }
 
+    public function test_frameworks_page_renders_compliance_coverage_explorer(): void
+    {
+        $this->seed();
+
+        $this->get('/frameworks')
+            ->assertOk()
+            ->assertSee('Framework and consulting service relationships')
+            ->assertSee('Compliance coverage explorer')
+            ->assertSee('ISO 9001')
+            ->assertSee('NDIS Practice Standards')
+            ->assertSee('Gap Assessment')
+            ->assertSee('Certification Support')
+            ->assertSee('/services/certification-audit-support', false);
+    }
+
+    public function test_about_page_renders_security_maturity_model(): void
+    {
+        $this->seed();
+
+        $this->get('/about-us')
+            ->assertOk()
+            ->assertSee('Security maturity model')
+            ->assertSee('Initial')
+            ->assertSee('Repeatable')
+            ->assertSee('Defined')
+            ->assertSee('Managed')
+            ->assertSee('Optimized')
+            ->assertSee('/services/ongoing-maintenance', false);
+    }
+
+    public function test_case_studies_page_renders_industry_transformation_explorer(): void
+    {
+        $this->seed();
+
+        $this->get('/case-studies')
+            ->assertOk()
+            ->assertSee('Industry transformation explorer')
+            ->assertSee('Manufacturing')
+            ->assertSee('Transport &amp; Logistics', false)
+            ->assertSee('Aged Care')
+            ->assertSee('Before consulting support')
+            ->assertSee('After consulting support')
+            ->assertSee('/case-studies/fabrication-iso-9001-tender-readiness', false);
+    }
+
+    public function test_certification_service_renders_readiness_pathway(): void
+    {
+        $this->seed();
+
+        $this->get('/services/certification-audit-support')
+            ->assertOk()
+            ->assertSee('Certification readiness pathway')
+            ->assertSee('Scope Definition')
+            ->assertSee('Gap Assessment')
+            ->assertSee('Risk Assessment')
+            ->assertSee('Policy &amp; Control Implementation', false)
+            ->assertSee('Evidence Collection')
+            ->assertSee('Internal Audit')
+            ->assertSee('Management Review')
+            ->assertSee('Certification &amp; Improvement', false);
+    }
+
     public function test_homepage_renders_accessible_compliance_constellation(): void
     {
         $this->seed();
