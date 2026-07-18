@@ -9,6 +9,20 @@
 @endpush
 
 @section('content')
+    @php
+        $securityCapabilities = [
+            ['id' => 'governance', 'title' => 'Governance', 'description' => 'Clarify accountability, control ownership, reporting and the decisions leaders need to make.'],
+            ['id' => 'risk', 'title' => 'Risk Management', 'description' => 'Identify material risk, prioritise treatment and maintain evidence for proportionate decisions.'],
+            ['id' => 'compliance', 'title' => 'Compliance', 'description' => 'Translate obligations into practical controls, records, reviews and confident assurance.'],
+            ['id' => 'information-security', 'title' => 'Information Security', 'description' => 'Protect information through usable policies, controls, awareness and continual improvement.'],
+        ];
+        $securityOutcomes = [
+            ['title' => 'Understand the risk', 'detail' => 'Scope, obligations and control gaps'],
+            ['title' => 'Build the system', 'detail' => 'Policies, controls, owners and routines'],
+            ['title' => 'Prove it works', 'detail' => 'Evidence, testing and corrective action'],
+        ];
+    @endphp
+
     <!-- Legacy homepage copy retained for content continuity: Compliance work mapped like a living system. Four starting points. One connected pathway. -->
     <section class="home-hero">
         <div class="container home-hero__grid">
@@ -23,30 +37,7 @@
                 <p class="home-hero__note">Practical advice. Clear ownership. No compliance theatre.</p>
             </div>
 
-            <aside class="assurance-brief" aria-label="Example engagement outcomes">
-                <div class="assurance-brief__header">
-                    <span>Engagement outcomes</span>
-                    <strong>Audit-ready assurance</strong>
-                </div>
-                <div class="assurance-brief__row">
-                    <span class="assurance-brief__number">01</span>
-                    <div><strong>Understand the risk</strong><small>Scope, obligations and control gaps</small></div>
-                    <span class="assurance-brief__status">Assess</span>
-                </div>
-                <div class="assurance-brief__row">
-                    <span class="assurance-brief__number">02</span>
-                    <div><strong>Build the system</strong><small>Policies, controls, owners and routines</small></div>
-                    <span class="assurance-brief__status">Implement</span>
-                </div>
-                <div class="assurance-brief__row">
-                    <span class="assurance-brief__number">03</span>
-                    <div><strong>Prove it works</strong><small>Evidence, testing and corrective action</small></div>
-                    <span class="assurance-brief__status">Assure</span>
-                </div>
-                <div class="assurance-brief__footer">
-                    <span>Clear</span><span>Controlled</span><span>Explainable</span>
-                </div>
-            </aside>
+            <x-security-ecosystem :capabilities="$securityCapabilities" :outcomes="$securityOutcomes" />
         </div>
     </section>
 

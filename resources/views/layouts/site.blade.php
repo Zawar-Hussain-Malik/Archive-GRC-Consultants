@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site-motion.css') }}?v={{ filemtime(public_path('assets/site-motion.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/compliance-constellation.css') }}?v={{ filemtime(public_path('assets/compliance-constellation.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/consulting-journey.css') }}?v={{ filemtime(public_path('assets/consulting-journey.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/interactive-sections.css') }}?v={{ filemtime(public_path('assets/interactive-sections.css')) }}">
 </head>
 <body class="@yield('body_class')">
     <div class="site-shell">

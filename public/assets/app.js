@@ -175,6 +175,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  document.querySelectorAll('[data-security-ecosystem]').forEach((ecosystem) => {
+    const nodes = Array.from(ecosystem.querySelectorAll('[data-ecosystem-node]'));
+    const lines = Array.from(ecosystem.querySelectorAll('[data-ecosystem-line]'));
+    const detailTitle = ecosystem.querySelector('[data-ecosystem-detail-title]');
+    const detailDescription = ecosystem.querySelector('[data-ecosystem-detail-description]');
+
+    const activateCapability = (node) => {
+      nodes.forEach((item) => {
+        const active = item === node;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      lines.forEach((line) => {
+        line.classList.toggle('is-active', line.dataset.ecosystemLine === node.dataset.ecosystemId);
+      });
+      if (detailTitle) detailTitle.textContent = node.dataset.ecosystemTitle || '';
+      if (detailDescription) detailDescription.textContent = node.dataset.ecosystemDescription || '';
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => activateCapability(node));
+      node.addEventListener('focus', () => activateCapability(node));
+      node.addEventListener('click', () => activateCapability(node));
+    });
+
+    if (nodes[0]) activateCapability(nodes[0]);
+  });
+
   document.querySelectorAll('[data-service-orbit]').forEach((orbit) => {
     const nodes = Array.from(orbit.querySelectorAll('[data-service-node]'));
     const lines = Array.from(orbit.querySelectorAll('[data-service-line]'));

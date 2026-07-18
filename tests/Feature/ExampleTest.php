@@ -168,6 +168,23 @@ class ExampleTest extends TestCase
             ->assertSee('/frameworks/aged-care-quality-standards', false);
     }
 
+    public function test_homepage_renders_interactive_security_ecosystem(): void
+    {
+        $this->seed();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Security ecosystem around your organisation')
+            ->assertSee('Connected security capabilities')
+            ->assertSee('Governance')
+            ->assertSee('Risk Management')
+            ->assertSee('Compliance')
+            ->assertSee('Information Security')
+            ->assertSee('Understand the risk')
+            ->assertSee('Build the system')
+            ->assertSee('Prove it works');
+    }
+
     public function test_homepage_renders_accessible_consulting_journey(): void
     {
         $this->seed();

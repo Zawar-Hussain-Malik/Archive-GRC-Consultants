@@ -1,0 +1,66 @@
+:root {
+  --interactive-navy: #071f5c;
+  --interactive-blue: #0a3f91;
+  --interactive-blue-soft: #f5f8fd;
+  --interactive-blue-line: #d7e2f4;
+  --interactive-blue-mid: #95a8c8;
+  --interactive-gold: #d79b16;
+  --interactive-gold-dark: #9a6700;
+  --interactive-gold-soft: #fff8e8;
+  --interactive-white: #fff;
+  --interactive-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Homepage security ecosystem */
+.security-ecosystem { min-width: 0; border: 1px solid var(--interactive-blue-line); border-top: 4px solid var(--interactive-gold); border-radius: 4px; background: var(--interactive-white); box-shadow: 0 16px 38px rgb(7 31 92 / 8%); }
+.security-ecosystem__stage { position: relative; min-height: 330px; }
+.security-ecosystem__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.security-ecosystem__line { fill: none; stroke: var(--interactive-blue-mid); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; transition: stroke 240ms ease, stroke-width 240ms ease; }
+.security-ecosystem__line.is-active { stroke: var(--interactive-gold); stroke-width: 2.2; }
+.security-ecosystem__center rect { fill: var(--interactive-navy); stroke: var(--interactive-blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.security-ecosystem__center text { fill: var(--interactive-white); font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 500; }
+.security-ecosystem__nodes { position: absolute; inset: 0; }
+.security-ecosystem__node { position: absolute; left: var(--ecosystem-x); top: var(--ecosystem-y); width: 30%; min-height: 62px; display: grid; grid-template-columns: 25px 1fr; gap: 7px; align-items: center; padding: 9px 10px; color: var(--interactive-navy); border: 1px solid var(--interactive-blue-line); border-radius: 4px; background: var(--interactive-white); cursor: pointer; font: inherit; text-align: left; transition: border-color 240ms ease, background-color 240ms ease, box-shadow 300ms var(--interactive-ease), transform 300ms var(--interactive-ease); }
+.security-ecosystem__node > span { color: var(--interactive-gold-dark); font-size: .58rem; font-weight: 850; }
+.security-ecosystem__node strong { font-size: clamp(.65rem, .8vw, .78rem); line-height: 1.25; }
+.security-ecosystem__node:is(:hover, :focus-visible, .is-active) { border-color: var(--interactive-gold); background: var(--interactive-gold-soft); box-shadow: 0 9px 20px rgb(7 31 92 / 11%); transform: translateY(-2px); }
+.security-ecosystem__node:focus-visible { outline: 2px solid var(--interactive-gold); outline-offset: 3px; }
+.security-ecosystem__mobile-center { display: none; }
+.security-ecosystem__detail { min-height: 116px; padding: 17px 20px; border-top: 1px solid var(--interactive-blue-line); }
+.security-ecosystem__detail > span { display: block; margin-bottom: 5px; color: var(--interactive-gold-dark); font-size: .6rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.security-ecosystem__detail strong { display: block; color: var(--interactive-navy); font-family: Georgia, serif; font-size: 1.12rem; font-weight: 500; }
+.security-ecosystem__detail p { margin: 5px 0 0; color: var(--interactive-blue); font-size: .76rem; line-height: 1.48; }
+.security-ecosystem__outcomes { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--interactive-blue-line); background: var(--interactive-blue-soft); }
+.security-ecosystem__outcomes span { min-width: 0; display: grid; gap: 2px; padding: 11px 8px; color: var(--interactive-blue); font-size: .58rem; font-weight: 750; line-height: 1.25; text-align: center; }
+.security-ecosystem__outcomes span + span { border-left: 1px solid var(--interactive-blue-line); }
+.security-ecosystem__outcomes b { color: var(--interactive-gold-dark); font-size: .55rem; }
+.security-ecosystem__outcomes strong { font-size: .58rem; text-transform: uppercase; }
+.security-ecosystem__outcomes small { color: var(--interactive-blue); font-size: .5rem; line-height: 1.3; }
+body.motion-ready .security-ecosystem__line { stroke-dashoffset: 220; transition: stroke-dashoffset 500ms var(--interactive-ease) calc(80ms + var(--ecosystem-order) * 55ms), stroke 240ms ease, stroke-width 240ms ease; }
+body.motion-ready .security-ecosystem.is-visible .security-ecosystem__line { stroke-dashoffset: 0; }
+body.motion-ready .security-ecosystem__node { opacity: 0; transform: translateY(7px); transition: opacity 360ms var(--interactive-ease) calc(130ms + var(--ecosystem-order) * 55ms), transform 360ms var(--interactive-ease) calc(130ms + var(--ecosystem-order) * 55ms), border-color 240ms ease, background-color 240ms ease, box-shadow 300ms var(--interactive-ease); }
+body.motion-ready .security-ecosystem.is-visible .security-ecosystem__node { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1000px) {
+  .security-ecosystem { width: min(100%, 620px); margin-inline: auto; }
+  .security-ecosystem__stage { min-height: 400px; }
+}
+
+@media (max-width: 650px) {
+  .security-ecosystem__stage { min-height: 0; padding: 18px; }
+  .security-ecosystem__svg { display: none; }
+  .security-ecosystem__mobile-center { display: grid; gap: 4px; padding: 15px 16px; color: var(--interactive-white); border-radius: 4px; background: var(--interactive-navy); }
+  .security-ecosystem__mobile-center span { color: var(--interactive-blue-line); font-size: .58rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  .security-ecosystem__mobile-center strong { font-family: Georgia, serif; font-size: 1.05rem; font-weight: 500; }
+  .security-ecosystem__nodes { position: relative; display: grid; gap: 8px; margin-top: 14px; padding-left: 22px; }
+  .security-ecosystem__nodes::before { content: ""; position: absolute; top: -14px; bottom: 28px; left: 8px; width: 1px; background: var(--interactive-blue-mid); }
+  .security-ecosystem__node { position: relative; left: auto; top: auto; width: 100%; min-height: 58px; }
+  .security-ecosystem__node::before { content: ""; position: absolute; top: 50%; left: -18px; width: 17px; height: 1px; background: var(--interactive-blue-mid); }
+  .security-ecosystem__node strong { font-size: .78rem; }
+  .security-ecosystem__node:is(:hover, :focus-visible, .is-active) { box-shadow: none; transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .security-ecosystem__line { stroke-dashoffset: 0 !important; transition: none !important; }
+  .security-ecosystem__node { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
