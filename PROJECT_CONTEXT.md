@@ -12,6 +12,8 @@ The first compliance-platform phase adds a separate standards-module catalogue, 
 
 The next implemented slice is local existing-document/ZIP assistance, requested ahead of controlled document generation. It adds private queued intake, safe archive checks, local PDF/Office/text extraction, source-backed suggestions, named owner review into existing drafts, and configurable retention/holds. External AI is disabled by design per the user's instruction. Broad semantic interpretation and scanned-PDF OCR remain future work; missing/unreadable information has a manual path. See `docs/superpowers/plans/2026-12-12-local-document-imports.md` and the latest verification in DEVELOPMENT_STATUS.md.
 
+Controlled preparation documents are now implemented: eight original local templates tailored from approved company/activation snapshots, explicit client parameters, immutable revisions, named client approvals, real reviews without change, due-date history and change logs. These records are separate from legacy engagement file versions. See `docs/superpowers/plans/2026-12-12-controlled-documents.md`; SoA and operating risk/asset/evidence registers remain later slices. Preparation/approval does not assert certification or implemented control effectiveness.
+
 Achieve GRC is a consultancy platform combining a public marketing website, internal operations system, and organisation-scoped client delivery portal. The folder's old name, Archive GRC Consultants, is not the intended business name.
 
 The business workflow is:

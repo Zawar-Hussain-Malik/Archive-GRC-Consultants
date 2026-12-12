@@ -4,6 +4,19 @@ The agreed business name is **Achieve GRC Consultants**. Production deployment r
 
 ## Completed in this development pass
 
+### Controlled ISO 27001 preparation documents
+
+- Added a local generation library with eight original Achieve templates: scope, information security/access/supplier policies, document control, incident response, backup/recovery and risk assessment/treatment methodology. This is a focused preparation pack requiring client/practitioner review, not a complete operating ISMS or certification assertion.
+- Generation uses only current approved company and matching ISO activation snapshots, with exact source/template/settings provenance, replay keys and per-document version checks. Unapproved imports/profile/context drafts are excluded. Regeneration requires replacement consent, preserves earlier revisions/approved releases and creates no revision for unchanged output.
+- Clients explicitly declare document ownership/review timing and topic-specific operating parameters. Risk methodology records client-selected five-level scoring bands, review period and acceptance authority. Method approval is separate from risk-owner acceptance and from proof of implemented controls.
+- Managers/contributors prepare/submit; account owners and delegated programme approvers approve exact saved revisions or return them. Actors are locked/reloaded before write authorisation. Content revisions and named approvals remain immutable. Changed approved sources/templates require reassessment before further approval or review without change.
+- Added per-revision authoritative review intervals, matching document text checks, approval/export visibility, due dates and immutable decision history. Real review-without-change events update scheduling without generating content releases. Change logs preserve named reasons, additions/removals, repeated lines and mixed reordering; Windows newlines are normalised.
+- Added client library/editor/history, safe private text/printable-HTML exports and paginated change/version history. Aligned generation/editor limits at 200,000 characters. Dedicated route names preserve existing engagement download routes.
+- Completed one independent review and regression fix pass covering fresh permissions, interval drift, unresolved consumed inputs, large documents and related history/recovery findings. A full-suite legacy route-name failure was corrected and covered by a route regression.
+- Backed up the development database and applied additive migration 005. Existing counts stayed at 0 clients, 1 staff account, 21 pages and 0 grants. All document fixtures, generations and approvals were isolated in SQLite on temporary port 8002; that server is stopped. Main runtime/worker/scheduler remain available.
+
+Implementation is on `feature/iso27001-controlled-documents`; see `docs/superpowers/plans/2026-12-12-controlled-documents.md`. No external model or protected ISO text is used. Source-backed deterministic rendering is bounded and runs locally within the generation transaction.
+
 ### Local document and ZIP assistance
 
 - Added dedicated private company/ISO intake for authorised modules, independent of legacy engagement document uploads. Administrators select documented source/working retention periods before uploads are enabled; no real-client policy or demo records were provisioned.
@@ -50,8 +63,12 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 
 ## Verification
 
-- Full SQLite regression suite through `php artisan test --compact`: **135 tests, 1,039 assertions**, passed, including previous website/portal/foundation coverage and 28 import tests.
-- Full MariaDB integration suite through the repeatable script: **135 tests, 1,039 assertions**, passed against the isolated test database. Suites ran sequentially because their fake-storage directory is shared.
+- Controlled-document focused suite: **27 tests, 204 assertions**, passed, including exact approvals, immutable history, stale/cross-tenant/access failures, no-change reviews, replay/replacement, placeholders, full-length edits, interval/due-date history, recovery and legacy route preservation.
+- Final complete SQLite and MariaDB runs: **162 tests, 1,243 assertions each**, passed sequentially, including existing website, portal, engagement-download, foundation and import coverage.
+- Isolated browser checks passed eight-document generation, scope edits, named approval, review without change, risk-criteria approval, three-month interval changes, invalid-return recovery and private text/HTML exports. Library/document layouts had no horizontal overflow at 390px.
+
+- Full SQLite regression suite through `php artisan test --compact`: **162 tests, 1,243 assertions**, passed.
+- Full MariaDB integration suite through the repeatable script: **162 tests, 1,243 assertions**, passed against the isolated test database. Suites ran sequentially because their fake-storage directory is shared.
 - Focused final import suite: **28 tests, 243 assertions**, passed. Failure cases cover hostile paths/links, encryption/expansion, scan quarantine, unsupported formats, unsafe XML, cancelled/revoked work, stale review, empty values, conflicts, replay, retention/holds/orphans and cleanup/dispatch failure.
 - Isolated browser checks passed actual database-queued TXT and ZIP upload, source review, draft updates and separate company/activation approvals. A real HTTP submission with 400 suggestions succeeded within PHP's form limit. Import list/report/review had no horizontal overflow at 390px.
 - Independent Phase 1 review completed; four material findings were fixed with six added HTTP regressions. Focused suite: **24 tests, 224 assertions**, passed.
@@ -77,6 +94,6 @@ Staff credentials remain in the untracked `.env`; seeding does not rotate them. 
 
 ## Deferred
 
-Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, generated policies/procedures, Statement of Applicability, risks, assets, evidence and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance is implemented; authoritative baselines still require explicit client approval. Real-client corpus accuracy, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
+Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, a larger practitioner-validated template library, Statement of Applicability, operating risk/asset registers, evidence and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance and the eight-document controlled preparation pack are implemented; authoritative baselines and document releases require explicit client approval. Real-client corpus/template validation, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
 
 Production hosting/domain/HTTPS, external mail delivery, malware scanner deployment, operational backups and restore drills, production monitoring and real-client acceptance testing remain future release work. No production deployment or remote Git push was performed.

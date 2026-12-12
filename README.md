@@ -22,6 +22,18 @@ Activation records a declared setup baseline. Automated document imports, genera
 
 ## Local setup on Windows
 
+### Controlled ISO 27001 documents
+
+Open **ISO 27001 → Controlled document library**. Generate a selected pack of eight original Achieve preparation templates: scope, information security/access/supplier policies, document control, incident response, backup/recovery and risk assessment/treatment methodology. Generation stays local and reads the current approved company and matching activation snapshots. Draft profiles, context edits and import suggestions are excluded. This is a preparation pack for client/practitioner review, not a complete implemented ISMS or a certification result.
+
+The form requires a document owner and review interval. Topic documents require client-declared access/supplier review periods, incident contact, backup schedule/retention and recovery objectives. The risk method uses a five-level likelihood × highest confidentiality/integrity/availability impact score; clients explicitly select band boundaries, review timing and acceptance authority. Method approval does not execute individual risk acceptance, reduce observed residual risk or create operating evidence. No operational durations or recovery targets are invented.
+
+Managers/contributors and account owners generate/edit/submit. Account owners or delegated programme approvers approve exact saved revisions or return them for changes. Approval requires confirmation of authority; risk methodology adds an explicit criteria confirmation. Saved content revisions and named approvals are immutable. A new edit preserves the prior approved release; regeneration requires version checks and replacement consent and retains customised history. Unchanged output creates no content revision. Approved source/template changes mark documents for reassessment and block approval/review without change until refreshed from current baselines.
+
+Version history shows exact text and source/template/settings provenance. Each revision has an authoritative review interval, shown in its editor, approval and export; its standard review-interval line must match. Change logs record reasons, named actors, additions/removals (including repeated lines), mixed reordering, submissions, returns, approvals and real reviews without change. Every approval/review records its resulting due date, preserving earlier scheduling decisions. A no-change review updates its due date without fabricating another revision. Windows line endings are normalised before hashing. The same 200,000-character cap applies to generation and editing. Consumed unknown source fields and labelled draft placeholders block publication.
+
+HTML is escaped; private text/printable-HTML downloads identify exact revision, approval and reassessment state. Suspended/archived access is read-only and security-blocked modules are hidden. Writes reload and lock the actor before checking permissions. Controlled-document route names use a separate prefix so legacy engagement download URLs remain unchanged. The controlled-document store does not replace legacy engagement file versions.
+
 ### Local existing-document assistance
 
 From an authorised ISO 27001 workspace, choose **Import existing documents**. An administrator first selects documented original-source and extracted-material retention periods on the client's Compliance screen. Upload consent is required. Periods apply prospectively; each batch shows its actual disposal dates. Administrators can place/release disposal holds with an audited reason.
