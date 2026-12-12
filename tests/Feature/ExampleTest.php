@@ -1757,7 +1757,7 @@ class ExampleTest extends TestCase
         ])->assertNotFound();
 
         $this->post(route('portal.logout'));
-        $this->actingAs(User::firstOrFail());
+        $this->actingAs(User::firstOrFail(), 'web');
         $this->get(route('admin.conversations.show', $thread))
             ->assertOk()
             ->assertSee('Question about evidence review');
@@ -1857,7 +1857,7 @@ class ExampleTest extends TestCase
         $this->assertTrue($clientUser->notification_preferences['portal_updates']);
 
         $this->post(route('portal.logout'));
-        $this->actingAs(User::firstOrFail());
+        $this->actingAs(User::firstOrFail(), 'web');
         $this->patch(route('admin.engagements.deliverables.update', [$engagement, $deliverable]), [
             'title' => 'Information Security Policy',
             'category' => 'policy',
@@ -1903,7 +1903,7 @@ class ExampleTest extends TestCase
             'client_visible' => true,
         ]);
 
-        $this->actingAs(User::firstOrFail());
+        $this->actingAs(User::firstOrFail(), 'web');
         $this->post(route('admin.engagements.deliverables.documents.store', [$engagement, $deliverable]), [
             'document' => UploadedFile::fake()->create('quality-policy-v1.pdf', 120, 'application/pdf'),
             'release_notes' => 'Initial policy draft for client review.',
@@ -1977,7 +1977,7 @@ class ExampleTest extends TestCase
             'client_visible' => false,
         ]);
 
-        $this->actingAs(User::firstOrFail());
+        $this->actingAs(User::firstOrFail(), 'web');
         $this->post(route('admin.engagements.deliverables.documents.store', [$engagement, $deliverable]), [
             'document' => UploadedFile::fake()->create('internal-notes.pdf', 20, 'application/pdf'),
         ])->assertSessionHasNoErrors()->assertRedirect();
@@ -2012,7 +2012,7 @@ class ExampleTest extends TestCase
             'client_visible' => true,
         ]);
 
-        $this->actingAs(User::firstOrFail());
+        $this->actingAs(User::firstOrFail(), 'web');
         $this->post(route('admin.engagements.deliverables.documents.store', [$engagement, $deliverable]), [
             'document' => UploadedFile::fake()->create('safe-register.txt', 2, 'text/plain'),
         ])->assertSessionHasNoErrors()->assertRedirect();

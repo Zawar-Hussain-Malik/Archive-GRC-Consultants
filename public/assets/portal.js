@@ -710,7 +710,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (template && repeaterContainer) {
         const existingItems = repeaterContainer.querySelectorAll('.page-item-grid, .client-inline-editor');
-        const nextItemIndex = existingItems.length;
+        const indices = Array.from(existingItems, (item) => {
+          const name = item.querySelector('input[name], textarea[name], select[name]')?.name || '';
+          const indexes = [...name.matchAll(/\[(\d+)\]/g)];
+          return Number(indexes.at(-1)?.[1] ?? -1);
+        });
+        const nextItemIndex = Math.max(-1, ...indices) + 1;
 
         const wrapper = document.createElement('div');
         wrapper.innerHTML = template.innerHTML.replaceAll('__ITEM_INDEX__', String(nextItemIndex));

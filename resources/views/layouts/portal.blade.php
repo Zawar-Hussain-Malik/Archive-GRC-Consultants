@@ -26,6 +26,8 @@
             <nav class="portal-nav" aria-label="Client portal navigation">
                 <p>Workspace</p>
                 <a @class(['active' => request()->routeIs('portal.dashboard')]) href="{{ route('portal.dashboard') }}">Dashboard</a>
+                <a @class(['active' => request()->routeIs('portal.company.*')]) href="{{ route('portal.company.edit') }}">Company</a>
+                <a @class(['active' => request()->routeIs('portal.modules.*')]) href="{{ route('portal.modules.index') }}">Modules</a>
                 <a @class(['active' => request()->routeIs('portal.history')]) href="{{ route('portal.history') }}">History</a>
                 <a @class(['active' => request()->routeIs('portal.conversations.*')]) href="{{ route('portal.conversations.index') }}">Conversations @if($unreadMessages)<span class="portal-nav-badge">{{ $unreadMessages }}</span>@endif</a>
                 @if (Route::has('portal.request.create') && auth('client')->user()->role !== 'viewer')

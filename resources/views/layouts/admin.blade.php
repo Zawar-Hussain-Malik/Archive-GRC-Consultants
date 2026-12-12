@@ -25,6 +25,7 @@
                 <a @class(['active' => request()->routeIs('admin.clients.*')]) href="{{ route('admin.clients.index') }}">Clients</a>
                 <a @class(['active' => request()->routeIs('admin.conversations.*')]) href="{{ route('admin.conversations.index') }}">Conversations</a>
                 <a @class(['active' => request()->routeIs('admin.reports.*')]) href="{{ route('admin.reports.index') }}">Portfolio reports</a>
+                <a @class(['active' => request()->routeIs('admin.compliance.*')]) href="{{ route('admin.compliance.index') }}">Compliance modules</a>
                 @if (auth()->user()->isAdmin())
                     <p>Administration</p>
                     <a @class(['active' => request()->routeIs('admin.landing.*')]) href="{{ route('admin.landing.edit') }}">Landing page</a>

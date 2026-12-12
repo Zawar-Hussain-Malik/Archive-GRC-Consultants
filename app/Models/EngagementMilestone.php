@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesStaffClients;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EngagementMilestone extends Model
 {
+    use ScopesStaffClients;
+
     public const STATUS_LABELS = [
         'not_started' => 'Not started',
         'in_progress' => 'In progress',

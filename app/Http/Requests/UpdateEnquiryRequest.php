@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Client;
 use App\Models\Enquiry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,11 @@ class UpdateEnquiryRequest extends FormRequest
             'status' => ['required', Rule::in(Enquiry::STATUSES)],
             'priority' => ['required', Rule::in(Enquiry::PRIORITIES)],
             'assignee' => ['nullable', 'string', 'max:255'],
-            'client_id' => ['nullable', 'exists:clients,id'],
+            'client_id' => ['bail', 'nullable', 'integer', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! Client::whereKey($value)->exists()) {
+                    $fail('Choose an accessible, active client record.');
+                }
+            }],
             'tags' => ['nullable', 'string', 'max:500'],
             'next_action_at' => ['nullable', 'date'],
             'last_contact_at' => ['nullable', 'date'],

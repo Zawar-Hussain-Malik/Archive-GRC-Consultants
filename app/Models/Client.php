@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesStaffClients;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Client extends Model
 {
+    use ScopesStaffClients;
     use SoftDeletes;
 
     public const STATUSES = ['prospect', 'active', 'on_hold', 'completed', 'archived'];
@@ -71,6 +77,12 @@ class Client extends Model
 
     protected static function booted(): void
     {
+        static::created(function (Client $client): void {
+            $staff = Auth::guard('web')->user();
+            if (request()->is('admin', 'admin/*') && $staff?->isConsultant()) {
+                DB::table('client_staff_assignments')->insertOrIgnore(['client_id' => $client->id, 'user_id' => $staff->id, 'assigned_by' => $staff->id, 'created_at' => now(), 'updated_at' => now()]);
+            }
+        });
         static::creating(function (Client $client): void {
             if (! $client->reference) {
                 $client->reference = static::newReference();
@@ -81,6 +93,21 @@ class Client extends Model
     public function contacts(): HasMany
     {
         return $this->hasMany(ClientContact::class);
+    }
+
+    public function companyProfile(): HasOne
+    {
+        return $this->hasOne(CompanyProfile::class);
+    }
+
+    public function complianceModules(): HasMany
+    {
+        return $this->hasMany(ClientModule::class);
+    }
+
+    public function assignedStaff(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'client_staff_assignments')->withTimestamps();
     }
 
     public function enquiries(): HasMany

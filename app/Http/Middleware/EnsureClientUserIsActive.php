@@ -13,7 +13,7 @@ class EnsureClientUserIsActive
     {
         $clientUser = $request->user('client');
 
-        if ($clientUser && ! $clientUser->is_active) {
+        if ($clientUser && (! $clientUser->is_active || ! $clientUser->client || $clientUser->client->trashed())) {
             Auth::guard('client')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

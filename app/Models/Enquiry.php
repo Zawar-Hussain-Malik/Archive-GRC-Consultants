@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesStaffClients;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Throwable;
 
 class Enquiry extends Model
 {
+    use ScopesStaffClients;
     use SoftDeletes;
 
     public const STATUSES = [

@@ -13,6 +13,7 @@
             </div>
             <div class="portal-heading-actions">
                 <a class="portal-secondary-button" href="{{ route('admin.clients.index') }}">All clients</a>
+                <a class="portal-secondary-button" href="{{ route('admin.compliance.client', $client) }}">Compliance modules</a>
                 <a class="portal-secondary-button" href="{{ route('admin.clients.engagements.create', $client) }}">Add engagement</a>
                 <a class="portal-primary-button" href="{{ route('admin.clients.edit', $client) }}">Edit profile</a>
             </div>

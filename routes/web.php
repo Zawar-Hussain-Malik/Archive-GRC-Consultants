@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ClientActivityController;
 use App\Http\Controllers\Admin\ClientContactController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientPortalAccessController;
+use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\ConversationController as AdminConversationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DocumentVersionController as AdminDocumentVersionController;
@@ -23,18 +24,22 @@ use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FrameworkController;
 use App\Http\Controllers\Portal\AuthController as ClientAuthController;
+use App\Http\Controllers\Portal\CompanyController;
 use App\Http\Controllers\Portal\ConversationController as ClientConversationController;
 use App\Http\Controllers\Portal\DashboardController as ClientDashboardController;
 use App\Http\Controllers\Portal\DocumentVersionController as ClientDocumentVersionController;
 use App\Http\Controllers\Portal\EngagementController as ClientEngagementController;
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
+use App\Http\Controllers\Portal\ModuleController;
 use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
 use App\Http\Controllers\Portal\ProfileController as ClientProfileController;
 use App\Http\Controllers\Portal\RequestController as ClientRequestController;
 use App\Http\Controllers\Portal\SecurityController as ClientSecurityController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
+use App\Http\Middleware\EnsureAssignedClientAccess;
 use App\Http\Middleware\EnsureClientUserIsActive;
+use App\Http\Middleware\EnsureStaffIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -61,6 +66,18 @@ Route::prefix('portal')
     ->middleware(['auth:client', EnsureClientUserIsActive::class, 'throttle:120,1'])
     ->group(function (): void {
         Route::get('dashboard', ClientDashboardController::class)->name('dashboard');
+        Route::get('company', [CompanyController::class, 'edit'])->name('company.edit');
+        Route::patch('company', [CompanyController::class, 'update'])->name('company.update');
+        Route::post('company/approve', [CompanyController::class, 'approve'])->name('company.approve');
+        Route::get('modules', [ModuleController::class, 'index'])->name('modules.index');
+        Route::post('modules', [ModuleController::class, 'requestAccess'])->name('modules.request');
+        Route::get('modules/{clientModule}', [ModuleController::class, 'show'])->name('modules.show');
+        Route::patch('modules/{clientModule}/activation', [ModuleController::class, 'save'])->name('modules.save');
+        Route::post('modules/{clientModule}/submit', [ModuleController::class, 'submit'])->name('modules.submit');
+        Route::post('modules/{clientModule}/approve', [ModuleController::class, 'approve'])->name('modules.approve');
+        Route::post('modules/{clientModule}/return', [ModuleController::class, 'returnForChanges'])->name('modules.return');
+        Route::post('modules/{clientModule}/members', [ModuleController::class, 'member'])->name('modules.members');
+        Route::delete('modules/{clientModule}/members/{clientUser}', [ModuleController::class, 'removeMember'])->whereNumber('clientUser')->name('modules.members.remove');
         Route::get('history', ClientHistoryController::class)->name('history');
         Route::get('engagements/{engagement}', [ClientEngagementController::class, 'show'])->name('engagements.show');
         Route::get('conversations', [ClientConversationController::class, 'index'])->name('conversations.index');
@@ -84,9 +101,21 @@ Route::prefix('portal')
 
 Route::prefix('admin')
     ->as('admin.')
-    ->middleware(['auth', 'audit.admin'])
+    ->middleware(['auth:web', EnsureStaffIsActive::class, EnsureAssignedClientAccess::class, 'audit.admin'])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('compliance', [ComplianceController::class, 'index'])->name('compliance.index');
+        Route::get('clients/{client}/modules', [ComplianceController::class, 'show'])->name('compliance.client');
+        Route::get('clients/{client}/company', [ComplianceController::class, 'company'])->name('compliance.company');
+        Route::patch('clients/{client}/company', [ComplianceController::class, 'saveCompany'])->name('compliance.company.save');
+        Route::middleware('admin.role')->group(function (): void {
+            Route::post('clients/{client}/modules', [ComplianceController::class, 'grant'])->name('compliance.grant');
+            Route::patch('clients/{client}/modules/{clientModule}', [ComplianceController::class, 'update'])->name('compliance.update');
+            Route::post('clients/{client}/modules/{clientModule}/members', [ComplianceController::class, 'member'])->name('compliance.members');
+            Route::delete('clients/{client}/modules/{clientModule}/members/{clientUser}', [ComplianceController::class, 'removeMember'])->whereNumber('clientUser')->name('compliance.members.remove');
+            Route::post('clients/{client}/staff', [ComplianceController::class, 'staff'])->name('compliance.staff');
+            Route::delete('clients/{client}/staff/{user}', [ComplianceController::class, 'removeStaff'])->name('compliance.staff.remove');
+        });
         Route::get('reports', ReportController::class)->name('reports.index');
 
         Route::get('requests/export', [EnquiryController::class, 'export'])->name('requests.export');

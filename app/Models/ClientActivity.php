@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesStaffClients;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClientActivity extends Model
 {
+    use ScopesStaffClients;
+
     public const TYPES = [
         'note' => 'Internal note',
         'client_created' => 'Client created',

@@ -10,6 +10,16 @@ Administrators edit landing copy, trust statements, gateway introductions, PDCA 
 
 Staff manage enquiries, clients, contacts, engagements, milestones, deliverables, private document versions, conversations, reporting, team access, audit logs and email delivery records. Client accounts use a separate authentication guard and can access only their organisation.
 
+## Compliance foundation
+
+Administrators authorise ISO 27001 access from `/admin/compliance` and each client's module screen. This catalogue is separate from public standards, services and engagement labels. Administrators explicitly assign consultants to clients; existing consultant names do not automatically grant access. Consultants can still triage unlinked enquiries and are assigned clients they create.
+
+Clients maintain shared business information at `/portal/company`. Active members can prepare drafts; an account owner approves a revision containing the legal name, services, sites and named management roles. Approved revisions remain preserved when later drafts are edited.
+
+At `/portal/modules`, clients can request access and open authorised modules. Account owners assign programme managers, contributors, approvers or viewers to existing users in their organisation. Managers/contributors prepare the ISO 27001 context and scope, submit the saved draft against the company revision they reviewed, and an owner or named approver approves or returns it for changes. Base read-only users cannot gain write access through programme roles. Suspended and archived modules retain readable baselines; blocked access is hidden from clients. Access changes and approvals are audited, and stale forms are rejected.
+
+Activation records a declared setup baseline. Automated document imports, generated policies, Statement of Applicability, risks, evidence and certification readiness are planned for later phases. This phase uses manual forms and named approvals.
+
 ## Local setup on Windows
 
 The current workstation uses C:/xampp85, MariaDB on port 3306 and this checkout on E:. The scripts locate PHP on PATH, then try C:/xampp85/php/php.exe and C:/xampp/php/php.exe. They resolve project paths from their own location.

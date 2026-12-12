@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesStaffClients;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class EngagementDeliverable extends Model
 {
+    use ScopesStaffClients;
+
     public const CATEGORY_LABELS = [
         'policy' => 'Policy',
         'procedure' => 'Procedure',
