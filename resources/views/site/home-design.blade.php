@@ -1,220 +1,119 @@
 @extends('layouts.site')
 
-@section('body_class', 'consulting-home')
-@section('title', ($page->seo['metaTitle'] ?? 'Archive GRC Consultants'))
-@section('meta_description', $page->seo['metaDescription'] ?? 'Practical cybersecurity governance, risk, compliance, and audit-readiness support.')
+@section('body_class', 'ag-public-page ag-home')
+@section('title', $page->seo['metaTitle'] ?? 'Achieve GRC Consultants')
+@section('meta_description', $page->seo['metaDescription'] ?? 'Practical governance, risk and compliance systems that protect what matters.')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/home-premium.css') }}?v={{ filemtime(public_path('assets/home-premium.css')) }}">
-@endpush
+@php
+    $sections = collect($page->sections ?? [])->filter(fn ($section) => $section['isVisible'] ?? true);
+    $hero = $sections->firstWhere('type', 'hero') ?? [];
+    $trust = $sections->firstWhere('id', 'home-trust-strip') ?? [];
+    $servicesOverview = $sections->firstWhere('type', 'cardGrid') ?? [];
+    $about = $sections->firstWhere('id', 'home-why-showcase') ?? [];
+    $frameworksOverview = $sections->firstWhere('id', 'home-framework-constellation') ?? [];
+    $process = $sections->firstWhere('type', 'processTimeline') ?? [];
+    $contact = $sections->firstWhere('type', 'contactForm') ?? [];
+    $processDescriptions = collect($process['steps'] ?? [])->pluck('description')->values();
+    $pdca = [
+        ['title' => 'Plan', 'letter' => 'P', 'description' => $processDescriptions->get(0, 'Understand context, obligations and objectives.')],
+        ['title' => 'Do', 'letter' => 'D', 'description' => $processDescriptions->get(1, 'Implement practical controls and build capability.')],
+        ['title' => 'Check', 'letter' => 'C', 'description' => $processDescriptions->get(2, 'Monitor performance and evaluate results.')],
+        ['title' => 'Act', 'letter' => 'A', 'description' => $processDescriptions->get(3, 'Improve processes and strengthen controls.')],
+    ];
+@endphp
 
 @section('content')
-    @php
-        $securityCapabilities = [
-            ['id' => 'governance', 'title' => 'Governance', 'description' => 'Clarify accountability, control ownership, reporting and the decisions leaders need to make.'],
-            ['id' => 'risk', 'title' => 'Risk Management', 'description' => 'Identify material risk, prioritise treatment and maintain evidence for proportionate decisions.'],
-            ['id' => 'compliance', 'title' => 'Compliance', 'description' => 'Translate obligations into practical controls, records, reviews and confident assurance.'],
-            ['id' => 'information-security', 'title' => 'Information Security', 'description' => 'Protect information through usable policies, controls, awareness and continual improvement.'],
-        ];
-        $securityOutcomes = [
-            ['title' => 'Understand the risk', 'detail' => 'Scope, obligations and control gaps'],
-            ['title' => 'Build the system', 'detail' => 'Policies, controls, owners and routines'],
-            ['title' => 'Prove it works', 'detail' => 'Evidence, testing and corrective action'],
-        ];
-    @endphp
-
-    <!-- Legacy homepage copy retained for content continuity: Compliance work mapped like a living system. Four starting points. One connected pathway. -->
-    <section class="home-hero">
-        <div class="container home-hero__grid">
-            <div class="home-hero__copy">
-                <p class="home-kicker">Cybersecurity governance, risk &amp; compliance</p>
-                <h1>Build a security program you can operate, prove and trust.</h1>
-                <p class="home-lead">We help organisations turn complex compliance obligations into practical controls, clear evidence and confident audit outcomes.</p>
-                <div class="home-hero__actions">
-                    <a class="home-button home-button--primary" href="{{ route('site.page', 'contact-us') }}">Discuss your requirements</a>
-                    <a class="home-text-link" href="{{ route('site.page', 'services') }}">Explore our services <span aria-hidden="true">&rarr;</span></a>
+    <section class="ag-hero ag-hero--home">
+        <div class="container ag-hero__grid">
+            <div class="ag-hero__copy" data-reveal>
+                <p class="ag-eyebrow">{{ $hero['eyebrow'] ?? 'Governance. Risk. Compliance.' }}</p>
+                <h1>{{ $hero['title'] ?? 'Helping organisations turn compliance obligations into practical systems.' }}</h1>
+                <p class="ag-lead">{{ $hero['subtitle'] ?? 'Achieve GRC Consultants partners with organisations to build governance, risk and compliance systems that are practical, proportionate and audit-ready.' }}</p>
+                <p class="ag-assurance">Clear ownership. Effective controls. Confident audits.</p>
+                <div class="ag-actions">
+                    <a class="ag-button ag-button--primary" href="{{ data_get($hero, 'buttons.0.href', '/contact-us') }}">{{ data_get($hero, 'buttons.0.label', 'Book a consultation') }} <span aria-hidden="true">&rarr;</span></a>
+                    @if(data_get($hero, 'buttons.1.label'))
+                        <a class="ag-text-link" href="{{ data_get($hero, 'buttons.1.href', '/about-us') }}">{{ data_get($hero, 'buttons.1.label') }} <span aria-hidden="true">&rarr;</span></a>
+                    @endif
                 </div>
-                <p class="home-hero__note">Practical advice. Clear ownership. No compliance theatre.</p>
             </div>
-
-            <x-security-ecosystem :capabilities="$securityCapabilities" :outcomes="$securityOutcomes" />
+            <figure class="ag-hero__art" data-reveal>
+                <img src="{{ asset('assets/images/home-grc-hero.png') }}" alt="Architectural pillars representing governance, risk, compliance and assurance">
+            </figure>
         </div>
     </section>
 
-    <section class="trust-strip" aria-label="Our consulting principles">
-        <div class="container trust-strip__inner">
-            <p>Trusted, practical support for</p>
-            <ul>
-                <li>ISO-aligned programs</li>
-                <li>Evidence-led audits</li>
-                <li>Risk-based decisions</li>
-                <li>Long-term capability</li>
-            </ul>
+    <section class="ag-principles" aria-label="Our consulting principles">
+        <div class="container ag-principles__grid">
+            @forelse (collect($trust['items'] ?? []) as $item)
+                <p>{{ $item['title'] ?? '' }}</p>
+            @empty
+                <p>Practical advice that fits the real world</p>
+                <p>Clear ownership at every level</p>
+                <p>Audit-ready evidence you can rely on</p>
+            @endforelse
         </div>
     </section>
 
-    <section class="home-proof-strip" aria-label="Archive GRC at a glance">
-        <div class="container home-proof-strip__inner">
-            <article data-outcome-metric><strong data-countup>8</strong><span>core GRC service areas</span><i aria-hidden="true"></i></article>
-            <article data-outcome-metric><strong data-countup>9</strong><span>supported frameworks</span><i aria-hidden="true"></i></article>
-            <article data-outcome-metric><strong data-countup>4</strong><span>clear consulting stages</span><i aria-hidden="true"></i></article>
+    <section class="ag-section ag-home-gateways">
+        <div class="container ag-gateway-grid">
+            <article class="ag-gateway" data-reveal>
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <p class="ag-eyebrow">{{ $servicesOverview['eyebrow'] ?? 'Practical support' }}</p>
+                <h2>{{ $servicesOverview['title'] ?? 'Services' }}</h2>
+                <p>{{ $servicesOverview['intro'] ?? 'Assess, implement, audit and maintain practical governance, risk and compliance systems.' }}</p>
+                <a class="ag-text-link" href="/services">Explore services <span aria-hidden="true">&rarr;</span></a>
+            </article>
+            <article class="ag-gateway" data-reveal>
+                <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                <p class="ag-eyebrow">{{ $frameworksOverview['eyebrow'] ?? 'Standards made practical' }}</p>
+                <h2>{{ $frameworksOverview['title'] ?? 'Frameworks' }}</h2>
+                <p>{{ $frameworksOverview['intro'] ?? 'Build systems that meet ISO and industry requirements without unnecessary complexity.' }}</p>
+                <a class="ag-text-link" href="/frameworks">Explore frameworks <span aria-hidden="true">&rarr;</span></a>
+            </article>
         </div>
     </section>
 
-    <section class="home-section" id="services">
+    <section class="ag-section ag-section--soft">
+        <div class="container ag-about-preview">
+            <div data-reveal>
+                <p class="ag-eyebrow">{{ $about['eyebrow'] ?? 'About Achieve GRC' }}</p>
+                <h2>{{ $about['title'] ?? 'Practical systems. Confident outcomes.' }}</h2>
+                <p>{{ $about['body'] ?? 'We provide practical guidance and hands-on support so organisations can meet obligations, strengthen controls and be ready when it matters.' }}</p>
+                <a class="ag-text-link" href="{{ $about['href'] ?? '/about-us' }}">{{ $about['linkLabel'] ?? 'Learn more about us' }} <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <img src="{{ asset('assets/images/about-hero.png') }}" alt="Achieve GRC brand mark representing clarity and progress" loading="lazy" data-reveal>
+        </div>
+    </section>
+
+    <section class="ag-section ag-section--navy ag-pdca" data-pdca>
         <div class="container">
-            <div class="home-section__heading">
-                <div>
-                    <p class="home-kicker">Core GRC services</p>
-                    <h2>Focused support across your compliance lifecycle.</h2>
-                </div>
-                <p>Start with the pressure you recognise. We connect each engagement to practical outputs, visible evidence and a clear next step.</p>
+            <div class="ag-section-heading ag-section-heading--center" data-reveal>
+                <p class="ag-eyebrow">{{ $process['eyebrow'] ?? 'Continuous improvement' }}</p>
+                <h2>{{ $process['title'] ?? 'A better system, every cycle.' }}</h2>
+                <p>{{ $process['intro'] ?? 'The official ISO Plan–Do–Check–Act cycle keeps your management system useful, measurable and current.' }}</p>
             </div>
-
-            <div class="service-list">
-                <article class="service-item" id="service-iso-27001">
-                    <span>01</span>
-                    <h3>ISO 27001 implementation</h3>
-                    <p>Scope and build an information security management system that fits the way your organisation works.</p>
-                    <ul><li>Gap assessment</li><li>Policy development</li><li>Control implementation</li></ul>
-                </article>
-                <article class="service-item" id="service-risk-third-party">
-                    <span>02</span>
-                    <h3>Risk &amp; third-party assurance</h3>
-                    <p>Identify material risk, improve decision-making and apply proportionate oversight to critical suppliers.</p>
-                    <ul><li>Risk assessments</li><li>Risk registers</li><li>Third-party risk management</li></ul>
-                </article>
-                <article class="service-item">
-                    <span>03</span>
-                    <h3>Compliance audits</h3>
-                    <p>Test readiness before external review and close findings while there is still time to improve.</p>
-                    <ul><li>Internal audit</li><li>Evidence review</li><li>Corrective action support</li></ul>
-                </article>
-                <article class="service-item">
-                    <span>04</span>
-                    <h3>Governance consulting</h3>
-                    <p>Clarify accountability, reporting and oversight so leaders can govern security with confidence.</p>
-                    <ul><li>Governance models</li><li>Control ownership</li><li>Executive reporting</li></ul>
-                </article>
-                <article class="service-item">
-                    <span>05</span>
-                    <h3>Security awareness</h3>
-                    <p>Give people practical knowledge and clear responsibilities, supported by measurable learning activities.</p>
-                    <ul><li>Role-based training</li><li>Awareness programs</li><li>Policy communication</li></ul>
-                </article>
-                <article class="service-item" id="service-business-continuity">
-                    <span>06</span>
-                    <h3>Business continuity</h3>
-                    <p>Prepare teams to respond, recover and maintain essential services through operational disruption.</p>
-                    <ul><li>Impact analysis</li><li>Continuity planning</li><li>Exercises and reviews</li></ul>
-                </article>
+            <div class="ag-pdca__steps" role="tablist" aria-label="Plan Do Check Act cycle">
+                @foreach ($pdca as $stage)
+                    <button class="ag-pdca__step {{ $loop->first ? 'is-active' : '' }}" type="button" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" data-pdca-step>
+                        <span>{{ $stage['letter'] }}</span>
+                        <strong>{{ $stage['title'] }}</strong>
+                        <small>{{ $stage['description'] }}</small>
+                    </button>
+                @endforeach
             </div>
-
-            <a class="home-section__link" href="{{ route('site.page', 'services') }}">View all consulting services <span aria-hidden="true">&rarr;</span></a>
+            <div class="ag-pdca__return" aria-hidden="true"><span>Continual improvement</span></div>
         </div>
     </section>
 
-    <section class="home-section home-section--soft">
-        <div class="container why-grid">
-            <div class="why-grid__intro">
-                <p class="home-kicker">Why Archive GRC</p>
-                <h2>A working system, not a pile of documents.</h2>
-                <p>Frameworks, services, evidence and outcomes connect to one clear promise: practical systems your team can operate, maintain and explain under audit pressure.</p>
-                <a class="home-button home-button--outline" href="{{ route('site.page', 'about-us') }}">How we work</a>
+    <section class="ag-cta">
+        <div class="container ag-cta__inner">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <div>
+                <h2>{{ $contact['title'] ?? 'Ready to strengthen your GRC system?' }}</h2>
+                <p>{{ $contact['body'] ?? 'Book a consultation to discuss your goals, challenges and next steps.' }}</p>
             </div>
-            <div class="why-points">
-                <article>
-                    <span>01</span>
-                    <div><h3>Plain-language advice</h3><p>We shorten the distance between a requirement and what your team needs to do next.</p></div>
-                </article>
-                <article>
-                    <span>02</span>
-                    <div><h3>Evidence-first delivery</h3><p>Policies, registers, reports, review packs and evidence maps are built to be used—not filed away.</p></div>
-                </article>
-                <article>
-                    <span>03</span>
-                    <div><h3>Capability that lasts</h3><p>Clear owners and review routines keep the system current between audits and after certification.</p></div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    @php
-        $constellationCategories = [
-            'information-security' => 'Information Security',
-            'privacy' => 'Privacy',
-            'business-continuity' => 'Business Continuity',
-            'industry-compliance' => 'Industry Compliance',
-        ];
-        $constellationStandards = [
-            ['id' => 'iso-27001', 'title' => 'ISO/IEC 27001', 'short' => 'ISO/IEC 27001', 'purpose' => 'Establish and continually improve an information security management system built around risk, controls and evidence.', 'categoryLabel' => 'Information Security · Privacy foundation', 'categories' => ['information-security', 'privacy'], 'services' => ['Gap assessment', 'ISMS implementation', 'Internal audit'], 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-            ['id' => 'iso-22301', 'title' => 'ISO 22301', 'short' => 'ISO 22301', 'purpose' => 'Build a business continuity management system that protects critical services and improves recovery readiness.', 'categoryLabel' => 'Business Continuity', 'categories' => ['business-continuity'], 'services' => ['Business impact analysis', 'Continuity planning', 'Exercises and review'], 'href' => route('site.home').'#service-business-continuity'],
-            ['id' => 'nist-csf', 'title' => 'NIST Cybersecurity Framework', 'short' => 'NIST CSF', 'purpose' => 'Organise cybersecurity outcomes across governance, identification, protection, detection, response and recovery.', 'categoryLabel' => 'Information Security', 'categories' => ['information-security'], 'services' => ['Current-state assessment', 'Risk documentation', 'Control roadmap'], 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
-            ['id' => 'essential-eight', 'title' => 'Essential Eight', 'short' => 'Essential Eight', 'purpose' => 'Prioritise practical mitigation strategies that reduce exposure to common and material cyber threats.', 'categoryLabel' => 'Information Security', 'categories' => ['information-security'], 'services' => ['Maturity assessment', 'Implementation planning', 'Evidence review'], 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-            ['id' => 'iso-9001', 'title' => 'ISO 9001', 'short' => 'ISO 9001', 'purpose' => 'Create a quality management system focused on reliable processes, customer requirements and continual improvement.', 'categoryLabel' => 'Industry Compliance · Quality', 'categories' => ['industry-compliance'], 'services' => ['Gap assessment', 'Quality system implementation', 'Certification support'], 'href' => route('site.page', ['slug' => 'frameworks/iso-9001'])],
-            ['id' => 'iso-14001', 'title' => 'ISO 14001', 'short' => 'ISO 14001', 'purpose' => 'Manage environmental obligations, operational impacts, controls and improvement objectives through a structured system.', 'categoryLabel' => 'Industry Compliance · Environment', 'categories' => ['industry-compliance'], 'services' => ['Aspect review', 'System implementation', 'Internal audit'], 'href' => route('site.page', ['slug' => 'frameworks/iso-14001'])],
-            ['id' => 'iso-45001', 'title' => 'ISO 45001', 'short' => 'ISO 45001', 'purpose' => 'Strengthen health and safety governance through risk controls, consultation, incident learning and assurance.', 'categoryLabel' => 'Industry Compliance · Health & Safety', 'categories' => ['industry-compliance'], 'services' => ['Safety system review', 'Risk controls', 'Audit readiness'], 'href' => route('site.page', ['slug' => 'frameworks/iso-45001'])],
-            ['id' => 'ndis', 'title' => 'NDIS Practice Standards', 'short' => 'NDIS Standards', 'purpose' => 'Align provider governance, safeguards, policies and practice evidence with registration and audit expectations.', 'categoryLabel' => 'Industry Compliance · Care', 'categories' => ['industry-compliance'], 'services' => ['Evidence mapping', 'Policy review', 'Readiness support'], 'href' => route('site.page', ['slug' => 'frameworks/ndis-practice-standards'])],
-            ['id' => 'aged-care', 'title' => 'Aged Care Quality Standards', 'short' => 'Aged Care Standards', 'purpose' => 'Organise governance, policy evidence, improvement actions and review routines for quality compliance.', 'categoryLabel' => 'Industry Compliance · Care', 'categories' => ['industry-compliance'], 'services' => ['Current-state review', 'Policy refresh', 'Evidence organisation'], 'href' => route('site.page', ['slug' => 'frameworks/aged-care-quality-standards'])],
-        ];
-    @endphp
-
-    <section class="home-section frameworks-section" id="compliance-ecosystem">
-        <div class="container">
-            <div class="home-section__heading">
-                <div>
-                    <p class="home-kicker">Frameworks supported</p>
-                    <h2>One operating system. Multiple obligations.</h2>
-                </div>
-                <p>Explore how the standards we support connect to a coherent set of controls, owners and evidence.</p>
-            </div>
-            <x-compliance-constellation :standards="$constellationStandards" :categories="$constellationCategories" />
-        </div>
-    </section>
-
-    @php
-        $consultingStages = [
-            ['id' => 'discover', 'title' => 'Discover', 'description' => 'Confirm context, obligations, deadlines and priorities.', 'outcome' => 'An agreed scope, decision context and practical starting point.'],
-            ['id' => 'assess', 'title' => 'Assess', 'description' => 'Identify gaps, risk and the evidence already available.', 'outcome' => 'A prioritised view of risk, control gaps and usable evidence.'],
-            ['id' => 'implement', 'title' => 'Implement', 'description' => 'Build controls, documents and operating routines with your team.', 'outcome' => 'Owned controls and repeatable routines that work in practice.'],
-            ['id' => 'assure', 'title' => 'Assure', 'description' => 'Test effectiveness, close actions and prepare people for review.', 'outcome' => 'Clear assurance evidence and fewer surprises during external review.'],
-        ];
-    @endphp
-
-    <section class="home-section home-section--navy" id="consulting-process">
-        <div class="container">
-            <div class="home-section__heading home-section__heading--light">
-                <div><p class="home-kicker">Our consulting process</p><h2>A simple route from uncertainty to assurance.</h2></div>
-                <p>Every engagement has a defined starting point, visible outputs and a practical handover.</p>
-            </div>
-            <x-consulting-journey
-                :stages="$consultingStages"
-                :cta-href="route('site.page', 'contact-us')"
-            />
-        </div>
-    </section>
-
-    <section class="home-section results-section">
-        <div class="container results-grid">
-            <div class="results-story">
-                <p class="home-kicker">Typical engagement result</p>
-                <h2>From scattered evidence to an audit-ready program.</h2>
-                <p>A growing organisation needed clearer ownership and reliable evidence before external review. We structured its risk register, connected policies to controls and introduced a practical review rhythm.</p>
-                <blockquote>“Our team could finally see what mattered, who owned it and what evidence proved it.”</blockquote>
-                <a class="home-button home-button--outline" href="{{ route('site.page', 'case-studies') }}">Read our case studies</a>
-            </div>
-            <dl class="result-measures">
-                <div><dt>Clear ownership</dt><dd>Control responsibilities mapped to accountable roles.</dd></div>
-                <div><dt>Visible evidence</dt><dd>Records, registers and review packs organised for assurance.</dd></div>
-                <div><dt>Fewer surprises</dt><dd>Findings surfaced early enough to take corrective action.</dd></div>
-            </dl>
-        </div>
-    </section>
-
-    <section class="home-final-cta">
-        <div class="container home-final-cta__inner">
-            <div><p class="home-kicker">Start with a clear conversation</p><h2>Turn your current state into a practical compliance plan.</h2><p>Tell us the framework, deadline and where the system feels unclear. We will help identify the right starting point.</p></div>
-            <a class="home-button home-button--light" href="{{ route('site.page', 'contact-us') }}">Talk to a consultant</a>
+            <a class="ag-button ag-button--primary" href="/contact-us">{{ $contact['submitLabel'] ?? 'Book a consultation' }} <span aria-hidden="true">&rarr;</span></a>
         </div>
     </section>
 @endsection

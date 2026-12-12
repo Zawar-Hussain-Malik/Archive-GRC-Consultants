@@ -1,18 +1,29 @@
-@props(['standards', 'services'])
+@props(['standards', 'services', 'section' => []])
 
 @php
     $standardY = [58, 144, 230, 316, 402];
     $serviceY = [38, 112, 186, 260, 334, 408];
     $initial = $standards[0] ?? [];
+    $labels = array_replace([
+        'frameworks' => 'Frameworks',
+        'services' => 'Consulting services',
+        'selectedFramework' => 'Selected framework',
+    ], $section['labels'] ?? []);
 @endphp
 
-<div class="coverage-explorer" data-coverage-explorer data-motion-reveal>
+<div
+    class="coverage-explorer"
+    data-coverage-explorer
+    data-selected-framework-label="{{ $labels['selectedFramework'] }}"
+    data-selected-service-label="{{ $labels['selectedService'] ?? $labels['services'] }}"
+    data-motion-reveal
+>
     <div class="coverage-explorer__heading">
         <div>
-            <p class="corp-kicker">Compliance coverage explorer</p>
-            <h3>See which services support each framework.</h3>
+            <p class="corp-kicker">{{ $section['eyebrow'] ?? '' }}</p>
+            <h3>{{ $section['title'] ?? '' }}</h3>
         </div>
-        <p>Select a framework or service to isolate the relationships and understand where the work connects.</p>
+        <p>{{ $section['intro'] ?? '' }}</p>
     </div>
 
     <div class="coverage-explorer__map">
@@ -27,13 +38,17 @@
             <desc id="coverage-description">Five supported frameworks connect to the consulting services used to assess, implement, audit, prepare and maintain them.</desc>
             @foreach ($standards as $standardIndex => $standard)
                 @foreach ($standard['services'] as $serviceId)
-                    @php($serviceIndex = collect($services)->search(fn ($service) => $service['id'] === $serviceId))
+                    @php
+                        $serviceIndex = collect($services)->search(fn ($service) => $service['id'] === $serviceId);
+                        $standardPosition = $standardY[$standardIndex] ?? $standardY[array_key_last($standardY)];
+                        $servicePosition = $serviceY[$serviceIndex === false ? 0 : $serviceIndex] ?? $serviceY[array_key_last($serviceY)];
+                    @endphp
                     <path
                         class="coverage-explorer__line {{ $loop->parent->first ? 'is-active' : '' }}"
                         data-coverage-line
                         data-standard-id="{{ $standard['id'] }}"
                         data-service-id="{{ $serviceId }}"
-                        d="M 305 {{ $standardY[$standardIndex] }} C 445 {{ $standardY[$standardIndex] }}, 555 {{ $serviceY[$serviceIndex] }}, 695 {{ $serviceY[$serviceIndex] }}"
+                        d="M 305 {{ $standardPosition }} C 445 {{ $standardPosition }}, 555 {{ $servicePosition }}, 695 {{ $servicePosition }}"
                         style="--coverage-order: {{ $standardIndex }}"
                         aria-hidden="true"
                     />
@@ -42,7 +57,7 @@
         </svg>
 
         <div class="coverage-explorer__column coverage-explorer__column--standards" aria-label="Supported frameworks">
-            <span class="coverage-explorer__column-label">Frameworks</span>
+            <span class="coverage-explorer__column-label">{{ $labels['frameworks'] }}</span>
             @foreach ($standards as $standard)
                 <button
                     class="coverage-explorer__item {{ $loop->first ? 'is-active' : '' }}"
@@ -59,7 +74,7 @@
         </div>
 
         <div class="coverage-explorer__column coverage-explorer__column--services" aria-label="Consulting services">
-            <span class="coverage-explorer__column-label">Consulting services</span>
+            <span class="coverage-explorer__column-label">{{ $labels['services'] }}</span>
             @foreach ($services as $service)
                 <button
                     class="coverage-explorer__item"
@@ -77,10 +92,10 @@
 
     <aside class="coverage-explorer__detail" aria-live="polite" aria-label="Selected coverage details">
         <div>
-            <span data-coverage-detail-type>Selected framework</span>
+            <span data-coverage-detail-type>{{ $labels['selectedFramework'] }}</span>
             <h3 data-coverage-detail-title>{{ $initial['title'] ?? '' }}</h3>
             <p data-coverage-detail-description>{{ $initial['description'] ?? '' }}</p>
         </div>
-        <a class="corp-button corp-button--primary" data-coverage-detail-link href="{{ $initial['href'] ?? '#' }}">Explore related support</a>
+        <a class="corp-button corp-button--primary" data-coverage-detail-link href="{{ $initial['href'] ?? ($section['href'] ?? '#') }}">{{ $section['linkLabel'] ?? '' }}</a>
     </aside>
 </div>

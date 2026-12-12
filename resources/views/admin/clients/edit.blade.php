@@ -12,10 +12,10 @@
             </div>
         </div>
 
-        <form class="portal-panel portal-form" method="POST" action="{{ route('admin.clients.update', $client) }}">
+        <form class="portal-panel portal-form client-record-form" method="POST" action="{{ route('admin.clients.update', $client) }}">
             @method('PATCH')
             @include('admin.clients.form')
-            <div class="portal-form-actions">
+            <div class="portal-form-actions portal-form-actions--sticky">
                 <a class="portal-secondary-button" href="{{ route('admin.clients.show', $client) }}">Cancel</a>
                 <button class="portal-primary-button" type="submit">Save client</button>
             </div>

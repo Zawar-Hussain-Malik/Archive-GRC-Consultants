@@ -12,9 +12,11 @@ class RequestController extends Controller
 {
     public function create(): View
     {
+        abort_if(auth('client')->user()->role === 'viewer', 403);
+
         return view('portal.request', [
-            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
-            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'frameworkOptions' => Enquiry::frameworkOptions(),
+            'serviceOptions' => Enquiry::serviceOptions(),
             'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
             'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
             'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
@@ -24,6 +26,8 @@ class RequestController extends Controller
     public function store(StorePortalEnquiryRequest $request): RedirectResponse
     {
         $clientUser = $request->user('client');
+        abort_if($clientUser->role === 'viewer', 403);
+
         $client = $clientUser->client;
         $validated = $request->validated();
 

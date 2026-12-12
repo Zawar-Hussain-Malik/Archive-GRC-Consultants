@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Page;
+use App\Support\PremiumWebsiteContent;
+use App\Support\PublicWebsiteContent;
 use Illuminate\Database\Seeder;
 
 class ServicePageDetailSeeder extends Seeder
@@ -14,14 +16,14 @@ class ServicePageDetailSeeder extends Seeder
         $this->updateOverview($services);
 
         foreach ($services as $service) {
-            Page::updateOrCreate(
+            Page::withTrashed()->firstOrCreate(
                 ['slug' => 'services/'.$service['slug']],
                 [
                     'title' => $service['title'],
                     'template' => 'standard',
                     'status' => 'published',
                     'seo' => [
-                        'metaTitle' => $service['title'].' | ISO Pro Solutions',
+                        'metaTitle' => $service['title'],
                         'metaDescription' => $service['summary'],
                     ],
                     'sections' => $this->detailSections($service),
@@ -33,14 +35,14 @@ class ServicePageDetailSeeder extends Seeder
 
     private function updateOverview(array $services): void
     {
-        Page::updateOrCreate(
+        $page = Page::withTrashed()->firstOrCreate(
             ['slug' => 'services'],
             [
                 'title' => 'Services',
                 'template' => 'landing',
                 'status' => 'published',
                 'seo' => [
-                    'metaTitle' => 'Compliance Consulting Services | ISO Pro Solutions',
+                    'metaTitle' => 'Compliance Consulting Services',
                     'metaDescription' => 'Gap assessment, risk documentation, implementation, internal audit, certification support, and ongoing maintenance explained in plain language.',
                 ],
                 'sections' => [
@@ -133,6 +135,10 @@ class ServicePageDetailSeeder extends Seeder
                 'published_at' => now(),
             ],
         );
+        if ($page->wasRecentlyCreated) {
+            PremiumWebsiteContent::sync($page);
+            PublicWebsiteContent::initialize($page);
+        }
     }
 
     private function detailSections(array $service): array

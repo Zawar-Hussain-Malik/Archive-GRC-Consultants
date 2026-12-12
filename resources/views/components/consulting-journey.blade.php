@@ -1,5 +1,6 @@
 @props([
     'stages',
+    'section' => [],
     'ctaHref' => '#',
     'ctaLabel' => 'Discuss your compliance journey',
 ])
@@ -12,9 +13,14 @@
         ['x' => 79, 'y' => 16],
     ];
     $initial = $stages[0] ?? [];
+    $labels = array_replace([
+        'stage' => 'Stage',
+        'outcome' => 'Engagement outcome',
+        'selected' => 'Selected',
+    ], $section['labels'] ?? []);
 @endphp
 
-<div class="consulting-journey" data-consulting-journey data-motion-reveal>
+<div class="consulting-journey" data-consulting-journey data-stage-label="{{ $labels['stage'] }}" data-motion-reveal>
     <div class="consulting-journey__layout">
         <div class="consulting-journey__stage">
             <svg
@@ -62,7 +68,7 @@
                                 <strong>{{ $stage['title'] }}</strong>
                                 <span>{{ $stage['description'] }}</span>
                             </span>
-                            <span class="consulting-journey__status" aria-hidden="true">Selected</span>
+                            <span class="consulting-journey__status" aria-hidden="true">{{ $labels['selected'] }}</span>
                         </button>
                     </li>
                 @endforeach
@@ -70,11 +76,11 @@
         </div>
 
         <aside class="consulting-journey__detail" aria-live="polite" aria-label="Selected consulting stage details">
-            <p class="home-kicker" data-journey-detail-index>{{ $initial ? 'Stage 01 / '.sprintf('%02d', count($stages)) : '' }}</p>
+            <p class="home-kicker" data-journey-detail-index>{{ $initial ? $labels['stage'].' 01 / '.sprintf('%02d', count($stages)) : '' }}</p>
             <h3 data-journey-detail-title>{{ $initial['title'] ?? '' }}</h3>
             <p data-journey-detail-description>{{ $initial['description'] ?? '' }}</p>
             <div class="consulting-journey__outcome">
-                <span>Engagement outcome</span>
+                <span>{{ $labels['outcome'] }}</span>
                 <p data-journey-detail-outcome>{{ $initial['outcome'] ?? '' }}</p>
             </div>
             <a class="home-button home-button--primary" href="{{ $ctaHref }}">{{ $ctaLabel }}</a>

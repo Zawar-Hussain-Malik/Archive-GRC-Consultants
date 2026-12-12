@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "archive/isopro-solutions-laravel",
+    "name": "achieve/grc-consultants-laravel",
     "type": "project",
-    "description": "Pure Laravel and Blade implementation of ISO Pro Solutions.",
+    "description": "Laravel and Blade implementation of the Achieve GRC Consultants website and portals.",
     "keywords": ["laravel", "blade", "crm", "cms"],
     "license": "MIT",
     "require": {

@@ -56,7 +56,12 @@
         </div>
     </div>
 
-    <div class="page-editor-stack">
+    <div class="page-editor-toolbar">
+        <p><strong>{{ count($sectionRows) }}</strong> content sections. Open only the section you want to edit.</p>
+        <button class="portal-secondary-button" type="button" data-add-section>Add section</button>
+    </div>
+
+    <div class="page-editor-stack" data-section-stack>
         @foreach ($sectionRows as $index => $section)
             @include('admin.pages.section-editor', [
                 'section' => $section,
@@ -64,7 +69,19 @@
                 'sectionTypes' => $sectionTypes,
                 'backgrounds' => $backgrounds,
                 'buttonStyles' => $buttonStyles,
+                'open' => $loop->first,
             ])
         @endforeach
     </div>
+
+    <template data-section-template>
+        @include('admin.pages.section-editor', [
+            'section' => ['type' => 'richText', 'isVisible' => true, 'background' => ['color' => 'white'], 'title' => ''],
+            'index' => '__INDEX__',
+            'sectionTypes' => $sectionTypes,
+            'backgrounds' => $backgrounds,
+            'buttonStyles' => $buttonStyles,
+            'open' => true,
+        ])
+    </template>
 </section>

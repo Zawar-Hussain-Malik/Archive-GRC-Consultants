@@ -6,6 +6,8 @@ use App\Models\Client;
 use App\Models\Enquiry;
 use App\Models\Page;
 use App\Models\User;
+use App\Support\PremiumWebsiteContent;
+use App\Support\PublicWebsiteContent;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -15,9 +17,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->seedUsers();
-        $this->seedPages();
         $this->call(ServicePageDetailSeeder::class);
-        $this->seedPortalRecords();
+        $this->seedPages();
+        if (app()->environment(['local', 'testing']) && config('seeding.demo_data')) {
+            $this->seedPortalRecords();
+        }
     }
 
     private function seedUsers(): void
@@ -29,7 +33,7 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('ADMIN_EMAIL and ADMIN_PASSWORD must be set before seeding the admin user.');
         }
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => $adminEmail],
             [
                 'name' => 'Zawar Hussain',
@@ -43,12 +47,8 @@ class DatabaseSeeder extends Seeder
     private function seedPages(): void
     {
         $pages = $this->pages();
-        $slugs = collect($pages)->pluck('slug')->all();
-
-        Page::whereNotIn('slug', $slugs)->delete();
-
         foreach ($pages as $page) {
-            Page::updateOrCreate(
+            $record = Page::withTrashed()->firstOrCreate(
                 ['slug' => $page['slug']],
                 [
                     'title' => $page['title'],
@@ -62,6 +62,10 @@ class DatabaseSeeder extends Seeder
                     'published_at' => now(),
                 ],
             );
+            if ($record->wasRecentlyCreated) {
+                PremiumWebsiteContent::sync($record);
+                PublicWebsiteContent::initialize($record);
+            }
         }
     }
 
@@ -154,8 +158,8 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($clients as $payload) {
-            $client = Client::updateOrCreate(['reference' => $payload['reference']], $payload);
-            $client->contacts()->updateOrCreate(
+            $client = Client::withTrashed()->firstOrCreate(['reference' => $payload['reference']], $payload);
+            $client->contacts()->firstOrCreate(
                 ['email' => $client->email],
                 [
                     'name' => $client->contact_name,
@@ -275,9 +279,8 @@ class DatabaseSeeder extends Seeder
                 $payload['client_id'] = Client::where('reference', $clientReference)->value('id');
             }
 
-            $enquiry = Enquiry::updateOrCreate(['reference' => $payload['reference']], $payload);
-            $enquiry->activities()->delete();
-            $enquiry->activities()->create([
+            $enquiry = Enquiry::withTrashed()->firstOrCreate(['reference' => $payload['reference']], $payload);
+            $enquiry->activities()->firstOrCreate([
                 'type' => 'created',
                 'body' => 'Request received and added to the portal.',
                 'author' => 'System',
@@ -434,7 +437,7 @@ class DatabaseSeeder extends Seeder
                         'background' => ['color' => 'white'],
                         'eyebrow' => 'Our approach',
                         'title' => 'Designed for people who have to run the system',
-                        'html' => '<p>ISO Pro Solutions works with organisations that need structure without unnecessary complexity. We focus on useful controls, evidence that can be found quickly, and internal owners who understand what happens next.</p><p>The result is a management system that feels less like a folder and more like an operating rhythm.</p>',
+                        'html' => '<p>Achieve GRC Consultants works with organisations that need structure without unnecessary complexity. We focus on useful controls, evidence that can be found quickly, and internal owners who understand what happens next.</p><p>The result is a management system that feels less like a folder and more like an operating rhythm.</p>',
                     ],
                     [
                         'id' => 'about-values',
@@ -500,6 +503,7 @@ class DatabaseSeeder extends Seeder
                     ],
                 ],
             ],
+            $this->frameworksOverviewPage($frameworks),
             ...array_map(fn (array $framework): array => $this->frameworkPage($framework), $frameworks),
             ...array_map(fn (array $service): array => $this->serviceDetailPage($service), $serviceOffers),
             [
@@ -751,6 +755,64 @@ class DatabaseSeeder extends Seeder
         ];
     }
 
+    private function frameworksOverviewPage(array $frameworks): array
+    {
+        return [
+            'title' => 'Standards & Frameworks',
+            'slug' => 'frameworks',
+            'sections' => [
+                $this->hero(
+                    'Standards & frameworks',
+                    'Compliance frameworks translated into practical systems',
+                    'Explore the standards we support, what each one covers, and the consulting pathway that turns requirements into owners, controls and evidence.',
+                    [
+                        ['label' => 'Discuss a framework', 'href' => '/contact-us', 'variant' => 'primary'],
+                        ['label' => 'Explore services', 'href' => '/services', 'variant' => 'ghost'],
+                    ],
+                ),
+                [
+                    'id' => 'frameworks-list',
+                    'type' => 'cardGrid',
+                    'isVisible' => true,
+                    'background' => ['color' => 'light'],
+                    'eyebrow' => 'Framework library',
+                    'title' => 'Choose the standard relevant to your organisation',
+                    'intro' => 'Each framework page explains its focus, common evidence and the services that normally support readiness.',
+                    'variant' => 'open',
+                    'cards' => array_map(fn (array $framework): array => [
+                        'title' => $framework['title'],
+                        'description' => $framework['summary'],
+                        'href' => '/frameworks/'.$framework['slug'],
+                    ], $frameworks),
+                ],
+                [
+                    'id' => 'framework-evidence-path',
+                    'type' => 'processTimeline',
+                    'isVisible' => true,
+                    'background' => ['color' => 'white'],
+                    'eyebrow' => 'Evidence pathway',
+                    'title' => 'From obligation to audit-ready proof',
+                    'intro' => 'The same disciplined route keeps every framework practical and maintainable.',
+                    'steps' => [
+                        ['title' => 'Translate', 'description' => 'Turn requirements into plain-language obligations and responsibilities.'],
+                        ['title' => 'Build', 'description' => 'Put proportionate controls, policies, registers and routines in place.'],
+                        ['title' => 'Assure', 'description' => 'Test the system through evidence review, internal audit and corrective action.'],
+                        ['title' => 'Maintain', 'description' => 'Keep documents, records, reviews and improvement actions current.'],
+                    ],
+                ],
+                [
+                    'id' => 'frameworks-cta',
+                    'type' => 'cta',
+                    'isVisible' => true,
+                    'background' => ['color' => 'dark'],
+                    'title' => 'Not sure which framework or service comes first?',
+                    'body' => 'Share your customer requirement, audit date or current challenge and we will help identify a practical starting point.',
+                    'buttons' => [['label' => 'Ask for a recommendation', 'href' => '/contact-us', 'variant' => 'secondary']],
+                ],
+            ],
+        ];
+    }
+
     private function serviceDetailPage(array $service): array
     {
         return [
@@ -809,8 +871,7 @@ class DatabaseSeeder extends Seeder
         ?string $image = null,
         ?string $imageAlt = null,
         array $stats = [],
-    ): array
-    {
+    ): array {
         $hero = [
             'id' => str($title)->slug()->toString().'-hero',
             'type' => 'hero',

@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests;
 
-class UpdateEngagementRequest extends StoreEngagementRequest
-{
-}
+class UpdateEngagementRequest extends StoreEngagementRequest {}

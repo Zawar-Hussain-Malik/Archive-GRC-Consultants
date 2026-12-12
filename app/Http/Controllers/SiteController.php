@@ -6,12 +6,16 @@ use App\Http\Requests\StorePublicEnquiryRequest;
 use App\Models\Enquiry;
 use App\Models\Page;
 use App\Notifications\NewPublicEnquiryNotification;
+use App\Services\EmailDeliveryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
+use Throwable;
 
 class SiteController extends Controller
 {
+    public function __construct(private readonly EmailDeliveryService $deliveryService) {}
+
     public function home(): View
     {
         return $this->renderSlug('home');
@@ -19,12 +23,11 @@ class SiteController extends Controller
 
     public function show(string $slug): View
     {
-        return $this->renderSlug($slug);
-    }
+        $normalized = Page::normalizeSlug($slug);
 
-    public function standards(): View
-    {
-        return view('site.standards', ['selectedFramework' => 'iso-9001']);
+        abort_if($normalized === 'insights' || str_starts_with($normalized, 'case-studies'), 404);
+
+        return $this->renderSlug($normalized);
     }
 
     public function storeEnquiry(StorePublicEnquiryRequest $request): RedirectResponse
@@ -44,8 +47,24 @@ class SiteController extends Controller
         ]);
 
         if ($adminEmail = config('mail.admin_notification_address')) {
-            Notification::route('mail', $adminEmail)
-                ->notify(new NewPublicEnquiryNotification($enquiry));
+            try {
+                Notification::route('mail', $adminEmail)
+                    ->notify(new NewPublicEnquiryNotification($enquiry));
+
+                $this->deliveryService->delivered(
+                    NewPublicEnquiryNotification::class,
+                    $adminEmail,
+                    'New website enquiry: '.$enquiry->focusLabel(),
+                );
+            } catch (Throwable $exception) {
+                report($exception);
+                $this->deliveryService->failed(
+                    NewPublicEnquiryNotification::class,
+                    $adminEmail,
+                    'New website enquiry: '.$enquiry->focusLabel(),
+                    $exception,
+                );
+            }
         }
 
         return back()->with('success', 'Thanks. Your enquiry has been received.');
@@ -57,6 +76,10 @@ class SiteController extends Controller
             ->where('slug', Page::normalizeSlug($slug))
             ->firstOrFail();
 
+        if ($page->template !== 'landing') {
+            return view('site.page', compact('page'));
+        }
+
         if ($page->slug === 'home') {
             return view('site.home-design', compact('page'));
         }
@@ -65,11 +88,12 @@ class SiteController extends Controller
             return view('site.services-design', compact('page'));
         }
 
-        if (str_starts_with($page->slug, 'frameworks/')) {
-            return view('site.standards', [
-                'page' => $page,
-                'selectedFramework' => str($page->slug)->afterLast('/')->toString(),
-            ]);
+        if ($page->slug === 'about-us') {
+            return view('site.about-design', compact('page'));
+        }
+
+        if ($page->slug === 'contact-us') {
+            return view('site.contact-design', compact('page'));
         }
 
         return view('site.page', compact('page'));

@@ -1,4 +1,4 @@
-@props(['stages'])
+@props(['stages', 'section' => []])
 
 @php
     $positions = [
@@ -12,12 +12,17 @@
         ['x' => 1, 'y' => 62],
     ];
     $initial = $stages[0] ?? [];
+    $labels = array_replace([
+        'milestone' => 'Milestone',
+        'deliverable' => 'Typical deliverable',
+        'milestoneOutcome' => 'Milestone outcome',
+    ], $section['labels'] ?? []);
 @endphp
 
-<div class="certification-pathway" data-certification-pathway data-motion-reveal>
+<div class="certification-pathway" data-certification-pathway data-milestone-label="{{ $labels['milestone'] }}" data-motion-reveal>
     <div class="certification-pathway__heading">
-        <div><p class="corp-kicker">Path to certification and trust</p><h2>Make every milestone visible before the audit begins.</h2></div>
-        <p>The pathway does not promise instant certification. It makes the required work, evidence and decisions easier to understand and manage.</p>
+        <div><p class="corp-kicker">{{ $section['eyebrow'] ?? '' }}</p><h2>{{ $section['title'] ?? '' }}</h2></div>
+        <p>{{ $section['intro'] ?? '' }}</p>
     </div>
 
     <div class="certification-pathway__stage">
@@ -35,7 +40,7 @@
 
         <ol class="certification-pathway__nodes" aria-label="Certification pathway milestones">
             @foreach ($stages as $stage)
-                @php($position = $positions[$loop->index])
+                @php($position = $positions[$loop->index] ?? $positions[array_key_last($positions)])
                 <li style="--pathway-x: {{ $position['x'] }}%; --pathway-y: {{ $position['y'] }}%; --pathway-order: {{ $loop->index }}">
                     <button
                         class="certification-pathway__node {{ $loop->first ? 'is-active' : '' }}"
@@ -56,11 +61,11 @@
     </div>
 
     <aside class="certification-pathway__detail" aria-live="polite" aria-label="Selected certification milestone details">
-        <header><p class="corp-kicker" data-pathway-detail-index>Milestone 01 / {{ sprintf('%02d', count($stages)) }}</p><h3 data-pathway-detail-title>{{ $initial['title'] ?? '' }}</h3><p data-pathway-detail-description>{{ $initial['description'] ?? '' }}</p></header>
+        <header><p class="corp-kicker" data-pathway-detail-index>{{ $labels['milestone'] }} 01 / {{ sprintf('%02d', count($stages)) }}</p><h3 data-pathway-detail-title>{{ $initial['title'] ?? '' }}</h3><p data-pathway-detail-description>{{ $initial['description'] ?? '' }}</p></header>
         <dl>
-            <div><dt>Typical deliverable</dt><dd data-pathway-detail-deliverable>{{ $initial['deliverable'] ?? '' }}</dd></div>
-            <div><dt>Milestone outcome</dt><dd data-pathway-detail-outcome>{{ $initial['outcome'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['deliverable'] }}</dt><dd data-pathway-detail-deliverable>{{ $initial['deliverable'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['milestoneOutcome'] }}</dt><dd data-pathway-detail-outcome>{{ $initial['outcome'] ?? '' }}</dd></div>
         </dl>
-        <a class="corp-button corp-button--primary" href="{{ route('site.page', 'contact-us') }}">Discuss certification readiness</a>
+        <a class="corp-button corp-button--primary" href="{{ $section['href'] ?? '#' }}">{{ $section['linkLabel'] ?? '' }}</a>
     </aside>
 </div>

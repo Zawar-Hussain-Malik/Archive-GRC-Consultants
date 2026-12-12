@@ -1,116 +1,117 @@
 @extends('layouts.site')
 
-@section('body_class', 'corporate-site corporate-frameworks')
-@section('title', isset($page) ? (($page->seo['metaTitle'] ?? $page->title).' | '.config('app.name')) : 'Standards & Frameworks | Archive GRC Consultants')
-@section('meta_description', isset($page) ? ($page->seo['metaDescription'] ?? '') : 'Explore practical support for ISO, NDIS, and Aged Care frameworks.')
+@section('body_class', 'ag-public-page ag-frameworks')
+@section('title', ($page->seo['metaTitle'] ?? 'Frameworks').' | Achieve GRC Consultants')
+@section('meta_description', $page->seo['metaDescription'] ?? 'Explore practical support for ISO and industry frameworks.')
 
 @php
-    $frameworks = [
-        ['slug' => 'iso-9001', 'title' => 'ISO 9001', 'meta' => 'Quality management', 'body' => 'Support focuses on process control, customer requirements, document control, internal audit, corrective action, and management review.', 'outputs' => ['Process maps', 'Document control', 'Internal audit', 'Management review', 'Action tracking']],
-        ['slug' => 'iso-14001', 'title' => 'ISO 14001', 'meta' => 'Environmental management', 'body' => 'Support focuses on aspects and impacts, legal obligations, operational controls, monitoring, emergency planning, and improvement objectives.', 'outputs' => ['Aspect register', 'Legal obligations', 'Controls', 'Monitoring', 'Objectives']],
-        ['slug' => 'iso-45001', 'title' => 'ISO 45001', 'meta' => 'Health and safety management', 'body' => 'Support focuses on hazards, risk controls, consultation, incidents, competence, contractors, operational controls, and audit evidence.', 'outputs' => ['Hazard controls', 'Consultation', 'Incident learning', 'Competence', 'Contractors']],
-        ['slug' => 'ndis-practice-standards', 'title' => 'NDIS Practice Standards', 'meta' => 'Registration and safeguards', 'body' => 'Support focuses on policy evidence, participant safeguards, incidents, complaints, risk processes, practice evidence, and readiness mapping.', 'outputs' => ['Safeguards', 'Policy evidence', 'Incidents', 'Complaints', 'Practice proof']],
-        ['slug' => 'aged-care-quality-standards', 'title' => 'Aged Care Quality Standards', 'meta' => 'Quality review readiness', 'body' => 'Support focuses on governance, policy refresh, evidence organisation, improvement actions, reviews, and ongoing compliance rhythm.', 'outputs' => ['Governance', 'Policy refresh', 'Evidence files', 'Improvement actions', 'Review rhythm']],
+    $sections = collect($page->sections ?? [])->filter(fn ($section) => $section['isVisible'] ?? true);
+    $hero = $sections->firstWhere('type', 'hero') ?? [];
+    $directorySection = $sections->firstWhere('id', 'framework-selector') ?? [];
+    $mapping = $sections->firstWhere('id', 'framework-coverage-explorer') ?? [];
+    $cta = $sections->firstWhere('id', 'frameworks-cta') ?? [];
+    $frameworks = collect($frameworks ?? [])->values();
+    $categoryLabels = [
+        'information-security' => 'Information security',
+        'privacy' => 'Privacy',
+        'business-continuity' => 'Business continuity',
+        'risk-governance' => 'Risk & governance',
+        'industry-compliance' => 'Industry compliance',
     ];
-    $coverageServices = [
-        ['id' => 'gap-assessment', 'title' => 'Gap Assessment', 'description' => 'Compare current evidence and practices against the selected framework.', 'href' => route('site.page', ['slug' => 'services/gap-assessment'])],
-        ['id' => 'risk-documentation', 'title' => 'Risk Documentation', 'description' => 'Structure risk, obligations, controls and action tracking.', 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
-        ['id' => 'implementation', 'title' => 'Implementation Support', 'description' => 'Build the policies, controls, registers and operating routines the framework needs.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-        ['id' => 'internal-audit', 'title' => 'Internal Audit', 'description' => 'Test the system and surface useful findings before external review.', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
-        ['id' => 'certification', 'title' => 'Certification Support', 'description' => 'Prepare evidence, owners and responses for certification activity.', 'href' => route('site.page', ['slug' => 'services/certification-audit-support'])],
-        ['id' => 'maintenance', 'title' => 'Ongoing Maintenance', 'description' => 'Keep documents, evidence, reviews and actions current after assurance.', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
-    ];
-    $coverageStandards = [
-        ['id' => 'iso-9001', 'title' => 'ISO 9001', 'description' => 'Quality management support across process control, evidence, audit and improvement.', 'services' => ['gap-assessment', 'implementation', 'internal-audit', 'certification', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/iso-9001'])],
-        ['id' => 'iso-14001', 'title' => 'ISO 14001', 'description' => 'Environmental management support covering obligations, controls, monitoring and assurance.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/iso-14001'])],
-        ['id' => 'iso-45001', 'title' => 'ISO 45001', 'description' => 'Health and safety system support across hazards, controls, consultation and audit evidence.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit', 'certification'], 'href' => route('site.page', ['slug' => 'frameworks/iso-45001'])],
-        ['id' => 'ndis', 'title' => 'NDIS Practice Standards', 'description' => 'Provider governance, safeguards, policy evidence and readiness support.', 'services' => ['gap-assessment', 'risk-documentation', 'implementation', 'internal-audit'], 'href' => route('site.page', ['slug' => 'frameworks/ndis-practice-standards'])],
-        ['id' => 'aged-care', 'title' => 'Aged Care Quality Standards', 'description' => 'Governance, policy refresh, evidence organisation and ongoing review support.', 'services' => ['gap-assessment', 'implementation', 'internal-audit', 'maintenance'], 'href' => route('site.page', ['slug' => 'frameworks/aged-care-quality-standards'])],
-    ];
+    $availableCategories = $frameworks->flatMap(fn ($framework) => $framework['categories'] ?? [])->unique()->values();
 @endphp
 
 @section('content')
-    <!-- Legacy seeded copy retained for content continuity: Standards shown as connected systems, not acronyms. -->
-    <section class="corporate-hero">
-        <div class="container corporate-hero__grid">
-            <div>
-                <p class="corp-kicker">Standards and frameworks</p>
-                <h1>Translate complex requirements into a system your team can run.</h1>
-                <p class="corp-lead">We connect framework obligations to clear owners, practical controls and evidence that stands up to review.</p>
-                <a class="corp-button corp-button--primary" href="#standard-focus">Explore framework support</a>
+    <section class="ag-hero ag-hero--inner">
+        <div class="container ag-hero__grid">
+            <div class="ag-hero__copy" data-reveal>
+                <p class="ag-eyebrow">{{ $hero['eyebrow'] ?? 'Framework navigator' }}</p>
+                <h1>{{ $hero['title'] ?? 'Turn standards into a system that works.' }}</h1>
+                <p class="ag-lead">{{ $hero['subtitle'] ?? 'We help organisations interpret, implement and maintain the standards that matter—turning complex requirements into practical controls and better outcomes.' }}</p>
+                <div class="ag-actions">
+                    <a class="ag-button ag-button--primary" href="#framework-directory">Explore frameworks <span aria-hidden="true">&rarr;</span></a>
+                </div>
             </div>
-            <aside class="framework-summary" aria-label="Framework support approach">
-                <p>Our framework approach</p>
-                <dl>
-                    <div><dt>01</dt><dd><strong>Translate</strong><span>Clarify obligations</span></dd></div>
-                    <div><dt>02</dt><dd><strong>Build</strong><span>Implement controls</span></dd></div>
-                    <div><dt>03</dt><dd><strong>Assure</strong><span>Test the evidence</span></dd></div>
-                    <div><dt>04</dt><dd><strong>Maintain</strong><span>Keep it current</span></dd></div>
-                </dl>
-            </aside>
+            <figure class="ag-hero__art ag-framework-hero-art" data-reveal>
+                <img src="{{ asset('assets/images/frameworks-hero.png') }}" alt="Connected framework rings aligning along a gold pathway">
+                <div class="ag-framework-tags" aria-hidden="true">
+                    @foreach($frameworks->take(6) as $framework)<span>{{ $framework['short'] }}</span>@endforeach
+                </div>
+            </figure>
         </div>
     </section>
 
-    <section class="corp-section corp-section--soft" id="standard-focus">
-        <div class="container framework-selector" data-content-picker>
-            <div>
-                <p class="corp-kicker">Framework focus</p>
-                <h2>See what each standard requires in practice.</h2>
-                <p class="corp-intro">Select a framework to review its operational focus and the evidence your organisation will need to make visible.</p>
-                <div class="framework-tabs" role="list" aria-label="Supported frameworks">
-                    @foreach ($frameworks as $framework)
-                        <button
-                            class="framework-tab {{ $selectedFramework === $framework['slug'] ? 'is-active' : '' }}"
-                            type="button"
-                            data-pick
-                            data-title="{{ $framework['title'] }}"
-                            data-meta="{{ $framework['meta'] }}"
-                            data-body="{{ $framework['body'] }}"
-                            data-out1="{{ $framework['outputs'][0] }}"
-                            data-out2="{{ $framework['outputs'][1] }}"
-                            data-out3="{{ $framework['outputs'][2] }}"
-                            data-out4="{{ $framework['outputs'][3] }}"
-                            data-out5="{{ $framework['outputs'][4] }}"
-                            data-href="{{ route('site.page', ['slug' => 'frameworks/'.$framework['slug']]) }}"
-                        ><span>{{ sprintf('%02d', $loop->iteration) }}</span>{{ $framework['title'] }}</button>
-                    @endforeach
-                </div>
-            </div>
-
-            <article class="framework-output">
-                <p class="corp-kicker" data-pick-meta></p>
-                <h3 data-pick-title></h3>
-                <p data-pick-body></p>
-                <div class="evidence-list" aria-label="Typical framework evidence">
-                    @for ($index = 0; $index < 5; $index++)
-                        <span data-pick-output></span>
-                    @endfor
-                </div>
-                <a class="corp-button corp-button--primary" data-pick-link href="{{ route('site.page', ['slug' => 'frameworks/'.$selectedFramework]) }}">View framework support</a>
-            </article>
-        </div>
-    </section>
-
-    <section class="corp-section" id="evidence">
+    <section class="ag-filter-section" id="framework-directory" data-framework-directory>
         <div class="container">
-            <div class="corp-heading">
-                <div><p class="corp-kicker">Evidence map</p><h2>Every framework becomes a clear proof trail.</h2></div>
-                <p>See the practical work behind certification or readiness without turning the project into a clause-by-clause exercise.</p>
+            <div class="ag-filter-rail" aria-label="Filter frameworks by need">
+                <strong>Browse by need</strong>
+                <button class="is-active" type="button" data-framework-filter="all" aria-pressed="true">All</button>
+                @foreach($availableCategories as $category)
+                    <button type="button" data-framework-filter="{{ $category }}" aria-pressed="false">{{ $categoryLabels[$category] ?? str($category)->replace('-', ' ')->title() }}</button>
+                @endforeach
             </div>
-            <div class="evidence-process">
-                <article><span>01</span><h3>Translate</h3><p>Turn requirements into plain-language obligations, owners, controls and records.</p></article>
-                <article><span>02</span><h3>Collect</h3><p>Find current policies, procedures, registers, reviews, reports and evidence.</p></article>
-                <article><span>03</span><h3>Build</h3><p>Create or improve missing system pieces without adding pointless paperwork.</p></article>
-                <article><span>04</span><h3>Assure</h3><p>Use internal audit, action tracking and reviews to keep evidence ready.</p></article>
+
+            <div class="ag-framework-directory">
+                @foreach($frameworks as $framework)
+                    <article class="ag-framework-record {{ $loop->first ? 'is-open' : '' }}" data-framework-record data-categories="{{ implode(' ', $framework['categories'] ?? []) }}">
+                        <button class="ag-framework-record__summary" type="button" data-framework-toggle aria-expanded="{{ $loop->first ? 'true' : 'false' }}">
+                            <span>{{ sprintf('%02d', $loop->iteration) }}</span>
+                            <h2>{{ $framework['title'] }}</h2>
+                            <p>{{ $framework['description'] }}</p>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="ag-framework-record__detail">
+                            <div>
+                                <i class="bi bi-people" aria-hidden="true"></i>
+                                <h3>Best for</h3>
+                                <p>{{ $framework['purpose'] ?: $framework['description'] }}</p>
+                            </div>
+                            <div>
+                                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                <h3>What it helps establish</h3>
+                                <ul>
+                                    @foreach(collect($framework['outputs'] ?? [])->take(5) as $output)<li>{{ $output }}</li>@endforeach
+                                </ul>
+                            </div>
+                            <div>
+                                <h3>Take the next step</h3>
+                                <p>See how {{ $framework['short'] }} can be tailored to your organisation.</p>
+                                <a class="ag-button ag-button--gold" href="{{ $framework['href'] }}">Explore {{ $framework['short'] }} <span aria-hidden="true">&rarr;</span></a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+                <p class="ag-empty-state" data-framework-empty hidden>No published frameworks match this category yet.</p>
             </div>
-            <x-coverage-explorer :standards="$coverageStandards" :services="$coverageServices" />
         </div>
     </section>
 
-    <section class="corp-final-cta">
-        <div class="container corp-final-cta__inner">
-            <div><p class="corp-kicker">Framework support</p><h2>Ask for support by framework and deadline.</h2><p>Share the framework, current state and target date. We will connect the requirements directly to the services you need.</p></div>
-            <a class="corp-button corp-button--light" href="{{ route('site.page', 'contact-us') }}">Discuss a framework</a>
+    <section class="ag-section ag-section--navy ag-obligation-map" data-framework-map>
+        <div class="container ag-obligation-map__grid">
+            <div>
+                <p class="ag-eyebrow">{{ $mapping['eyebrow'] ?? 'Align. Simplify. Act.' }}</p>
+                <h2>{{ $mapping['title'] ?? 'One system. Multiple obligations.' }}</h2>
+                <p>{{ $mapping['intro'] ?? 'Different standards often ask for the same underlying disciplines. We map them into one practical control system so your team can focus on what matters.' }}</p>
+                <a class="ag-text-link ag-text-link--light" href="/contact-us">See how it works <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="ag-obligation-map__selector" role="tablist" aria-label="Framework mapping examples">
+                @foreach($frameworks->take(6) as $framework)
+                    <button class="{{ $loop->first ? 'is-active' : '' }}" type="button" data-map-framework aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $framework['short'] }}</button>
+                @endforeach
+            </div>
+            <div class="ag-obligation-map__outcomes">
+                <article><i class="bi bi-person-check" aria-hidden="true"></i><div><h3>Clear ownership</h3><p>Roles and accountability are defined and visible.</p></div></article>
+                <article><i class="bi bi-layers" aria-hidden="true"></i><div><h3>Unified controls</h3><p>Common controls reduce duplication and effort.</p></div></article>
+                <article><i class="bi bi-clipboard2-check" aria-hidden="true"></i><div><h3>Audit-ready evidence</h3><p>Consistent evidence supports confident assurance.</p></div></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="ag-cta">
+        <div class="container ag-cta__inner">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <div><h2>{{ $cta['title'] ?? 'Ready to strengthen your system?' }}</h2><p>{{ $cta['body'] ?? 'Book a consultation to discuss your goals, challenges and next steps.' }}</p></div>
+            <a class="ag-button ag-button--primary" href="{{ data_get($cta, 'buttons.0.href', '/contact-us') }}">{{ data_get($cta, 'buttons.0.label', 'Book a consultation') }} <span aria-hidden="true">&rarr;</span></a>
         </div>
     </section>
 @endsection

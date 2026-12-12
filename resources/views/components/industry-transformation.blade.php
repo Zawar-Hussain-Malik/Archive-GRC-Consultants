@@ -1,11 +1,19 @@
-@props(['industries'])
+@props(['industries', 'section' => []])
 
-@php($initial = $industries[0] ?? [])
+@php
+    $initial = $industries[0] ?? [];
+    $labels = array_replace([
+        'before' => 'Before',
+        'after' => 'After',
+        'change' => 'Structured change',
+        'services' => 'Services used',
+    ], $section['labels'] ?? []);
+@endphp
 
 <div class="industry-transformation" data-industry-transformation data-motion-reveal>
     <div class="industry-transformation__heading">
-        <div><p class="corp-kicker">Industry transformation explorer</p><h2>See how practical GRC work changes the operating picture.</h2></div>
-        <p>These anonymised project patterns use only sectors and outcomes already represented in our published case studies.</p>
+        <div><p class="corp-kicker">{{ $section['eyebrow'] ?? '' }}</p><h2>{{ $section['title'] ?? '' }}</h2></div>
+        <p>{{ $section['intro'] ?? '' }}</p>
     </div>
 
     <div class="industry-transformation__layout">
@@ -40,23 +48,23 @@
                 <p data-industry-detail-summary>{{ $initial['summary'] ?? '' }}</p>
             </header>
             <div class="industry-transformation__comparison">
-                <section aria-label="Before consulting support">
-                    <span>Before</span>
+                <section aria-label="{{ $labels['before'] }}">
+                    <span>{{ $labels['before'] }}</span>
                     <ul data-industry-detail-before>
                         @foreach ($initial['before'] ?? [] as $item)<li>{{ $item }}</li>@endforeach
                     </ul>
                 </section>
-                <div class="industry-transformation__arrow" aria-hidden="true"><span>&rarr;</span><small>Structured change</small></div>
-                <section aria-label="After consulting support">
-                    <span>After</span>
+                <div class="industry-transformation__arrow" aria-hidden="true"><span>&rarr;</span><small>{{ $labels['change'] }}</small></div>
+                <section aria-label="{{ $labels['after'] }}">
+                    <span>{{ $labels['after'] }}</span>
                     <ul data-industry-detail-after>
                         @foreach ($initial['after'] ?? [] as $item)<li>{{ $item }}</li>@endforeach
                     </ul>
                 </section>
             </div>
             <footer>
-                <div><span>Services used</span><p data-industry-detail-services>{{ implode(' · ', $initial['services'] ?? []) }}</p></div>
-                <a class="corp-button corp-button--primary" data-industry-detail-link href="{{ $initial['href'] ?? '#' }}">Read the case study</a>
+                <div><span>{{ $labels['services'] }}</span><p data-industry-detail-services>{{ implode(' · ', $initial['services'] ?? []) }}</p></div>
+                <a class="corp-button corp-button--primary" data-industry-detail-link href="{{ $initial['href'] ?? ($section['href'] ?? '#') }}">{{ $section['linkLabel'] ?? '' }}</a>
             </footer>
         </article>
     </div>

@@ -1,0 +1,13 @@
+@extends('layouts.admin')
+
+@section('title', $thread->subject)
+
+@section('content')
+    <div class="portal-page conversation-detail">
+        <div class="portal-page-heading"><div><div class="client-profile-heading__meta"><span class="status-pill status-pill--{{ $thread->status }}">{{ $thread->statusLabel() }}</span><span>{{ $thread->priorityLabel() }} priority</span></div><h1>{{ $thread->subject }}</h1><p><a href="{{ route('admin.clients.show', $thread->client) }}">{{ $thread->client->company }}</a>@if($thread->engagement) · <a href="{{ route('admin.engagements.show', $thread->engagement) }}">{{ $thread->engagement->focusLabel() }}</a>@else · General account query @endif</p></div><a class="portal-secondary-button" href="{{ route('admin.conversations.index') }}">All conversations</a></div>
+        <div class="conversation-detail-grid">
+            <section class="portal-panel conversation-stream">@foreach($thread->messages as $message)<article @class(['conversation-message', 'conversation-message--client' => $message->sender_type === 'client', 'conversation-message--admin' => $message->sender_type === 'admin'])><div><strong>{{ $message->senderName() }}</strong><span>{{ $message->sender_type === 'admin' ? 'Achieve GRC team' : $thread->client->company }}</span></div><p>{{ $message->body }}</p><small>{{ $message->created_at->format('d M Y, H:i') }}</small></article>@endforeach</section>
+            <aside class="portal-panel conversation-admin-panel"><div class="portal-panel__heading"><div><h2>Reply to client</h2><p>Everything sent here appears in the client portal.</p></div></div><form method="POST" action="{{ route('admin.conversations.reply', $thread) }}">@csrf<textarea name="body" rows="7" required placeholder="Write a clear client-facing reply..."></textarea><button class="portal-primary-button" type="submit">Send reply</button></form><div class="conversation-state-actions">@if($thread->status === 'resolved')<form method="POST" action="{{ route('admin.conversations.reopen', $thread) }}">@csrf<button class="portal-secondary-button" type="submit">Reopen conversation</button></form>@else<form method="POST" action="{{ route('admin.conversations.resolve', $thread) }}">@csrf<button class="portal-secondary-button" type="submit">Mark resolved</button></form>@endif</div><dl><div><dt>Client</dt><dd>{{ $thread->client->company }}</dd></div><div><dt>Service</dt><dd>{{ $thread->engagement?->focusLabel() ?: 'General' }}</dd></div><div><dt>Opened by</dt><dd>{{ $thread->createdByClientUser?->name ?: 'Client user' }}</dd></div><div><dt>Last message</dt><dd>{{ $thread->last_message_at?->format('d M Y, H:i') }}</dd></div></dl></aside>
+        </div>
+    </div>
+@endsection

@@ -11,9 +11,7 @@ class NewPublicEnquiryNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(private readonly Enquiry $enquiry)
-    {
-    }
+    public function __construct(private readonly Enquiry $enquiry) {}
 
     public function via(object $notifiable): array
     {

@@ -1,122 +1,121 @@
 @extends('layouts.site')
 
-@section('body_class', 'corporate-site corporate-services')
-@section('title', ($page->seo['metaTitle'] ?? 'Compliance Services | Archive GRC Consultants'))
-@section('meta_description', $page->seo['metaDescription'] ?? 'Find the compliance service that matches your current pressure point.')
+@section('body_class', 'ag-public-page ag-services')
+@section('title', ($page->seo['metaTitle'] ?? 'Services').' | Achieve GRC Consultants')
+@section('meta_description', $page->seo['metaDescription'] ?? 'Practical GRC services shaped around your organisation.')
 
 @php
-    $services = [
-        ['title' => 'Gap Assessment', 'short' => 'Know what is missing', 'sentence' => 'We are not sure where we stand', 'meta' => 'When the current state is unclear', 'body' => 'A structured review of documents, records, controls, and practices against the selected framework, ending with a plain action plan.', 'outputs' => ['Current-state review', 'Gap list', 'Priority plan'], 'href' => '/services/gap-assessment'],
-        ['title' => 'Risk Documentation', 'short' => 'Structure control evidence', 'sentence' => 'Our risks and documents are messy', 'meta' => 'When records and controls are scattered', 'body' => 'Clean up risk registers, obligations, controls, action tracking, and the evidence needed to prove control.', 'outputs' => ['Risk register', 'Control map', 'Action tracker'], 'href' => '/services/risk-documentation'],
-        ['title' => 'Implementation Support', 'short' => 'Build the working system', 'sentence' => 'We need to build the system', 'meta' => 'When the system needs to be built', 'body' => 'Build the policies, procedures, forms, registers, responsibilities, and review routines needed to operate the framework.', 'outputs' => ['Policies', 'Registers', 'Review rhythm'], 'href' => '/services/implementation-support'],
-        ['title' => 'Internal Audit', 'short' => 'Test readiness', 'sentence' => 'We need to test readiness', 'meta' => 'When readiness must be tested', 'body' => 'Plan and run practical audits that surface findings, owner actions, and closure evidence before external review.', 'outputs' => ['Audit plan', 'Findings report', 'Closure evidence'], 'href' => '/services/internal-audit'],
-        ['title' => 'Certification Audit Support', 'short' => 'Prepare for review', 'sentence' => 'Our audit is coming soon', 'meta' => 'When the audit date is close', 'body' => 'Organise evidence packs, brief process owners, support audit activity, and respond to findings with clarity.', 'outputs' => ['Evidence pack', 'Owner briefing', 'Finding response'], 'href' => '/services/certification-audit-support'],
-        ['title' => 'Ongoing Maintenance', 'short' => 'Keep it alive', 'sentence' => 'We are already certified', 'meta' => 'When certification must stay alive', 'body' => 'Keep documents, records, actions, reviews, audits, and evidence current between formal reviews.', 'outputs' => ['Maintenance calendar', 'Evidence checks', 'Update support'], 'href' => '/services/ongoing-maintenance'],
-    ];
-
-    $diagramServices = [
-        ['id' => 'iso-27001', 'title' => 'ISO 27001 Consulting', 'lines' => ['ISO 27001', 'Consulting'], 'description' => 'Scope and implement an ISMS with practical controls, clear ownership and evidence aligned to ISO 27001.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-        ['id' => 'risk-management', 'title' => 'Risk Management', 'lines' => ['Risk Management'], 'description' => 'Structure risk registers, treatment plans, controls and reporting so decisions remain proportionate and traceable.', 'href' => route('site.page', ['slug' => 'services/risk-documentation'])],
-        ['id' => 'compliance-audits', 'title' => 'Compliance Audits', 'lines' => ['Compliance Audits'], 'description' => 'Test control effectiveness, surface findings early and prepare clear evidence before external review.', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
-        ['id' => 'policy-development', 'title' => 'Policy Development', 'lines' => ['Policy Development'], 'description' => 'Create usable policies, procedures, registers and review routines that teams can operate and maintain.', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-        ['id' => 'business-continuity', 'title' => 'Business Continuity', 'lines' => ['Business Continuity'], 'description' => 'Build recovery responsibilities and continuity practices that protect essential services through disruption.', 'href' => route('site.home').'#service-business-continuity'],
-        ['id' => 'third-party-risk', 'title' => 'Third-Party Risk Management', 'lines' => ['Third-Party Risk', 'Management'], 'description' => 'Assess critical suppliers, document risk and apply proportionate assurance throughout the relationship.', 'href' => route('site.home').'#service-risk-third-party'],
-    ];
-
-    $governanceStages = [
-        ['id' => 'policy-development', 'title' => 'Policy Development', 'description' => 'Translate requirements and risk decisions into clear policies, procedures and responsibilities.', 'service' => 'Implementation Support', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-        ['id' => 'control-implementation', 'title' => 'Control Implementation', 'description' => 'Put proportionate controls, records and ownership into the organisation’s normal operating rhythm.', 'service' => 'Implementation Support', 'href' => route('site.page', ['slug' => 'services/implementation-support'])],
-        ['id' => 'monitoring', 'title' => 'Monitoring', 'description' => 'Keep obligations, controls, evidence and action tracking visible between formal reviews.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
-        ['id' => 'internal-audit', 'title' => 'Internal Audit', 'description' => 'Test whether the system works, surface useful findings and identify evidence that needs attention.', 'service' => 'Internal Audit', 'href' => route('site.page', ['slug' => 'services/internal-audit'])],
-        ['id' => 'management-review', 'title' => 'Management Review', 'description' => 'Give leaders a clear view of performance, risk, findings, resources and improvement priorities.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
-        ['id' => 'corrective-actions', 'title' => 'Corrective Actions', 'description' => 'Assign findings, address causes and retain clear closure evidence before the next assurance activity.', 'service' => 'Certification Audit Support', 'href' => route('site.page', ['slug' => 'services/certification-audit-support'])],
-        ['id' => 'continuous-improvement', 'title' => 'Continuous Improvement', 'description' => 'Feed lessons, results and changing obligations back into policies, controls and operating routines.', 'service' => 'Ongoing Maintenance', 'href' => route('site.page', ['slug' => 'services/ongoing-maintenance'])],
+    $sections = collect($page->sections ?? [])->filter(fn ($section) => $section['isVisible'] ?? true);
+    $hero = $sections->firstWhere('type', 'hero') ?? [];
+    $grid = $sections->firstWhere('type', 'cardGrid') ?? [];
+    $process = $sections->firstWhere('type', 'processTimeline') ?? [];
+    $cta = $sections->firstWhere('type', 'cta') ?? [];
+    $services = collect($services ?? $siteServices)->map(fn ($service) => is_array($service) ? $service : $service->presentation())->values();
+    $processDescriptions = collect($process['steps'] ?? [])->pluck('description')->values();
+    $pdca = [
+        ['title' => 'Plan', 'letter' => 'P', 'description' => $processDescriptions->get(0, 'Understand context, stakeholders and objectives.'), 'items' => ['Stakeholder alignment', 'Current-state assessment', 'Risk and compliance priorities']],
+        ['title' => 'Do', 'letter' => 'D', 'description' => $processDescriptions->get(1, 'Implement controls, documentation and capability.'), 'items' => ['Practical controls', 'Clear documentation', 'Owner capability']],
+        ['title' => 'Check', 'letter' => 'C', 'description' => $processDescriptions->get(2, 'Monitor performance and test whether the system works.'), 'items' => ['Evidence review', 'Internal audit', 'Performance monitoring']],
+        ['title' => 'Act', 'letter' => 'A', 'description' => $processDescriptions->get(3, 'Close gaps and strengthen the system continuously.'), 'items' => ['Corrective actions', 'Management review', 'Continual improvement']],
     ];
 @endphp
 
 @section('content')
-    <!-- Legacy seeded copy retained for content continuity: Start with your current sentence. A route, not a pile of service cards. -->
-    <section class="corporate-hero">
-        <div class="container corporate-hero__grid">
-            <div>
-                <p class="corp-kicker">Compliance services</p>
-                <h1>Find the right support for your current pressure point.</h1>
-                <p class="corp-lead">Begin with the problem you recognise. We will connect it to a practical service, clear deliverables and a defined next step.</p>
-                <a class="corp-button corp-button--primary" href="#decision-guide">Match your needs</a>
+    <section class="ag-hero ag-hero--inner">
+        <div class="container ag-hero__grid">
+            <div class="ag-hero__copy" data-reveal>
+                <p class="ag-eyebrow">{{ $hero['eyebrow'] ?? 'Practical GRC support' }}</p>
+                <h1>{{ $hero['title'] ?? 'Practical GRC support, shaped around you.' }}</h1>
+                <p class="ag-lead">{{ $hero['subtitle'] ?? 'We help organisations build, strengthen and sustain governance, risk and compliance systems that are practical, proportionate and audit-ready.' }}</p>
+                <div class="ag-actions"><a class="ag-button ag-button--primary" href="#service-explorer">Find the right service <span aria-hidden="true">&rarr;</span></a></div>
             </div>
-            <aside class="service-index" aria-label="Consulting service index">
-                <p>Six connected service areas</p>
-                <ol>
-                    @foreach ($services as $service)
-                        <li><span>{{ sprintf('%02d', $loop->iteration) }}</span><a href="{{ route('site.page', ['slug' => ltrim($service['href'], '/')]) }}">{{ $service['title'] }}</a></li>
-                    @endforeach
-                </ol>
-            </aside>
+            <figure class="ag-hero__art" data-reveal>
+                <img src="{{ asset('assets/images/services-hero.png') }}" alt="A gold pathway through assess, design, implement and improve stages">
+            </figure>
         </div>
     </section>
 
-    <section class="corp-section service-map-section" id="service-map">
+    <section class="ag-section" id="service-explorer" data-service-explorer>
         <div class="container">
-            <div class="corp-heading">
-                <div><p class="corp-kicker">Connected GRC capabilities</p><h2>See how the core services work together.</h2></div>
-                <p>Focus or hover a service to understand its role. Each capability connects to practical implementation, evidence and assurance.</p>
+            <div class="ag-section-heading ag-section-heading--center" data-reveal>
+                <p class="ag-eyebrow">{{ $grid['eyebrow'] ?? 'Services' }}</p>
+                <h2>{{ $grid['title'] ?? 'Where do you need support?' }}</h2>
+                <p>{{ $grid['intro'] ?? 'Choose a service to see the practical outcomes and a typical pathway.' }}</p>
             </div>
-            <x-service-orbit :services="$diagramServices" />
-        </div>
-    </section>
-
-    <section class="corp-section corp-section--soft" id="decision-guide">
-        <div class="container service-decision" data-content-picker>
-            <div>
-                <p class="corp-kicker">Service decision guide</p>
-                <h2>Start with your current situation.</h2>
-                <p class="corp-intro">Choose the statement that sounds familiar. The guide will show the most relevant service and its practical outputs.</p>
-                <div class="decision-list">
-                    @foreach ($services as $service)
-                        <button
-                            class="decision-button {{ $loop->first ? 'is-active' : '' }}"
-                            type="button"
-                            data-pick
-                            data-title="{{ $service['title'] }}"
-                            data-meta="{{ $service['meta'] }}"
-                            data-body="{{ $service['body'] }}"
-                            data-out1="{{ $service['outputs'][0] }}"
-                            data-out2="{{ $service['outputs'][1] }}"
-                            data-out3="{{ $service['outputs'][2] }}"
-                            data-href="{{ route('site.page', ['slug' => ltrim($service['href'], '/')]) }}"
-                        ><span>{{ sprintf('%02d', $loop->iteration) }}</span>{{ $service['sentence'] }}</button>
+            <div class="ag-service-explorer">
+                <div class="ag-service-explorer__tabs" role="tablist" aria-label="Consulting services">
+                    @foreach($services as $service)
+                        <button class="{{ $loop->first ? 'is-active' : '' }}" type="button" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-controls="service-panel-{{ $service['slug'] }}" data-service-tab="{{ $service['slug'] }}">
+                            <span>{{ sprintf('%02d', $loop->iteration) }}</span>
+                            <i @class(['bi', 'bi-compass' => $loop->iteration === 1, 'bi-clipboard2-check' => $loop->iteration === 2, 'bi-shield-check' => $loop->iteration === 3, 'bi-headset' => $loop->iteration > 3]) aria-hidden="true"></i>
+                            <strong>{{ $service['title'] }}</strong>
+                            <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                        </button>
+                    @endforeach
+                </div>
+                <div class="ag-service-explorer__panels">
+                    @foreach($services as $service)
+                        <article id="service-panel-{{ $service['slug'] }}" class="ag-service-panel {{ $loop->first ? 'is-active' : '' }}" role="tabpanel" data-service-panel="{{ $service['slug'] }}" @unless($loop->first) hidden @endunless>
+                            <p class="ag-eyebrow">{{ $service['meta'] }}</p>
+                            <h3>{{ $service['title'] }}</h3>
+                            <p class="ag-service-panel__lead">{{ $service['body'] ?? $service['description'] }}</p>
+                            <div class="ag-service-outcomes">
+                                @foreach(collect($service['outputs'] ?? [])->take(3) as $output)
+                                    <div><i class="bi bi-check2-circle" aria-hidden="true"></i><strong>{{ $output }}</strong><span>Clear, practical and ready to use.</span></div>
+                                @endforeach
+                            </div>
+                            <div class="ag-pathway">
+                                <p>Typical pathway</p>
+                                @foreach(['Assess', 'Design', 'Implement', 'Handover'] as $stage)<span><b>{{ $loop->iteration }}</b>{{ $stage }}</span>@endforeach
+                            </div>
+                            <a class="ag-text-link" href="{{ $service['href'] }}">Discuss this service <span aria-hidden="true">&rarr;</span></a>
+                        </article>
                     @endforeach
                 </div>
             </div>
-
-            <article class="decision-output">
-                <p class="corp-kicker" data-pick-meta></p>
-                <h3 data-pick-title></h3>
-                <p data-pick-body></p>
-                <div class="output-list" aria-label="Service deliverables">
-                    <span data-pick-output></span>
-                    <span data-pick-output></span>
-                    <span data-pick-output></span>
-                </div>
-                <a class="corp-button corp-button--primary" data-pick-link href="{{ route('site.page', ['slug' => 'services/gap-assessment']) }}">Explore this service</a>
-            </article>
         </div>
     </section>
 
-    <section class="corp-section" id="lifecycle">
+    <section class="ag-section ag-section--soft ag-pdca-studio" data-pdca-studio>
         <div class="container">
-            <div class="corp-heading">
-                <div><p class="corp-kicker">Service lifecycle</p><h2>A connected route from review to maintenance.</h2></div>
-                <p>Each service can stand alone. Together, they support the full path from understanding the gap to keeping evidence current.</p>
+            <div class="ag-section-heading ag-section-heading--center">
+                <p class="ag-eyebrow">Our approach</p>
+                <h2>A continuous improvement partnership.</h2>
             </div>
-            <x-governance-lifecycle :stages="$governanceStages" />
+            <div class="ag-pdca-studio__grid">
+                <div class="ag-pdca-wheel" role="tablist" aria-label="Plan Do Check Act phases">
+                    <img src="{{ asset('assets/images/achieve-grc-logo-crop.png') }}" alt="" aria-hidden="true">
+                    @foreach($pdca as $phase)
+                        <button class="ag-pdca-wheel__button ag-pdca-wheel__button--{{ strtolower($phase['title']) }} {{ $loop->first ? 'is-active' : '' }}" type="button" role="tab" data-pdca-studio-tab="{{ strtolower($phase['title']) }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"><span>{{ $phase['letter'] }}</span><small>{{ $phase['title'] }}</small></button>
+                    @endforeach
+                </div>
+                <div class="ag-pdca-studio__panels">
+                    @foreach($pdca as $phase)
+                        <article class="{{ $loop->first ? 'is-active' : '' }}" data-pdca-studio-panel="{{ strtolower($phase['title']) }}" @unless($loop->first) hidden @endunless>
+                            <p class="ag-eyebrow">{{ $phase['title'] }}</p>
+                            <h3>{{ $phase['description'] }}</h3>
+                            <ul>@foreach($phase['items'] as $item)<li><i class="bi bi-check2-circle" aria-hidden="true"></i>{{ $item }}</li>@endforeach</ul>
+                            <a class="ag-text-link" href="/contact-us">Explore this phase <span aria-hidden="true">&rarr;</span></a>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </section>
 
-    <section class="corp-final-cta">
-        <div class="container corp-final-cta__inner">
-            <div><p class="corp-kicker">A focused starting point</p><h2>Not every organisation needs every service.</h2><p>Send the framework, deadline and current state. We will recommend a practical place to begin.</p></div>
-            <a class="corp-button corp-button--light" href="{{ route('site.page', 'contact-us') }}">Get a recommendation</a>
+    <section class="ag-principles ag-principles--icons">
+        <div class="container ag-principles__grid">
+            <p><i class="bi bi-people" aria-hidden="true"></i><span><strong>Practical advice</strong> that fits the real world</span></p>
+            <p><i class="bi bi-clipboard2-check" aria-hidden="true"></i><span><strong>Clear ownership</strong> at every level</span></p>
+            <p><i class="bi bi-shield-check" aria-hidden="true"></i><span><strong>Audit-ready evidence</strong> you can rely on</span></p>
+        </div>
+    </section>
+
+    <section class="ag-cta ag-cta--navy">
+        <div class="container ag-cta__inner">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <div><h2>{{ $cta['title'] ?? 'Ready to strengthen your GRC system?' }}</h2><p>{{ $cta['body'] ?? 'Book a consultation to discuss your goals, challenges and next steps.' }}</p></div>
+            <a class="ag-button ag-button--gold" href="{{ data_get($cta, 'buttons.0.href', '/contact-us') }}">{{ data_get($cta, 'buttons.0.label', 'Book a consultation') }} <span aria-hidden="true">&rarr;</span></a>
         </div>
     </section>
 @endsection

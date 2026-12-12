@@ -1,21 +1,45 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ClientActivityController;
+use App\Http\Controllers\Admin\ClientContactController;
 use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\Admin\ClientPortalAccessController;
+use App\Http\Controllers\Admin\ConversationController as AdminConversationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentVersionController as AdminDocumentVersionController;
+use App\Http\Controllers\Admin\EmailDeliveryLogController;
 use App\Http\Controllers\Admin\EngagementController;
+use App\Http\Controllers\Admin\EngagementDeliverableController;
+use App\Http\Controllers\Admin\EngagementMilestoneController;
 use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\FrameworkController as AdminFrameworkController;
+use App\Http\Controllers\Admin\LandingPageController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FrameworkController;
 use App\Http\Controllers\Portal\AuthController as ClientAuthController;
+use App\Http\Controllers\Portal\ConversationController as ClientConversationController;
 use App\Http\Controllers\Portal\DashboardController as ClientDashboardController;
+use App\Http\Controllers\Portal\DocumentVersionController as ClientDocumentVersionController;
+use App\Http\Controllers\Portal\EngagementController as ClientEngagementController;
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
+use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
+use App\Http\Controllers\Portal\ProfileController as ClientProfileController;
 use App\Http\Controllers\Portal\RequestController as ClientRequestController;
+use App\Http\Controllers\Portal\SecurityController as ClientSecurityController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
+use App\Http\Middleware\EnsureClientUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/admin/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/admin/login', [AuthController::class, 'login'])->name('login.store');
+    Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
 });
 
 Route::post('/admin/logout', [AuthController::class, 'logout'])
@@ -26,7 +50,7 @@ Route::prefix('portal')
     ->as('portal.')
     ->group(function (): void {
         Route::get('login', [ClientAuthController::class, 'showLogin'])->name('login');
-        Route::post('login', [ClientAuthController::class, 'login'])->name('login.store');
+        Route::post('login', [ClientAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
         Route::post('logout', [ClientAuthController::class, 'logout'])
             ->middleware('auth:client')
             ->name('logout');
@@ -34,19 +58,36 @@ Route::prefix('portal')
 
 Route::prefix('portal')
     ->as('portal.')
-    ->middleware('auth:client')
+    ->middleware(['auth:client', EnsureClientUserIsActive::class, 'throttle:120,1'])
     ->group(function (): void {
         Route::get('dashboard', ClientDashboardController::class)->name('dashboard');
         Route::get('history', ClientHistoryController::class)->name('history');
+        Route::get('engagements/{engagement}', [ClientEngagementController::class, 'show'])->name('engagements.show');
+        Route::get('conversations', [ClientConversationController::class, 'index'])->name('conversations.index');
+        Route::get('conversations/create', [ClientConversationController::class, 'create'])->name('conversations.create');
+        Route::post('conversations', [ClientConversationController::class, 'store'])->name('conversations.store');
+        Route::get('conversations/{thread}', [ClientConversationController::class, 'show'])->name('conversations.show');
+        Route::post('conversations/{thread}/reply', [ClientConversationController::class, 'reply'])->name('conversations.reply');
+        Route::post('conversations/{thread}/resolve', [ClientConversationController::class, 'resolve'])->name('conversations.resolve');
+        Route::get('notifications', [ClientNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [ClientNotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::get('notifications/{notification}', [ClientNotificationController::class, 'read'])->name('notifications.read');
+        Route::get('documents/{version}/preview', [ClientDocumentVersionController::class, 'preview'])->name('documents.preview');
+        Route::get('documents/{version}/download', [ClientDocumentVersionController::class, 'download'])->name('documents.download');
+        Route::get('profile', [ClientProfileController::class, 'edit'])->name('profile');
+        Route::patch('profile', [ClientProfileController::class, 'update'])->name('profile.update');
         Route::get('request', [ClientRequestController::class, 'create'])->name('request.create');
         Route::post('request', [ClientRequestController::class, 'store'])->name('request.store');
+        Route::get('security', [ClientSecurityController::class, 'edit'])->name('security.edit');
+        Route::patch('security/password', [ClientSecurityController::class, 'update'])->name('security.password');
     });
 
 Route::prefix('admin')
     ->as('admin.')
-    ->middleware('auth')
+    ->middleware(['auth', 'audit.admin'])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('reports', ReportController::class)->name('reports.index');
 
         Route::get('requests/export', [EnquiryController::class, 'export'])->name('requests.export');
         Route::resource('requests', EnquiryController::class)
@@ -57,21 +98,78 @@ Route::prefix('admin')
             ->name('requests.convert');
 
         Route::get('clients/export', [ClientController::class, 'export'])->name('clients.export');
+        Route::get('conversations', [AdminConversationController::class, 'index'])->name('conversations.index');
+        Route::get('conversations/{thread}', [AdminConversationController::class, 'show'])->name('conversations.show');
+        Route::post('conversations/{thread}/reply', [AdminConversationController::class, 'reply'])->name('conversations.reply');
+        Route::post('conversations/{thread}/resolve', [AdminConversationController::class, 'resolve'])->name('conversations.resolve');
+        Route::post('conversations/{thread}/reopen', [AdminConversationController::class, 'reopen'])->name('conversations.reopen');
         Route::resource('clients', ClientController::class);
+        Route::post('clients/{client}/activity', [ClientActivityController::class, 'store'])->name('clients.activity.store');
+        Route::post('clients/{client}/contacts', [ClientContactController::class, 'store'])->name('clients.contacts.store');
+        Route::patch('clients/{client}/contacts/{contact}', [ClientContactController::class, 'update'])->name('clients.contacts.update');
+        Route::delete('clients/{client}/contacts/{contact}', [ClientContactController::class, 'destroy'])->name('clients.contacts.destroy');
+        Route::middleware('admin.role')->group(function (): void {
+            Route::post('clients/{client}/portal-users', [ClientPortalAccessController::class, 'store'])->name('clients.portal-users.store');
+            Route::patch('clients/{client}/portal-users/{clientUser}', [ClientPortalAccessController::class, 'update'])->name('clients.portal-users.update');
+            Route::post('clients/{client}/portal-users/{clientUser}/rotate', [ClientPortalAccessController::class, 'rotate'])->name('clients.portal-users.rotate');
+            Route::post('clients/{client}/portal-users/{clientUser}/resend', [ClientPortalAccessController::class, 'resend'])->name('clients.portal-users.resend');
+            Route::post('clients/{client}/portal-users/{clientUser}/toggle', [ClientPortalAccessController::class, 'toggle'])->name('clients.portal-users.toggle');
+        });
         Route::get('clients/{client}/engagements/create', [EngagementController::class, 'create'])
             ->name('clients.engagements.create');
         Route::post('clients/{client}/engagements', [EngagementController::class, 'store'])
             ->name('clients.engagements.store');
         Route::get('engagements/{engagement}/edit', [EngagementController::class, 'edit'])
             ->name('engagements.edit');
+        Route::get('engagements/{engagement}', [EngagementController::class, 'show'])
+            ->name('engagements.show');
         Route::patch('engagements/{engagement}', [EngagementController::class, 'update'])
             ->name('engagements.update');
-        Route::resource('pages', PageController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::post('engagements/{engagement}/close', [EngagementController::class, 'close'])
+            ->name('engagements.close');
+        Route::post('engagements/{engagement}/reopen', [EngagementController::class, 'reopen'])
+            ->name('engagements.reopen');
+        Route::post('engagements/{engagement}/milestones', [EngagementMilestoneController::class, 'store'])
+            ->name('engagements.milestones.store');
+        Route::patch('engagements/{engagement}/milestones/{milestone}', [EngagementMilestoneController::class, 'update'])
+            ->name('engagements.milestones.update');
+        Route::delete('engagements/{engagement}/milestones/{milestone}', [EngagementMilestoneController::class, 'destroy'])
+            ->name('engagements.milestones.destroy');
+        Route::post('engagements/{engagement}/deliverables', [EngagementDeliverableController::class, 'store'])
+            ->name('engagements.deliverables.store');
+        Route::patch('engagements/{engagement}/deliverables/{deliverable}', [EngagementDeliverableController::class, 'update'])
+            ->name('engagements.deliverables.update');
+        Route::delete('engagements/{engagement}/deliverables/{deliverable}', [EngagementDeliverableController::class, 'destroy'])
+            ->name('engagements.deliverables.destroy');
+        Route::post('engagements/{engagement}/deliverables/{deliverable}/documents', [AdminDocumentVersionController::class, 'store'])->middleware('throttle:20,1')
+            ->name('engagements.deliverables.documents.store');
+        Route::post('engagements/{engagement}/deliverables/{deliverable}/documents/{version}/current', [AdminDocumentVersionController::class, 'makeCurrent'])
+            ->name('engagements.deliverables.documents.current');
+        Route::get('documents/{version}/preview', [AdminDocumentVersionController::class, 'preview'])->name('documents.preview');
+        Route::get('documents/{version}/download', [AdminDocumentVersionController::class, 'download'])->name('documents.download');
+        Route::middleware('admin.role')->group(function (): void {
+            Route::get('website/landing', [LandingPageController::class, 'edit'])->name('landing.edit');
+            Route::patch('website/landing', [LandingPageController::class, 'update'])->name('landing.update');
+            Route::resource('pages', PageController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+            Route::resource('services', AdminServiceController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+            Route::resource('frameworks', AdminFrameworkController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+            Route::get('site-settings', [SiteSettingController::class, 'edit'])->name('site-settings.edit');
+            Route::patch('site-settings', [SiteSettingController::class, 'update'])->name('site-settings.update');
+            Route::get('team', [TeamController::class, 'index'])->name('team.index');
+            Route::post('team', [TeamController::class, 'store'])->name('team.store');
+            Route::patch('team/{user}', [TeamController::class, 'update'])->name('team.update');
+            Route::post('team/{user}/toggle', [TeamController::class, 'toggle'])->name('team.toggle');
+            Route::get('governance/audit', [AuditLogController::class, 'index'])->name('governance.audit');
+            Route::get('governance/email', [EmailDeliveryLogController::class, 'index'])->name('governance.email');
+        });
     });
 
-Route::post('/enquiries', [SiteController::class, 'storeEnquiry'])->name('site.enquiries.store');
+Route::post('/enquiries', [SiteController::class, 'storeEnquiry'])->middleware('throttle:10,1')->name('site.enquiries.store');
 Route::get('/', [SiteController::class, 'home'])->name('site.home');
-Route::get('/frameworks', [SiteController::class, 'standards'])->name('site.standards');
+Route::get('/services', [ServiceController::class, 'index'])->name('site.services');
+Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('site.service');
+Route::get('/frameworks', [FrameworkController::class, 'index'])->name('site.standards');
+Route::get('/frameworks/{slug}', [FrameworkController::class, 'show'])->name('site.framework');
 Route::get('/{slug}', [SiteController::class, 'show'])
-    ->where('slug', '^(?!admin(?:/|$)|portal(?:/|$)|enquiries(?:/|$)|up(?:/|$)).*$')
+    ->where('slug', '^(?!admin(?:/|$)|portal(?:/|$)|enquiries(?:/|$)|frameworks(?:/|$)|up(?:/|$)).*$')
     ->name('site.page');

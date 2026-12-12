@@ -8,7 +8,8 @@
     @hasSection('meta_description')
         <meta name="description" content="@yield('meta_description')">
     @endif
-    <link rel="preload" as="image" href="{{ asset('assets/images/iso-blueprint-hero.png') }}">
+    <link rel="preload" as="image" href="{{ asset('assets/images/achieve-grc-logo-crop.png') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
     @unless(View::hasSection('prototype_design'))
         <link rel="stylesheet" href="{{ asset('assets/site-refresh.css') }}">
@@ -19,18 +20,17 @@
     <link rel="stylesheet" href="{{ asset('assets/compliance-constellation.css') }}?v={{ filemtime(public_path('assets/compliance-constellation.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/consulting-journey.css') }}?v={{ filemtime(public_path('assets/consulting-journey.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/interactive-sections.css') }}?v={{ filemtime(public_path('assets/interactive-sections.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/brand-site.css') }}?v={{ filemtime(public_path('assets/brand-site.css')) }}">
 </head>
-<body class="@yield('body_class')">
+<body class="ag-site @yield('body_class')">
+    @php($brandName = data_get($siteContent, 'brand.name', 'Achieve GRC Consultants'))
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="site-shell">
         <header class="site-header">
             <div class="nav-shell">
                 <div class="container site-header__inner">
-                    <a class="brand" href="{{ route('site.home') }}">
-                        <span class="brand-mark">AG</span>
-                        <span class="brand-text">
-                            <strong>Archive GRC</strong>
-                            <small>Consultants</small>
-                        </span>
+                    <a class="brand ag-brand" href="{{ data_get($siteContent, 'header.home_href', '/') }}" aria-label="{{ $brandName }} home">
+                        <img src="{{ asset('assets/images/achieve-grc-logo-crop.png') }}" alt="{{ $brandName }}">
                     </a>
 
                     <button class="menu-toggle" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
@@ -38,45 +38,22 @@
                     </button>
 
                     <nav class="site-nav" data-site-nav aria-label="Primary navigation">
-                        <a href="{{ route('site.home') }}">Home</a>
-                        <details class="nav-dropdown">
-                            <summary>Frameworks</summary>
-                            <div class="nav-dropdown__menu">
-                                <a href="{{ route('site.standards') }}">Frameworks overview</a>
-                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-9001']) }}">ISO 9001</a>
-                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-14001']) }}">ISO 14001</a>
-                                <a href="{{ route('site.page', ['slug' => 'frameworks/iso-45001']) }}">ISO 45001</a>
-                                <a href="{{ route('site.page', ['slug' => 'frameworks/ndis-practice-standards']) }}">NDIS Practice Standards</a>
-                                <a href="{{ route('site.page', ['slug' => 'frameworks/aged-care-quality-standards']) }}">Aged Care Quality Standards</a>
-                            </div>
-                        </details>
-                        <details class="nav-dropdown">
-                            <summary>Services</summary>
-                            <div class="nav-dropdown__menu">
-                                <a href="{{ route('site.page', 'services') }}">Services overview</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/gap-assessment']) }}">Gap Assessment</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/risk-documentation']) }}">Risk Documentation</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/implementation-support']) }}">Implementation Support</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/internal-audit']) }}">Internal Audit</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/certification-audit-support']) }}">Certification Audit Support</a>
-                                <a href="{{ route('site.page', ['slug' => 'services/ongoing-maintenance']) }}">Ongoing Maintenance</a>
-                            </div>
-                        </details>
-                        <a href="{{ route('site.page', 'case-studies') }}">Case Studies</a>
-                        <a href="{{ route('site.page', 'insights') }}">Insights</a>
-                        <a href="{{ route('site.page', 'about-us') }}">About Us</a>
-                        <a href="{{ route('site.page', 'contact-us') }}">Contact</a>
+                        <a @class(['is-active' => request()->is('/')]) href="{{ data_get($siteContent, 'header.home_href', '/') }}" @if(request()->is('/')) aria-current="page" @endif>{{ data_get($siteContent, 'header.home_label', 'Home') }}</a>
+                        <a @class(['is-active' => request()->is('frameworks*')]) href="{{ data_get($siteContent, 'header.frameworks_href', '/frameworks') }}" @if(request()->is('frameworks*')) aria-current="page" @endif>{{ data_get($siteContent, 'header.frameworks_label', 'Frameworks') }}</a>
+                        <a @class(['is-active' => request()->is('services*')]) href="{{ data_get($siteContent, 'header.services_href', '/services') }}" @if(request()->is('services*')) aria-current="page" @endif>{{ data_get($siteContent, 'header.services_label', 'Services') }}</a>
+                        <a @class(['is-active' => request()->is('about-us')]) href="{{ data_get($siteContent, 'header.about_href', '/about-us') }}" @if(request()->is('about-us')) aria-current="page" @endif>{{ data_get($siteContent, 'header.about_label', 'About Us') }}</a>
+                        <a @class(['is-active' => request()->is('contact-us')]) href="{{ data_get($siteContent, 'header.contact_href', '/contact-us') }}" @if(request()->is('contact-us')) aria-current="page" @endif>{{ data_get($siteContent, 'header.contact_label', 'Contact') }}</a>
                     </nav>
 
                     <div class="header-actions">
-                        <a class="header-link" href="{{ route('login') }}">Portal</a>
-                        <a class="header-cta" href="{{ route('site.page', 'contact-us') }}">Book a call</a>
+                        <a class="header-link" href="{{ data_get($siteContent, 'header.portal_href') }}">{{ data_get($siteContent, 'header.portal_label') }}</a>
+                        <a class="header-cta" href="{{ data_get($siteContent, 'header.cta_href', '/contact-us') }}">{{ data_get($siteContent, 'header.cta_label', 'Book a call') }} <span aria-hidden="true">&rarr;</span></a>
                     </div>
                 </div>
             </div>
         </header>
 
-        <main class="site-main">
+        <main class="site-main" id="main-content" tabindex="-1">
             @if (session('success'))
                 <div class="container flash flash--success">{{ session('success') }}</div>
             @endif
@@ -84,43 +61,38 @@
             @yield('content')
         </main>
 
-        <footer class="site-footer" data-footer-network>
+        <footer class="site-footer ag-footer">
             <div class="container footer-grid footer-grid--minimal">
-                <svg class="footer-network" viewBox="0 0 1160 180" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M 410 64 C 560 64, 640 64, 790 64" />
-                    <circle cx="410" cy="64" r="4" />
-                    <circle cx="790" cy="64" r="4" />
-                </svg>
                 <div class="footer-brand">
-                    <strong>Archive GRC Consultants</strong>
-                    <p>Practical governance, risk, compliance, and audit-readiness systems your team can explain.</p>
-                    <div class="footer-contact-links" aria-label="Office telephone numbers">
-                        <a href="tel:+610289359472">Sydney (+61) 02 8935 9472</a>
-                        <a href="tel:+610391908986">Melbourne (+61) 03 9190 8986</a>
-                        <a href="tel:+610737269590">Brisbane (+61) 07 3726 9590</a>
+                    <img class="ag-footer__logo" src="{{ asset('assets/images/achieve-grc-logo-light.png') }}" alt="{{ $brandName }}">
+                    <p>{{ data_get($siteContent, 'footer.summary') }}</p>
+                </div>
+                <div class="footer-navigation">
+                    <h3>{{ data_get($siteContent, 'footer.navigation_heading', 'Navigation') }}</h3>
+                    <div class="footer-link-list">
+                        @foreach(collect(data_get($siteContent, 'navigation.footer_items', []))->filter(fn ($item) => in_array($item['href'] ?? '', ['/', '/frameworks', '/services', '/about-us', '/contact-us'], true)) as $item)
+                            <a href="{{ $item['href'] }}">{{ $item['label'] }}</a>
+                        @endforeach
                     </div>
                 </div>
                 <div class="footer-navigation">
-                    <h3>Navigate</h3>
+                    <h3>Contact</h3>
+                    @php($footerPhone = collect(data_get($siteContent, 'contact.phones', []))->first(fn ($phone) => !empty($phone['number'])))
                     <div class="footer-link-list">
-                        <a href="{{ route('site.home') }}">Home</a>
-                        <a href="{{ route('site.page', 'services') }}">Services</a>
-                        <a href="{{ route('site.standards') }}">Frameworks</a>
-                        <a href="{{ route('site.page', 'case-studies') }}">Case Studies</a>
-                        <a href="{{ route('site.page', 'insights') }}">Insights</a>
-                        <a href="{{ route('site.page', 'about-us') }}">About</a>
-                        <a href="{{ route('site.page', 'contact-us') }}">Contact</a>
-                        <a href="{{ route('login') }}">Portal</a>
+                        <a href="mailto:{{ data_get($siteContent, 'contact.email', 'hello@achievegrc.com') ?: 'hello@achievegrc.com' }}">{{ data_get($siteContent, 'contact.email', 'hello@achievegrc.com') ?: 'hello@achievegrc.com' }}</a>
+                        @if($footerPhone)<a href="tel:{{ preg_replace('/[^+0-9]/', '', $footerPhone['number']) }}">{{ $footerPhone['number'] }}</a>@endif
+                        <span>Sydney, Australia</span>
                     </div>
                 </div>
             </div>
             <div class="container footer-bottom">
-                <span>&copy; {{ now()->year }} Archive GRC Consultants. All rights reserved.</span>
-                <span>Designed for calm, audit-ready momentum.</span>
+                <span>&copy; {{ now()->year }} {{ data_get($siteContent, 'footer.copyright') }}</span>
+                <span>{{ data_get($siteContent, 'footer.tagline', 'Protecting what matters through compliance.') }}</span>
             </div>
         </footer>
     </div>
     <script src="{{ asset('assets/app.js') }}?v={{ filemtime(public_path('assets/app.js')) }}" defer></script>
+    <script src="{{ asset('assets/brand-site.js') }}?v={{ filemtime(public_path('assets/brand-site.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>

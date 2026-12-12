@@ -22,22 +22,38 @@ class Client extends Model
         'archived' => 'Archived',
     ];
 
+    public const ACCOUNT_TIERS = [
+        'standard' => 'Standard',
+        'priority' => 'Priority',
+        'strategic' => 'Strategic',
+    ];
+
     protected $fillable = [
         'reference',
         'company',
+        'legal_name',
         'contact_name',
         'email',
         'phone',
         'website',
         'industry',
+        'company_size',
         'location',
+        'address_line_1',
+        'address_line_2',
+        'city',
+        'state_region',
+        'postal_code',
+        'country',
         'status',
+        'account_tier',
         'owner',
         'source',
         'case_study_candidate',
         'standards',
         'tags',
         'notes',
+        'relationship_summary',
         'last_contact_at',
         'next_review_at',
     ];
@@ -82,6 +98,21 @@ class Client extends Model
         return $this->hasMany(ClientUser::class);
     }
 
+    public function accessEvents(): HasMany
+    {
+        return $this->hasMany(ClientAccessEvent::class)->latest();
+    }
+
+    public function conversationThreads(): HasMany
+    {
+        return $this->hasMany(ConversationThread::class)->latest('last_message_at');
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(ClientActivity::class)->latest('occurred_at');
+    }
+
     public function scopeSearch(Builder $query, ?string $search): Builder
     {
         if (! $search) {
@@ -96,6 +127,8 @@ class Client extends Model
                 ->orWhere('contact_name', 'like', $like)
                 ->orWhere('email', 'like', $like)
                 ->orWhere('industry', 'like', $like)
+                ->orWhere('legal_name', 'like', $like)
+                ->orWhere('location', 'like', $like)
                 ->orWhere('standards', 'like', $like);
         });
     }
@@ -112,5 +145,22 @@ class Client extends Model
     public function statusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? ucfirst($this->status);
+    }
+
+    public function accountTierLabel(): string
+    {
+        return self::ACCOUNT_TIERS[$this->account_tier] ?? ucfirst((string) $this->account_tier);
+    }
+
+    public function formattedAddress(): string
+    {
+        return collect([
+            $this->address_line_1,
+            $this->address_line_2,
+            $this->city,
+            $this->state_region,
+            $this->postal_code,
+            $this->country,
+        ])->filter()->implode(', ') ?: ($this->location ?: 'Not recorded');
     }
 }

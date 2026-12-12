@@ -15,7 +15,7 @@
 
         <form class="portal-form" method="POST" action="{{ route('admin.pages.store') }}">
             @include('admin.pages.form')
-            <div class="portal-form-actions">
+            <div class="portal-form-actions portal-form-actions--sticky">
                 <a class="portal-secondary-button" href="{{ route('admin.pages.index') }}">Cancel</a>
                 <button class="portal-primary-button" type="submit">Create page</button>
             </div>

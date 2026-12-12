@@ -12,6 +12,10 @@ class ClientPortalDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('Demo seeders are available only in local and testing environments.');
+        }
+
         $northstar = $this->client([
             'reference' => 'CLI-DEMO-1001',
             'company' => 'Northstar Logistics Demo',
@@ -151,12 +155,12 @@ class ClientPortalDemoSeeder extends Seeder
 
     private function client(array $payload): Client
     {
-        $client = Client::updateOrCreate(
+        $client = Client::withTrashed()->firstOrCreate(
             ['reference' => $payload['reference']],
             $payload,
         );
 
-        $client->contacts()->updateOrCreate(
+        $client->contacts()->firstOrCreate(
             ['email' => $client->email],
             [
                 'name' => $client->contact_name,
@@ -170,7 +174,7 @@ class ClientPortalDemoSeeder extends Seeder
 
     private function clientUser(Client $client, array $payload): ClientUser
     {
-        return ClientUser::updateOrCreate(
+        return ClientUser::firstOrCreate(
             ['email' => $payload['email']],
             [
                 'client_id' => $client->id,
@@ -184,7 +188,7 @@ class ClientPortalDemoSeeder extends Seeder
     private function engagements(Client $client, array $engagements): void
     {
         foreach ($engagements as $engagement) {
-            Engagement::updateOrCreate(
+            Engagement::firstOrCreate(
                 [
                     'client_id' => $client->id,
                     'framework' => $engagement['framework'],
@@ -197,7 +201,7 @@ class ClientPortalDemoSeeder extends Seeder
 
     private function portalRequest(Client $client, ClientUser $clientUser, array $payload): void
     {
-        $enquiry = Enquiry::updateOrCreate(
+        $enquiry = Enquiry::withTrashed()->firstOrCreate(
             ['reference' => $payload['reference']],
             [
                 'name' => $clientUser->name,
@@ -220,7 +224,7 @@ class ClientPortalDemoSeeder extends Seeder
             ],
         );
 
-        $enquiry->activities()->updateOrCreate(
+        $enquiry->activities()->firstOrCreate(
             ['type' => 'created', 'author' => $clientUser->name],
             ['body' => "Demo request submitted from the client portal by {$clientUser->name}."],
         );

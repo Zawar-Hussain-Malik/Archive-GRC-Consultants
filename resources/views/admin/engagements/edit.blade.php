@@ -12,11 +12,11 @@
             </div>
         </div>
 
-        <form class="portal-panel portal-form" method="POST" action="{{ route('admin.engagements.update', $engagement) }}">
+        <form class="portal-panel portal-form client-record-form" method="POST" action="{{ route('admin.engagements.update', $engagement) }}">
             @method('PATCH')
             @include('admin.engagements.form')
-            <div class="portal-form-actions">
-                <a class="portal-secondary-button" href="{{ route('admin.clients.show', $client) }}">Cancel</a>
+            <div class="portal-form-actions portal-form-actions--sticky">
+                <a class="portal-secondary-button" href="{{ route('admin.engagements.show', $engagement) }}">Cancel</a>
                 <button class="portal-primary-button" type="submit">Save engagement</button>
             </div>
         </form>

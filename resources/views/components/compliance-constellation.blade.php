@@ -1,4 +1,4 @@
-@props(['standards', 'categories'])
+@props(['standards', 'categories', 'section' => []])
 
 @php
     $positions = [
@@ -13,11 +13,18 @@
         ['x' => 1, 'y' => 27, 'path' => 'M 330 290 C 255 272, 180 235, 96 210'],
     ];
     $initial = $standards[0] ?? [];
+    $labels = array_replace([
+        'all' => 'All',
+        'center' => 'Governance, Risk & Compliance',
+        'mobileCenter' => 'Connected operating system',
+        'selected' => 'Selected',
+        'services' => 'Services provided',
+    ], $section['labels'] ?? []);
 @endphp
 
 <div class="compliance-constellation" data-compliance-constellation data-motion-reveal>
     <div class="compliance-constellation__filters" role="toolbar" aria-label="Filter standards by category">
-        <button class="constellation-filter is-active" type="button" data-constellation-filter="all" aria-pressed="true">All <span>{{ count($standards) }}</span></button>
+        <button class="constellation-filter is-active" type="button" data-constellation-filter="all" aria-pressed="true">{{ $labels['all'] }} <span>{{ count($standards) }}</span></button>
         @foreach ($categories as $slug => $label)
             @php
                 $count = collect($standards)->filter(fn ($standard) => in_array($slug, $standard['categories'], true))->count();
@@ -39,11 +46,12 @@
 
                 <g class="compliance-constellation__paths" aria-hidden="true">
                     @foreach ($standards as $standard)
+                        @php($position = $positions[$loop->index] ?? $positions[array_key_last($positions)])
                         <path
                             class="constellation-line {{ $loop->first ? 'is-active' : '' }}"
                             data-constellation-line="{{ $standard['id'] }}"
                             data-standard-categories="{{ implode(' ', $standard['categories']) }}"
-                            d="{{ $positions[$loop->index]['path'] }}"
+                            d="{{ $position['path'] }}"
                             style="--constellation-order: {{ $loop->index }}"
                         />
                     @endforeach
@@ -51,18 +59,18 @@
 
                 <g class="compliance-constellation__center" aria-hidden="true">
                     <rect x="330" y="250" width="240" height="120" rx="4" />
-                    <text x="450" y="298" text-anchor="middle">Governance, Risk</text>
-                    <text x="450" y="328" text-anchor="middle">&amp; Compliance</text>
+                    <text x="450" y="315" text-anchor="middle">{{ $labels['center'] }}</text>
                 </g>
             </svg>
 
             <div class="compliance-constellation__mobile-center" aria-hidden="true">
-                <span>Connected operating system</span>
-                <strong>Governance, Risk &amp; Compliance</strong>
+                <span>{{ $labels['mobileCenter'] }}</span>
+                <strong>{{ $labels['center'] }}</strong>
             </div>
 
             <div class="compliance-constellation__nodes" aria-label="Supported standards">
                 @foreach ($standards as $standard)
+                    @php($position = $positions[$loop->index] ?? $positions[array_key_last($positions)])
                     <button
                         class="constellation-node {{ $loop->first ? 'is-active' : '' }}"
                         type="button"
@@ -76,11 +84,11 @@
                         data-standard-href="{{ $standard['href'] }}"
                         aria-label="Explore {{ $standard['title'] }}"
                         aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                        style="--node-x: {{ $positions[$loop->index]['x'] }}%; --node-y: {{ $positions[$loop->index]['y'] }}%; --constellation-order: {{ $loop->index }}"
+                        style="--node-x: {{ $position['x'] }}%; --node-y: {{ $position['y'] }}%; --constellation-order: {{ $loop->index }}"
                     >
                         <span class="constellation-node__index">{{ sprintf('%02d', $loop->iteration) }}</span>
                         <strong>{{ $standard['short'] }}</strong>
-                    <span class="constellation-node__status" aria-hidden="true">Selected</span>
+                    <span class="constellation-node__status" aria-hidden="true">{{ $labels['selected'] }}</span>
                     </button>
                 @endforeach
             </div>
@@ -91,14 +99,14 @@
             <h3 data-standard-detail-title>{{ $initial['title'] ?? '' }}</h3>
             <p data-standard-detail-purpose>{{ $initial['purpose'] ?? '' }}</p>
             <div class="constellation-detail__services">
-                <span>Services provided</span>
+                <span>{{ $labels['services'] }}</span>
                 <ul data-standard-detail-services>
                     @foreach ($initial['services'] ?? [] as $service)
                         <li>{{ $service }}</li>
                     @endforeach
                 </ul>
             </div>
-            <a class="home-button home-button--primary" data-standard-detail-link href="{{ $initial['href'] ?? '#' }}">Explore related support</a>
+            <a class="home-button home-button--primary" data-standard-detail-link href="{{ $initial['href'] ?? '#' }}">{{ $section['linkLabel'] ?? '' }}</a>
         </aside>
     </div>
 </div>

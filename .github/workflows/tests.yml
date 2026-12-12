@@ -1,0 +1,44 @@
+name: Application checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.5']
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: archive_laravel_testing
+          MARIADB_USER: archive_laravel
+          MARIADB_PASSWORD: integration-test-password
+          MARIADB_ROOT_PASSWORD: integration-root-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: archive_laravel
+      DB_PASSWORD: integration-test-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '${{ matrix.php }}'
+          extensions: pdo_sqlite, pdo_mysql, fileinfo, intl, mbstring, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit --configuration phpunit.mysql.xml
+      - run: php artisan view:cache
+      - run: vendor/bin/pint --test

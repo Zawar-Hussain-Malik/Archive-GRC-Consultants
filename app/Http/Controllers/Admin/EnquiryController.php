@@ -11,8 +11,8 @@ use App\Models\Enquiry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EnquiryController extends Controller
 {
@@ -27,8 +27,8 @@ class EnquiryController extends Controller
             'enquiries' => $enquiries,
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
-            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
-            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'frameworkOptions' => Enquiry::frameworkOptions(),
+            'serviceOptions' => Enquiry::serviceOptions(),
             'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
             'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
             'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
@@ -99,8 +99,8 @@ class EnquiryController extends Controller
         return view('admin.enquiries.create', [
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
-            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
-            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'frameworkOptions' => Enquiry::frameworkOptions(),
+            'serviceOptions' => Enquiry::serviceOptions(),
             'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
             'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
             'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,
@@ -136,8 +136,8 @@ class EnquiryController extends Controller
             'clients' => Client::orderBy('company')->get(['id', 'company', 'reference']),
             'statuses' => Enquiry::STATUS_LABELS,
             'priorities' => Enquiry::PRIORITIES,
-            'frameworkOptions' => Enquiry::FRAMEWORK_OPTIONS,
-            'serviceOptions' => Enquiry::SERVICE_OPTIONS,
+            'frameworkOptions' => Enquiry::frameworkOptions([$enquiry->framework]),
+            'serviceOptions' => Enquiry::serviceOptions([$enquiry->service]),
             'companySizeOptions' => Enquiry::COMPANY_SIZE_OPTIONS,
             'complianceStateOptions' => Enquiry::COMPLIANCE_STATE_OPTIONS,
             'needDriverOptions' => Enquiry::NEED_DRIVER_OPTIONS,

@@ -28,7 +28,7 @@
                     <tbody>
                         @forelse ($engagements as $engagement)
                             <tr>
-                                <td><strong>{{ $engagement->focusLabel() }}</strong></td>
+                                <td><strong><a href="{{ route('portal.engagements.show', $engagement) }}">{{ $engagement->focusLabel() }}</a></strong><small>{{ $engagement->stageLabel() }}</small></td>
                                 <td><span class="status-pill status-pill--{{ $engagement->status }}">{{ $engagement->statusLabel() }}</span></td>
                                 <td>
                                     <div class="portal-progress">

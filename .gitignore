@@ -20,6 +20,12 @@
 /storage/pail
 /vendor
 /.composer-cache
+/storage/*.sqlite
+/storage/test-*.txt
+/storage/test-*.xml
+/storage/seeder-*.txt
+/storage/seeder-*.xml
+/storage/local-*
 Homestead.json
 Homestead.yaml
 Thumbs.db

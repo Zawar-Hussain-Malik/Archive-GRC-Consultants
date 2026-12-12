@@ -1,4 +1,4 @@
-@props(['services'])
+@props(['services', 'section' => []])
 
 @php
     $positions = [
@@ -10,6 +10,11 @@
         ['x' => 460, 'y' => 404, 'width' => 220, 'height' => 78, 'path' => 'M 420 300 C 455 344, 495 388, 530 404'],
     ];
     $initial = $services[0] ?? [];
+    $labels = array_replace([
+        'center' => 'GRC Consulting',
+        'mobileCenter' => 'Central capability',
+        'detail' => 'Selected service',
+    ], $section['labels'] ?? []);
 @endphp
 
 <div class="service-orbit" data-service-orbit data-motion-reveal>
@@ -36,13 +41,12 @@
 
             <g class="service-orbit__center" aria-label="GRC Consulting, central service">
                 <rect x="270" y="210" width="180" height="100" rx="4" />
-                <text x="360" y="251" text-anchor="middle">GRC</text>
-                <text x="360" y="276" text-anchor="middle">Consulting</text>
+                <text x="360" y="265" text-anchor="middle">{{ $labels['center'] }}</text>
             </g>
 
             @foreach ($services as $service)
                 @php
-                    $position = $positions[$loop->index];
+                    $position = $positions[$loop->index] ?? $positions[array_key_last($positions)];
                     $lines = $service['lines'] ?? [$service['title']];
                     $textY = count($lines) > 1 ? $position['y'] + 35 : $position['y'] + 46;
                 @endphp
@@ -81,8 +85,8 @@
 
         <div class="service-orbit__mobile" aria-label="Connected GRC consulting services">
             <div class="service-orbit__mobile-center">
-                <span>Central capability</span>
-                <strong>GRC Consulting</strong>
+                <span>{{ $labels['mobileCenter'] }}</span>
+                <strong>{{ $labels['center'] }}</strong>
             </div>
             <div class="service-orbit__mobile-list">
                 @foreach ($services as $service)
@@ -110,6 +114,6 @@
         <p class="corp-kicker" data-service-detail-index>{{ $initial ? '01 / '.sprintf('%02d', count($services)) : '' }}</p>
         <h3 data-service-detail-title>{{ $initial['title'] ?? '' }}</h3>
         <p data-service-detail-description>{{ $initial['description'] ?? '' }}</p>
-        <a class="corp-button corp-button--primary" data-service-detail-link href="{{ $initial['href'] ?? '#' }}">Explore this service</a>
+        <a class="corp-button corp-button--primary" data-service-detail-link href="{{ $initial['href'] ?? '#' }}">{{ $section['linkLabel'] ?? '' }}</a>
     </aside>
 </div>

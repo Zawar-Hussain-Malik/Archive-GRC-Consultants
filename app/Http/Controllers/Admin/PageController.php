@@ -11,6 +11,22 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    private const PREMIUM_SECTION_TYPES = [
+        'securityEcosystem',
+        'trustStrip',
+        'featureShowcase',
+        'frameworkConstellation',
+        'resultStory',
+        'serviceOrbit',
+        'serviceDecision',
+        'governanceLifecycle',
+        'frameworkSelector',
+        'coverageExplorer',
+        'maturityModel',
+        'industryTransformation',
+        'certificationPathway',
+    ];
+
     private const SECTION_TYPES = [
         'hero' => 'Hero',
         'richText' => 'Rich text',
@@ -25,6 +41,19 @@ class PageController extends Controller
         'faq' => 'FAQ',
         'cta' => 'Call to action',
         'contactForm' => 'Contact form',
+        'securityEcosystem' => 'Security ecosystem',
+        'trustStrip' => 'Trust strip',
+        'featureShowcase' => 'Premium feature showcase',
+        'frameworkConstellation' => 'Framework constellation',
+        'resultStory' => 'Results story',
+        'serviceOrbit' => 'Service orbit',
+        'serviceDecision' => 'Service decision guide',
+        'governanceLifecycle' => 'Governance lifecycle',
+        'frameworkSelector' => 'Framework selector',
+        'coverageExplorer' => 'Coverage explorer',
+        'maturityModel' => 'Maturity model',
+        'industryTransformation' => 'Industry transformation',
+        'certificationPathway' => 'Certification pathway',
     ];
 
     private const BACKGROUNDS = [
@@ -42,8 +71,15 @@ class PageController extends Controller
 
     public function index(): View
     {
+        $pages = Page::orderBy('slug')->get();
+
         return view('admin.pages.index', [
-            'pages' => Page::latest('updated_at')->get(),
+            'pageGroups' => $pages->groupBy(fn (Page $page): string => $this->pageGroup($page)),
+            'pageCounts' => [
+                'total' => $pages->count(),
+                'published' => $pages->where('status', 'published')->count(),
+                'draft' => $pages->where('status', 'draft')->count(),
+            ],
         ]);
     }
 
@@ -124,12 +160,7 @@ class PageController extends Controller
 
     private function editableSections(array $sections): array
     {
-        $sections = array_values($sections);
-
-        return [
-            ...$sections,
-            ...$this->blankSections(2),
-        ];
+        return array_values($sections);
     }
 
     private function starterSections(): array
@@ -154,17 +185,6 @@ class PageController extends Controller
                 'html' => '',
             ],
         ];
-    }
-
-    private function blankSections(int $count): array
-    {
-        return array_fill(0, $count, [
-            'id' => '',
-            'type' => 'richText',
-            'isVisible' => false,
-            'background' => ['color' => 'white'],
-            'title' => '',
-        ]);
     }
 
     private function sectionsFrom(array $submittedSections): array
@@ -194,7 +214,7 @@ class PageController extends Controller
             ],
         ];
 
-        foreach (['eyebrow', 'title', 'subtitle', 'intro', 'body', 'html', 'image', 'imageAlt', 'submitLabel'] as $key) {
+        foreach (['eyebrow', 'title', 'subtitle', 'intro', 'body', 'html', 'image', 'imageAlt', 'submitLabel', 'note', 'quote', 'linkLabel', 'href'] as $key) {
             if (($value = $this->cleanValue($section[$key] ?? null)) !== null) {
                 $normalised[$key] = $value;
             }
@@ -208,7 +228,7 @@ class PageController extends Controller
 
         if ($type === 'cardGrid') {
             $normalised['variant'] = $this->cleanValue($section['variant'] ?? null) ?: 'boxed';
-            $normalised['cards'] = $this->cardRows($section['cards'] ?? []);
+            $normalised['cards'] = $this->premiumRows($section['cards'] ?? []);
         }
 
         if ($type === 'metricStrip') {
@@ -216,7 +236,7 @@ class PageController extends Controller
         }
 
         if ($type === 'processTimeline') {
-            $normalised['steps'] = $this->titleDescriptionRows($section['steps'] ?? []);
+            $normalised['steps'] = $this->premiumRows($section['steps'] ?? []);
         }
 
         if ($type === 'insightList') {
@@ -243,6 +263,26 @@ class PageController extends Controller
             $normalised['stats'] = $this->valueLabelRows($section['stats'] ?? []);
         }
 
+        if ($type === 'contactForm') {
+            $normalised['formLabels'] = collect($section['formLabels'] ?? [])
+                ->map(fn ($value): ?string => $this->cleanValue($value))
+                ->filter(fn (?string $value): bool => $value !== null)
+                ->all();
+        }
+
+        if (! empty($section['labels'])) {
+            $normalised['labels'] = collect($section['labels'])
+                ->map(fn ($value): ?string => $this->cleanValue($value))
+                ->filter(fn (?string $value): bool => $value !== null)
+                ->all();
+        }
+
+        if (in_array($type, self::PREMIUM_SECTION_TYPES, true)) {
+            $normalised['items'] = $this->premiumRows($section['items'] ?? []);
+            $normalised['relatedItems'] = $this->premiumRows($section['relatedItems'] ?? []);
+            $normalised['buttons'] = $this->buttonRows($section['buttons'] ?? []);
+        }
+
         return $normalised;
     }
 
@@ -253,7 +293,7 @@ class PageController extends Controller
 
     private function isBlankSection(array $section): bool
     {
-        $copyKeys = ['id', 'eyebrow', 'title', 'subtitle', 'intro', 'body', 'html', 'image', 'imageAlt', 'submitLabel'];
+        $copyKeys = ['id', 'eyebrow', 'title', 'subtitle', 'intro', 'body', 'html', 'image', 'imageAlt', 'submitLabel', 'note', 'quote', 'linkLabel', 'href'];
 
         foreach ($copyKeys as $key) {
             if ($this->cleanValue($section[$key] ?? null) !== null) {
@@ -261,8 +301,20 @@ class PageController extends Controller
             }
         }
 
-        foreach (['buttons', 'stats', 'features', 'cards', 'metrics', 'steps', 'insights', 'items', 'testimonials', 'faqs'] as $key) {
+        foreach (['buttons', 'stats', 'features', 'cards', 'metrics', 'steps', 'insights', 'items', 'relatedItems', 'testimonials', 'faqs'] as $key) {
             if (! empty($this->nonEmptyRows($section[$key] ?? []))) {
+                return false;
+            }
+        }
+
+        foreach ($section['formLabels'] ?? [] as $label) {
+            if ($this->cleanValue($label) !== null) {
+                return false;
+            }
+        }
+
+        foreach ($section['labels'] ?? [] as $label) {
+            if ($this->cleanValue($label) !== null) {
                 return false;
             }
         }
@@ -282,12 +334,22 @@ class PageController extends Controller
 
     private function cardRows(array $rows): array
     {
-        return $this->nonEmptyRows($rows, ['title', 'description', 'href']);
+        return $this->nonEmptyRows($rows, ['title', 'description', 'href', 'linkLabel']);
+    }
+
+    private function premiumRows(array $rows): array
+    {
+        return $this->nonEmptyRows($rows, [
+            'id', 'slug', 'title', 'short', 'sentence', 'description', 'purpose', 'meta', 'detail',
+            'body', 'categoryLabel', 'categories', 'services', 'outputs', 'relations',
+            'outcome', 'characteristics', 'risk', 'next', 'service', 'standard',
+            'before', 'after', 'deliverable', 'href', 'linkLabel',
+        ]);
     }
 
     private function insightRows(array $rows): array
     {
-        return $this->nonEmptyRows($rows, ['category', 'title', 'description', 'href']);
+        return $this->nonEmptyRows($rows, ['category', 'title', 'description', 'href', 'linkLabel']);
     }
 
     private function testimonialRows(array $rows): array
@@ -348,5 +410,17 @@ class PageController extends Controller
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    private function pageGroup(Page $page): string
+    {
+        return match (true) {
+            $page->slug === 'home' => 'Core pages',
+            $page->slug === 'services' || str_starts_with($page->slug, 'services/') => 'Services',
+            $page->slug === 'frameworks' || str_starts_with($page->slug, 'frameworks/') => 'Standards & frameworks',
+            $page->slug === 'case-studies' || str_starts_with($page->slug, 'case-studies/') => 'Case studies',
+            in_array($page->slug, ['about-us', 'insights', 'contact-us'], true) => 'Core pages',
+            default => 'Other pages',
+        };
     }
 }

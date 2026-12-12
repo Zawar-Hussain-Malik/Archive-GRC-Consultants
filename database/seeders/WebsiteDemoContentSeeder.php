@@ -9,7 +9,11 @@ class WebsiteDemoContentSeeder extends Seeder
 {
     public function run(): void
     {
-        Page::updateOrCreate(
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('Demo seeders are available only in local and testing environments.');
+        }
+
+        Page::withTrashed()->firstOrCreate(
             ['slug' => 'website-ui-demo'],
             [
                 'title' => 'Website UI Demo',

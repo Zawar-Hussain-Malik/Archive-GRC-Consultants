@@ -12,9 +12,9 @@
             </div>
         </div>
 
-        <form class="portal-panel portal-form" method="POST" action="{{ route('admin.clients.store') }}">
+        <form class="portal-panel portal-form client-record-form" method="POST" action="{{ route('admin.clients.store') }}">
             @include('admin.clients.form')
-            <div class="portal-form-actions">
+            <div class="portal-form-actions portal-form-actions--sticky">
                 <a class="portal-secondary-button" href="{{ route('admin.clients.index') }}">Cancel</a>
                 <button class="portal-primary-button" type="submit">Create client</button>
             </div>

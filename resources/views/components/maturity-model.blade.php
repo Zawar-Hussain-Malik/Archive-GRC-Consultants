@@ -1,11 +1,20 @@
-@props(['levels'])
+@props(['levels', 'section' => []])
 
-@php($initial = $levels[0] ?? [])
+@php
+    $initial = $levels[0] ?? [];
+    $labels = array_replace([
+        'stage' => 'Level',
+        'characteristics' => 'Typical characteristics',
+        'risk' => 'Common risk',
+        'next' => 'Recommended next step',
+        'support' => 'Relevant consulting support',
+    ], $section['labels'] ?? []);
+@endphp
 
-<div class="maturity-model" data-maturity-model data-motion-reveal>
+<div class="maturity-model" data-maturity-model data-stage-label="{{ $labels['stage'] }}" data-motion-reveal>
     <div class="maturity-model__heading">
-        <div><p class="corp-kicker">Security maturity model</p><h2>Understand where the operating system needs to mature next.</h2></div>
-        <p>Use the progression to compare typical characteristics, common risk and the most useful next step.</p>
+        <div><p class="corp-kicker">{{ $section['eyebrow'] ?? '' }}</p><h2>{{ $section['title'] ?? '' }}</h2></div>
+        <p>{{ $section['intro'] ?? '' }}</p>
     </div>
 
     <div class="maturity-model__progression" role="tablist" aria-label="Security maturity levels">
@@ -36,15 +45,15 @@
 
     <article class="maturity-model__detail" role="tabpanel" aria-live="polite">
         <header>
-            <p class="corp-kicker" data-maturity-detail-index>Level 01 / {{ sprintf('%02d', count($levels)) }}</p>
+            <p class="corp-kicker" data-maturity-detail-index>{{ $labels['stage'] }} 01 / {{ sprintf('%02d', count($levels)) }}</p>
             <h3 data-maturity-detail-title>{{ $initial['title'] ?? '' }}</h3>
         </header>
         <dl>
-            <div><dt>Typical characteristics</dt><dd data-maturity-detail-characteristics>{{ $initial['characteristics'] ?? '' }}</dd></div>
-            <div><dt>Common risk</dt><dd data-maturity-detail-risk>{{ $initial['risk'] ?? '' }}</dd></div>
-            <div><dt>Recommended next step</dt><dd data-maturity-detail-next>{{ $initial['next'] ?? '' }}</dd></div>
-            <div><dt>Relevant consulting support</dt><dd data-maturity-detail-service>{{ $initial['service'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['characteristics'] }}</dt><dd data-maturity-detail-characteristics>{{ $initial['characteristics'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['risk'] }}</dt><dd data-maturity-detail-risk>{{ $initial['risk'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['next'] }}</dt><dd data-maturity-detail-next>{{ $initial['next'] ?? '' }}</dd></div>
+            <div><dt>{{ $labels['support'] }}</dt><dd data-maturity-detail-service>{{ $initial['service'] ?? '' }}</dd></div>
         </dl>
-        <a class="corp-button corp-button--primary" data-maturity-detail-link href="{{ $initial['href'] ?? '#' }}">Explore the next step</a>
+        <a class="corp-button corp-button--primary" data-maturity-detail-link href="{{ $initial['href'] ?? ($section['href'] ?? '#') }}">{{ $section['linkLabel'] ?? '' }}</a>
     </article>
 </div>

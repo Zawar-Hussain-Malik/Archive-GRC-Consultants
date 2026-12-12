@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in | {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('assets/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/portal.css') }}?v={{ filemtime(public_path('assets/portal.css')) }}">
 </head>
 <body class="login-body">
     <main class="portal-login">
         <section class="portal-login__brand">
             <div class="portal-login__brand-lockup">
-                <span>ISO</span>
+                <span>{{ data_get($siteContent, 'brand.mark') }}</span>
                 <div>
-                    <strong>Pro Solutions</strong>
+                    <strong>{{ data_get($siteContent, 'brand.short_name') }}</strong>
                     <small>Operations portal</small>
                 </div>
             </div>
@@ -40,7 +40,7 @@
 
                 <label>
                     <span>Email address</span>
-                    <input type="email" name="email" value="{{ old('email') }}" placeholder="you@isoprosolutions.com" required autofocus>
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="you@yourcompany.com" required autofocus>
                 </label>
                 <label>
                     <span>Password</span>

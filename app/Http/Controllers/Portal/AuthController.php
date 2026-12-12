@@ -36,6 +36,17 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $clientUser = Auth::guard('client')->user();
+        $clientUser->update(['last_login_at' => now()]);
+        $clientUser->accessEvents()->create([
+            'client_id' => $clientUser->client_id,
+            'type' => 'signed_in',
+            'subject' => 'Client portal sign-in',
+            'description' => 'The client user signed in successfully.',
+            'actor_name' => $clientUser->name,
+            'actor_email' => $clientUser->email,
+        ]);
+
         return redirect()->intended('/portal/dashboard');
     }
 

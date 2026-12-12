@@ -284,3 +284,6 @@
 @media (prefers-reduced-motion: reduce) {
   .consulting-home *, .consulting-home *::before, .consulting-home *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; }
 }
+.results-story blockquote:not(.results-story__editable-quote) {
+  display: none;
+}

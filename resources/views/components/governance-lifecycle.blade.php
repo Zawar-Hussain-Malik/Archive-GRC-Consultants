@@ -1,4 +1,4 @@
-@props(['stages'])
+@props(['stages', 'section' => []])
 
 @php
     $positions = [
@@ -20,9 +20,15 @@
         'M 140 160 C 190 105, 275 80, 360 80',
     ];
     $initial = $stages[0] ?? [];
+    $labels = array_replace([
+        'center' => 'Governance Operating Cycle',
+        'mobileCenter' => 'Continuous operating cycle',
+        'stage' => 'Stage',
+        'support' => 'Related consulting support',
+    ], $section['labels'] ?? []);
 @endphp
 
-<div class="governance-lifecycle" data-governance-lifecycle data-motion-reveal>
+<div class="governance-lifecycle" data-governance-lifecycle data-stage-label="{{ $labels['stage'] }}" data-motion-reveal>
     <div class="governance-lifecycle__layout">
         <div class="governance-lifecycle__stage">
             <svg
@@ -50,19 +56,18 @@
                 @endforeach
                 <g class="governance-lifecycle__center" aria-hidden="true">
                     <rect x="270" y="230" width="180" height="80" rx="4" />
-                    <text x="360" y="263" text-anchor="middle">Governance</text>
-                    <text x="360" y="287" text-anchor="middle">Operating Cycle</text>
+                    <text x="360" y="275" text-anchor="middle">{{ $labels['center'] }}</text>
                 </g>
             </svg>
 
             <div class="governance-lifecycle__mobile-center" aria-hidden="true">
-                <span>Continuous operating cycle</span>
-                <strong>Governance Lifecycle</strong>
+                <span>{{ $labels['mobileCenter'] }}</span>
+                <strong>{{ $labels['center'] }}</strong>
             </div>
 
             <ol class="governance-lifecycle__nodes" aria-label="Governance lifecycle stages">
                 @foreach ($stages as $stage)
-                    @php($position = $positions[$loop->index])
+                    @php($position = $positions[$loop->index] ?? $positions[array_key_last($positions)])
                     <li style="--lifecycle-x: {{ $position['x'] }}%; --lifecycle-y: {{ $position['y'] }}%; --lifecycle-order: {{ $loop->index }}">
                         <button
                             class="governance-lifecycle__node {{ $loop->first ? 'is-active' : '' }}"
@@ -86,18 +91,18 @@
         </div>
 
         <aside class="governance-lifecycle__detail" aria-live="polite" aria-label="Selected governance stage details">
-            <p class="corp-kicker" data-lifecycle-detail-index>{{ $initial ? 'Stage 01 / '.sprintf('%02d', count($stages)) : '' }}</p>
+            <p class="corp-kicker" data-lifecycle-detail-index>{{ $initial ? $labels['stage'].' 01 / '.sprintf('%02d', count($stages)) : '' }}</p>
             <h3 data-lifecycle-detail-title>{{ $initial['title'] ?? '' }}</h3>
             <p data-lifecycle-detail-description>{{ $initial['description'] ?? '' }}</p>
             <div class="governance-lifecycle__service">
-                <span>Related consulting support</span>
+                <span>{{ $labels['support'] }}</span>
                 <strong data-lifecycle-detail-service>{{ $initial['service'] ?? '' }}</strong>
             </div>
             <a
                 class="corp-button corp-button--primary"
                 data-lifecycle-detail-link
                 href="{{ $initial['href'] ?? '#' }}"
-            >Explore related service</a>
+            >{{ $section['linkLabel'] ?? '' }}</a>
         </aside>
     </div>
 </div>

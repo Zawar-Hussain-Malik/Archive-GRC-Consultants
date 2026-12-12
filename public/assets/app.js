@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         line.classList.toggle('is-active', index === activeIndex || index === previousIndex);
       });
 
-      if (detailIndex) detailIndex.textContent = `Stage ${node.dataset.lifecycleIndex || ''}`;
+      if (detailIndex) detailIndex.textContent = `${lifecycle.dataset.stageLabel || ''} ${node.dataset.lifecycleIndex || ''}`.trim();
       if (detailTitle) detailTitle.textContent = node.dataset.lifecycleTitle || '';
       if (detailDescription) detailDescription.textContent = node.dataset.lifecycleDescription || '';
       if (detailService) detailService.textContent = node.dataset.lifecycleService || '';
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lines.forEach((line) => {
         line.classList.toggle('is-active', line.dataset.standardId === standard.dataset.coverageId);
       });
-      updateCoverageDetail(standard, 'Selected framework');
+      updateCoverageDetail(standard, explorer.dataset.selectedFrameworkLabel || '');
     };
 
     const activateCoverageService = (service) => {
@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lines.forEach((line) => {
         line.classList.toggle('is-active', line.dataset.serviceId === serviceId);
       });
-      updateCoverageDetail(service, 'Selected consulting service');
+      updateCoverageDetail(service, explorer.dataset.selectedServiceLabel || '');
     };
 
     standards.forEach((standard) => {
@@ -371,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.setAttribute('aria-selected', String(active));
         item.tabIndex = active ? 0 : -1;
       });
-      if (detailIndex) detailIndex.textContent = `Level ${level.dataset.maturityIndex || ''}`;
+      if (detailIndex) detailIndex.textContent = `${model.dataset.stageLabel || ''} ${level.dataset.maturityIndex || ''}`.trim();
       if (detailTitle) detailTitle.textContent = level.dataset.maturityTitle || '';
       if (detailCharacteristics) detailCharacteristics.textContent = level.dataset.maturityCharacteristics || '';
       if (detailRisk) detailRisk.textContent = level.dataset.maturityRisk || '';
@@ -474,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.setAttribute('aria-pressed', String(active));
       });
       pathway.style.setProperty('--pathway-progress', node.dataset.pathwayProgress || '0');
-      if (detailIndex) detailIndex.textContent = `Milestone ${node.dataset.pathwayIndex || ''}`;
+      if (detailIndex) detailIndex.textContent = `${pathway.dataset.milestoneLabel || ''} ${node.dataset.pathwayIndex || ''}`.trim();
       if (detailTitle) detailTitle.textContent = node.dataset.pathwayTitle || '';
       if (detailDescription) detailDescription.textContent = node.dataset.pathwayDescription || '';
       if (detailDeliverable) detailDeliverable.textContent = node.dataset.pathwayDeliverable || '';
@@ -577,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       journey.style.setProperty('--journey-progress', node.dataset.journeyProgress || '0');
-      if (detailIndex) detailIndex.textContent = `Stage ${node.dataset.journeyIndex || ''}`;
+      if (detailIndex) detailIndex.textContent = `${journey.dataset.stageLabel || ''} ${node.dataset.journeyIndex || ''}`.trim();
       if (detailTitle) detailTitle.textContent = node.dataset.journeyTitle || '';
       if (detailDescription) detailDescription.textContent = node.dataset.journeyDescription || '';
       if (detailOutcome) detailOutcome.textContent = node.dataset.journeyOutcome || '';

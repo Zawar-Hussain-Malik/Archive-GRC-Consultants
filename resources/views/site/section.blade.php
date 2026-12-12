@@ -90,7 +90,7 @@
                             <h3>{{ $card['title'] ?? '' }}</h3>
                             <p>{{ $card['description'] ?? '' }}</p>
                             @if (!empty($card['href']))
-                                <a href="{{ $card['href'] }}">Learn more</a>
+                                <a href="{{ $card['href'] }}">{{ $card['linkLabel'] ?? 'Learn more' }}</a>
                             @endif
                         </article>
                     @endforeach
@@ -146,7 +146,7 @@
                             <h3>{{ $item['title'] ?? '' }}</h3>
                             <p>{{ $item['description'] ?? '' }}</p>
                             @if (!empty($item['href']))
-                                <a href="{{ $item['href'] }}">Read note</a>
+                                <a href="{{ $item['href'] }}">{{ $item['linkLabel'] ?? 'Read note' }}</a>
                             @endif
                         </article>
                     @endforeach
@@ -221,15 +221,24 @@
 
             @case('contactForm')
                 @php
-                    $frameworkOptions = \App\Models\Enquiry::FRAMEWORK_OPTIONS;
-                    $serviceOptions = \App\Models\Enquiry::SERVICE_OPTIONS;
+                    $frameworkOptions = \App\Models\Enquiry::frameworkOptions();
+                    $serviceOptions = \App\Models\Enquiry::serviceOptions();
                     $companySizeOptions = \App\Models\Enquiry::COMPANY_SIZE_OPTIONS;
                     $complianceStateOptions = \App\Models\Enquiry::COMPLIANCE_STATE_OPTIONS;
                     $needDriverOptions = \App\Models\Enquiry::NEED_DRIVER_OPTIONS;
+                    $formLabels = array_replace([
+                        'eyebrow' => 'Contact', 'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone',
+                        'company' => 'Company', 'framework' => 'Framework', 'service' => 'Service',
+                        'companySize' => 'Company size', 'complianceState' => 'Current compliance state',
+                        'needDriver' => "What's driving the need?", 'message' => 'Message',
+                        'frameworkPlaceholder' => 'Select framework', 'servicePlaceholder' => 'Select service',
+                        'companySizePlaceholder' => 'Select company size', 'complianceStatePlaceholder' => 'Select current state',
+                        'needDriverPlaceholder' => 'Select driver',
+                    ], $section['formLabels'] ?? []);
                 @endphp
                 <div class="contact-section">
                     <div>
-                        <p class="eyebrow">Contact</p>
+                        <p class="eyebrow">{{ $formLabels['eyebrow'] }}</p>
                         <h2 class="section-title">{{ $section['title'] ?? 'Get in touch' }}</h2>
                         @if (!empty($section['body']))
                             <p class="section-intro">{{ $section['body'] }}</p>
@@ -239,68 +248,68 @@
                         @csrf
                         <input type="hidden" name="source_page" value="{{ $page->slug }}">
                         <label>
-                            <span>Name</span>
+                            <span>{{ $formLabels['name'] }}</span>
                             <input name="name" value="{{ old('name') }}" required>
                         </label>
                         <label>
-                            <span>Email</span>
+                            <span>{{ $formLabels['email'] }}</span>
                             <input type="email" name="email" value="{{ old('email') }}" required>
                         </label>
                         <label>
-                            <span>Phone</span>
+                            <span>{{ $formLabels['phone'] }}</span>
                             <input name="phone" value="{{ old('phone') }}">
                         </label>
                         <label>
-                            <span>Company</span>
+                            <span>{{ $formLabels['company'] }}</span>
                             <input name="company" value="{{ old('company') }}">
                         </label>
                         <label>
-                            <span>Framework</span>
+                            <span>{{ $formLabels['framework'] }}</span>
                             <select name="framework">
-                                <option value="">Select framework</option>
+                                <option value="">{{ $formLabels['frameworkPlaceholder'] }}</option>
                                 @foreach ($frameworkOptions as $framework)
                                     <option value="{{ $framework }}" @selected(old('framework') === $framework)>{{ $framework }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label>
-                            <span>Service</span>
+                            <span>{{ $formLabels['service'] }}</span>
                             <select name="service">
-                                <option value="">Select service</option>
+                                <option value="">{{ $formLabels['servicePlaceholder'] }}</option>
                                 @foreach ($serviceOptions as $service)
                                     <option value="{{ $service }}" @selected(old('service') === $service)>{{ $service }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label>
-                            <span>Company size</span>
+                            <span>{{ $formLabels['companySize'] }}</span>
                             <select name="company_size">
-                                <option value="">Select company size</option>
+                                <option value="">{{ $formLabels['companySizePlaceholder'] }}</option>
                                 @foreach ($companySizeOptions as $value => $label)
                                     <option value="{{ $value }}" @selected(old('company_size') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label>
-                            <span>Current compliance state</span>
+                            <span>{{ $formLabels['complianceState'] }}</span>
                             <select name="current_compliance_state">
-                                <option value="">Select current state</option>
+                                <option value="">{{ $formLabels['complianceStatePlaceholder'] }}</option>
                                 @foreach ($complianceStateOptions as $value => $label)
                                     <option value="{{ $value }}" @selected(old('current_compliance_state') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label>
-                            <span>What's driving the need?</span>
+                            <span>{{ $formLabels['needDriver'] }}</span>
                             <select name="need_driver">
-                                <option value="">Select driver</option>
+                                <option value="">{{ $formLabels['needDriverPlaceholder'] }}</option>
                                 @foreach ($needDriverOptions as $value => $label)
                                     <option value="{{ $value }}" @selected(old('need_driver') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </label>
                         <label class="is-wide">
-                            <span>Message</span>
+                            <span>{{ $formLabels['message'] }}</span>
                             <textarea name="message" rows="5" required>{{ old('message') }}</textarea>
                         </label>
                         <button class="button button--primary" type="submit">{{ $section['submitLabel'] ?? 'Send enquiry' }}</button>

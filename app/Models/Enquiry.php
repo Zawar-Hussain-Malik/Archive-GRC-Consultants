@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Throwable;
 
 class Enquiry extends Model
 {
@@ -80,6 +82,25 @@ class Enquiry extends Model
         'portal' => 'Client portal',
         'Manual' => 'Manual/admin',
     ];
+
+    /**
+     * Return the published framework catalogue in its public display order.
+     *
+     * The constants remain as a safe bootstrap fallback for migrations and
+     * installations that have not created the catalogue tables yet.
+     */
+    public static function frameworkOptions(array $include = []): array
+    {
+        return static::catalogueOptions(Framework::class, self::FRAMEWORK_OPTIONS, $include);
+    }
+
+    /**
+     * Return the published service catalogue in its public display order.
+     */
+    public static function serviceOptions(array $include = []): array
+    {
+        return static::catalogueOptions(Service::class, self::SERVICE_OPTIONS, $include);
+    }
 
     protected $fillable = [
         'reference',
@@ -214,5 +235,24 @@ class Enquiry extends Model
             'Website' => 'website',
             default => 'manual',
         };
+    }
+
+    private static function catalogueOptions(string $modelClass, array $fallback, array $include): array
+    {
+        try {
+            $model = new $modelClass;
+            $options = Schema::hasTable($model->getTable())
+                ? $modelClass::query()->published()->orderBy('order')->orderBy('title')->pluck('title')->all()
+                : $fallback;
+        } catch (Throwable) {
+            $options = $fallback;
+        }
+
+        return collect([...$options, ...$include])
+            ->filter(fn ($value): bool => filled($value))
+            ->map(fn ($value): string => trim((string) $value))
+            ->unique()
+            ->values()
+            ->all();
     }
 }

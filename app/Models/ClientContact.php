@@ -11,9 +11,11 @@ class ClientContact extends Model
         'client_id',
         'name',
         'title',
+        'department',
         'email',
         'phone',
         'is_primary',
+        'notes',
     ];
 
     protected function casts(): array

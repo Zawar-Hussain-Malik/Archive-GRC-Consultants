@@ -1,72 +1,88 @@
-# ISO Pro Solutions Laravel
+# Achieve GRC Consultants
 
-Pure Laravel, PHP, Blade and MySQL implementation of the ISO Pro Solutions website and operations portal.
+Laravel 12, PHP 8.2+, Blade and MySQL/MariaDB application combining the public website, staff operations portal and client delivery portal. CSS and vanilla JavaScript are served directly from public/assets; no frontend build is required.
 
-## Stack
+## Product and content
 
-- Laravel 12
-- PHP 8.2+
-- Blade templates
-- MySQL or MariaDB through XAMPP
-- Plain CSS and vanilla JavaScript served from `public/assets`
+The public site has five main pages: Home, Frameworks, Services, About Us and Contact, plus service/framework detail pages. Case Studies and Insights are intentionally unavailable.
 
-The project uses server-rendered Blade views and does not require a frontend build step.
+Administrators edit landing copy, trust statements, gateway introductions, PDCA descriptions, calls to action, services, standards, header/footer settings and general page content. Blade owns the approved layout. The catalogue in services, frameworks and framework_service supplies detail/overview pages and public, staff and client intake forms. The homepage stays introductory. Unpublishing a catalogue entry removes it from new choices while historical requests and engagements retain their recorded labels.
 
-## Main Modules
+Staff manage enquiries, clients, contacts, engagements, milestones, deliverables, private document versions, conversations, reporting, team access, audit logs and email delivery records. Client accounts use a separate authentication guard and can access only their organisation.
 
-- Public website pages stored in the `pages` table as editable JSON sections
-- Public enquiry form stored as `enquiries`
-- Admin session login
-- Operations dashboard
-- Request intake and activity timeline
-- Client records, contacts, standards, tags and related requests
-- Website page editor for page settings, SEO JSON and section JSON
+## Local setup on Windows
 
-## Local Setup
+The current workstation uses C:/xampp85, MariaDB on port 3306 and this checkout on E:. The scripts locate PHP on PATH, then try C:/xampp85/php/php.exe and C:/xampp/php/php.exe. They resolve project paths from their own location.
 
-Create the database in XAMPP MySQL:
+Enable PHP's intl, pdo_mysql, pdo_sqlite and fileinfo extensions. Composer's check-platform-reqs command checks the remaining package requirements.
 
-```bash
-CREATE DATABASE archive_laravel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+1. Install Composer dependencies with composer install.
+2. Copy .env.example to .env if needed. Set DB_PASSWORD, ADMIN_EMAIL and ADMIN_PASSWORD to your own local values. Keep APP_ENV=local, MAIL_MAILER=log and APP_URL=http://127.0.0.1:8000.
+3. Start the site from the repository directory:
 
-Install dependencies, prepare Laravel, and migrate the database:
+~~~powershell
+.\scripts\start-local.ps1 -Setup
+~~~
 
-```bash
-php -d extension=zip C:/ProgramData/ComposerSetup/bin/composer.phar install
-php artisan key:generate
-php artisan migrate --seed
-```
+The setup starts the installed XAMPP MariaDB server if port 3306 is unavailable, creates this application's databases/account, generates a missing app key, migrates and safely seeds, then serves the site. It does not stop other database instances. If the local MySQL root account has a password, supply it through LOCAL_MYSQL_ROOT_PASSWORD for provisioning.
 
-### XAMPP Apache
+Once initialized, start without setup:
 
-The repository includes `apache-xampp.conf`, which maps the application to
-`http://localhost/archive-laravel` and keeps Laravel's `public` directory as the
-only web-accessible document root. Add this line to the end of
-`C:/xampp/apache/conf/httpd.conf`:
+~~~powershell
+.\scripts\start-local.ps1
+~~~
 
-```apache
-Include "D:/Archive GRC Consultants/Archive-laravel/apache-xampp.conf"
-```
+Open:
+- Website: http://127.0.0.1:8000
+- Staff login: http://127.0.0.1:8000/admin/login
+- Client login: http://127.0.0.1:8000/portal/login
 
-Start (or restart) Apache and MySQL from the XAMPP Control Panel, then visit
-`http://localhost/archive-laravel`. The active `.env` and `.env.example` use the
-dedicated local `archive_laravel` database account, avoiding dependency on the
-XAMPP root account.
+The staff account is initialized from .env. Existing accounts and passwords are never reset by reseeding; use the application's account-management workflow for changes. Client access is provisioned from a client profile.
 
-Set the seeded admin account in `.env` before running the seeder:
+## Seeder safety and demo data
 
-```bash
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=replace-with-a-strong-password
-```
+Normal seeding creates missing default pages and the initial administrator. It preserves edited content, custom pages, archived records, existing credentials, clients and request history. Newly created pages receive the current public design content even when migrations ran before seeding.
 
-The seeder will not create the admin user unless both values are present.
+Demo clients/requests are disabled by default. To explicitly initialize sample operations records, set SEED_DEMO_DATA=true locally and run php artisan db:seed. The separate ClientPortalDemoSeeder and WebsiteDemoContentSeeder are optional local/testing utilities. Repeated demo seeding preserves edited accounts and content, and the explicit demo seeders refuse non-development environments.
 
-Email notifications for new website enquiries are sent to `ADMIN_NOTIFICATION_EMAIL`, falling back to `ADMIN_EMAIL`. Local development can use `MAIL_MAILER=log`; production needs real SMTP values for `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD`.
+Do not use migrate:fresh on the application database. It deletes existing data. PHPUnit's MariaDB configuration uses only archive_laravel_testing, with a test bootstrap guard rejecting the application database.
 
 ## Verification
 
-```bash
+~~~powershell
+.\scripts\test-local.ps1
+.\scripts\test-local.ps1 -MySql
+~~~
+
+Or, with PHP on PATH:
+
+~~~text
 php artisan test
-```
+php vendor/phpunit/phpunit/phpunit --configuration phpunit.mysql.xml
+php artisan view:cache
+php vendor/laravel/pint/builds/pint --test
+~~~
+
+The first suite uses in-memory SQLite. The second tests actual MariaDB migrations and workflows against the isolated integration database. Both use fake private storage and captured mail. The GitHub Actions workflow runs both suites on PHP 8.2 and 8.5 after push; local verification does not imply CI has run remotely.
+
+## Optional XAMPP Apache mapping
+
+The included apache-xampp.conf maps http://localhost/archive-laravel to this checkout's public directory. If using Apache instead of artisan serve, include it from your installed XAMPP Apache conf/httpd.conf:
+
+~~~apache
+Include "E:/Archive GRC Consultants/Archive-laravel/apache-xampp.conf"
+~~~
+
+Adjust the two project paths in the mapping if relocating the checkout, set APP_URL=http://localhost/archive-laravel, and validate/restart Apache. Keep .env, database files, storage and backups outside the public web root.
+
+start-tunnel.ps1 is an optional development sharing helper. It uses the current checkout and manages only the tunnel process it starts. It is not needed for ordinary local development.
+
+## Mail, documents and production
+
+Local email uses MAIL_MAILER=log. Enquiries and invitations are recorded rather than delivered to external inboxes. ADMIN_NOTIFICATION_EMAIL falls back to ADMIN_EMAIL.
+
+Documents remain on the private disk behind authenticated, scoped preview/download routes. File types, sizes, checksums, versions, visibility and access logs are checked. Local development allows uploads without an external malware scanner; the known antivirus test signature is still quarantined.
+
+Production deployment is intentionally pending. Before release, configure HTTPS hosting, real email transport, DOCUMENT_REQUIRE_MALWARE_SCAN=true and a valid DOCUMENT_SCANNER_PATH, backups, restore verification and operational monitoring. Follow PRODUCTION_OPERATIONS_GUIDE.md.
+
+See PROJECT_CONTEXT.md and DEVELOPMENT_STATUS.md for the project handover and current verification.

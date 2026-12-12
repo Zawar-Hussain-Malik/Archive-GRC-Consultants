@@ -1,0 +1,101 @@
+# Project context and status
+
+Initially reviewed 12 December 2026. The initial findings below are retained as history. Follow-up implementation and verification are recorded in DEVELOPMENT_STATUS.md and supersede the initial pending list.
+
+## Latest agreed state
+
+The confirmed name is **Achieve GRC Consultants**. The local runtime, seeder safety, setup paths, test reconciliation and brand corrections have been addressed. A fresh MariaDB development database is available and the site runs on port 8000; existing SQLite snapshots were preserved. The current five-page design and all portal modules remain. Production commissioning is deliberately deferred, and remote CI has not yet run. See DEVELOPMENT_STATUS.md for verification evidence and README.md for repeatable commands.
+
+## Purpose and business workflow
+
+Achieve GRC is a consultancy platform combining a public marketing website, internal operations system, and organisation-scoped client delivery portal. The folder's old name, Archive GRC Consultants, is not the intended business name.
+
+The business workflow is:
+
+Website enquiry or client service request → qualification → client conversion → engagement → milestones and deliverables → private document versions → client communication → completion and ongoing support.
+
+Frameworks describe the standard or obligation being addressed. Services describe the consulting help being provided. An engagement records delivery of that help for one client. These are distinct concepts.
+
+## Current agreed product direction
+
+The latest relevant design conversation is from August 2026 and supersedes older public-page briefs:
+
+- Main public navigation: Home, Frameworks, Services, About Us, Contact.
+- Case Studies and Insights are removed from navigation and public access for now. Some legacy code, seed records and tests remain.
+- Keep the homepage introductory, company-focused and spacious. Detail belongs on the dedicated pages.
+- Hero imagery should blend into the composition. Use the supplied AG logo and the approved navy/gold visual direction.
+- Use Plan, Do, Check, Act (PDCA) for the improvement cycle.
+- Use useful interactions: framework filters and expansion, service and PDCA tabs, About panels, a guided two-step enquiry form, and mobile navigation.
+- Keep layout and interaction logic in code. Administrators manage selected business content through focused editors, rather than rebuilding page layouts.
+- Maintain one authoritative services/frameworks catalogue so the website, navigation and intake forms do not contradict each other.
+- Keep public-site assets separate from portal assets. An earlier shared-style change unintentionally changed the public UI; the user explicitly required preserving portal functionality while restoring the public design. A later redesign was subsequently approved.
+
+## Architecture
+
+- Laravel 12, PHP 8.2+ requirement, Blade and Eloquent.
+- MySQL/MariaDB for normal operation; PHPUnit uses in-memory SQLite.
+- Server-rendered monolith; plain CSS and vanilla JavaScript; no required frontend build step.
+- Staff session authentication and a separate client guard.
+- `routes/web.php` defines the public, admin and client routes. `bootstrap/app.php` registers middleware and the health endpoint.
+- `pages` stores page metadata, SEO and structured JSON sections. The active public templates have fixed compositions that consume selected section data.
+- `services`, `frameworks`, and `framework_service` hold the canonical catalogue and its many-to-many relationships.
+- `site_settings` holds shared branding, navigation, footer and contact details.
+- `AppServiceProvider` provides published catalogue records and settings to views.
+- The focused admin content navigation is Landing Page, Services, Standards, Header & Footer. General page editor routes remain for compatibility.
+- Historic requests and engagements retain recorded service/framework labels even after catalogue records are unpublished.
+
+## Implemented areas
+
+### Public site and content
+
+Five main pages, service/framework detail routes, catalogue-driven choices, editable landing copy and shared settings, enquiry validation and persistence, and administrator notification handling are implemented. The August redesign adds new public assets, imagery, interaction code, content migration and focused tests. `design-qa.md` records previous browser and visual verification with comparison images under `storage/app`.
+
+### Staff operations
+
+Dashboard; request filtering, activities, CSV export and conversion; client records, contacts, status, standards, tags, notes and activity; engagement workspaces; milestones; deliverables; consultant ownership; calculated progress; client-facing summaries and next actions; completion locking and reopening; conversations; portfolio reporting; team roles; audit and email delivery screens.
+
+### Client portal
+
+Administrator-provisioned organisation accounts; one-time temporary credentials; password rotation and activation controls; access history; scoped dashboards and engagement history; visible milestones, deliverables and documents; service requests; conversations; notifications; profile preferences and password management.
+
+### Documents and governance
+
+Private deliverable-linked uploads; immutable file versions; current-version tracking; extension/MIME and size controls; SHA-256 hashes; malware scanning and quarantine support; internal/client visibility; controlled previews and downloads; access logging; role restrictions; throttling and security headers.
+
+The seven-phase roadmap marks all phases implemented. This is a code-delivery status, not proof that production infrastructure, backups, mail delivery or malware scanning have been deployed and tested.
+
+## History and evidence
+
+- June: migrated the earlier IsoPro/MERN concept to Laravel and established the content/request architecture.
+- July: XAMPP configuration, premium interactive website work, brand correction, and seven portal phases; later dynamic-content and shared-catalogue work.
+- August: focused content administration, catalogue propagation and local database repairs, then the approved five-page public redesign.
+- An August chat reported 74 tests and 530 assertions passing before the final public redesign. The final redesign report recorded six selected tests and 63 assertions passing, plus browser/visual QA. These are historical reports, not a fresh full-suite result.
+- An earlier chat reported a Phase 6 migration-history mismatch. Later chats reported catalogue migrations applied and local operation restored. The Phase 6 migration now contains schema guards. Do not assume the old mismatch still exists; verify against the actual database.
+- The current Git HEAD is `8e784491` from 18 July 2026. Before this handover was added, Git reported 187 status entries: 76 tracked modifications and 127 individual untracked files (directory-collapsed status counts differ). Much of the advanced implementation is outside committed history.
+
+## Initial findings (superseded by development status)
+
+1. **Restore and verify the local runtime.** On this review, `artisan migrate:status` failed because MySQL at `127.0.0.1:3306` refused the connection. No database migrations or repairs were performed. Prior chats identify Delta School on port 3308 as a separate project; preserve that separation.
+2. **Correct stale setup paths.** `apache-xampp.conf`, `start-tunnel.ps1` and README setup instructions still reference D:, while this checkout is on E:. The available PHP executable is currently `C:/xampp85/php/php.exe` (PHP 8.5.12), rather than the documented `C:/xampp` setup. The old database and PHP compatibility must be checked before treating this as a working installation.
+3. **Reconcile tests with the latest design.** The older feature suite still expects public Case Studies/Insights and earlier homepage content, while `PublicSiteRedesignTest` expects those pages to return 404. A fresh `artisan test --compact` run reported multiple failures, including old homepage copy and service-page headings such as “How the services connect.” The run did not provide a complete final summary during this review, so no exact pass/fail total is claimed. Review all failures rather than assuming they are exclusively stale assertions. There are 73 older feature tests, four redesign tests, and one basic unit test.
+4. **Checkpoint the implementation in Git.** Review and capture the accumulated source, migrations, assets and tests. Separate runtime/generated material from source before committing. No commits were made during this review.
+5. **Make seeding safe for edited content.** `DatabaseSeeder::seedPages()` deletes pages outside its predefined list and updates existing seeded page content. It also resets the seeded administrator password from environment values and seeds demo portal data. Avoid treating it as an ordinary production update command.
+6. **Verify CMS propagation after the redesign.** The canonical catalogue is wired in code, but not every visible phrase is necessarily exposed in the focused admin UI. Recheck the current editing contract across all five pages rather than assuming an earlier 'fully dynamic' claim still applies unchanged.
+7. **Resolve brand wording.** Earlier requirements and README say Achieve GRC Consultants; the latest migration, public templates and default settings use Achieve GRC Consulting. Both differ from the obsolete Archive folder name.
+8. **Complete production setup.** Local mail uses `MAIL_MAILER=log`; this records messages rather than delivering them. Real mail transport, HTTPS/domain hosting, production configuration, malware scanner, backup jobs, restore drills and release validation still need deployment evidence. The operations guide describes procedures, but `routes/console.php` contains no backup schedule and there is no active CI workflow in the project.
+
+## Useful entry points
+
+- `README.md`: setup and high-level modules.
+- `PORTAL_IMPLEMENTATION_ROADMAP.md`: seven implemented portal phases.
+- `PRODUCTION_OPERATIONS_GUIDE.md`: deployment, roles, backup, recovery and release procedures.
+- `design-qa.md`: historical final redesign QA.
+- `PUBLIC_WEBSITE_PAGE_FLOW.md`: older design brief; its Case Studies/Insights scope is superseded.
+- `app/Services/DocumentStorageService.php`: document persistence and scanning.
+- `app/Services/EmailDeliveryService.php`: logged/sent/failed transport outcomes.
+- `tests/Feature/ExampleTest.php`: broad legacy and portal regression coverage.
+- `tests/Feature/PublicSiteRedesignTest.php`: latest public-site expectations.
+
+## Review boundaries
+
+This review reads project history, documentation, source, repository state and local runtime status. It does not establish production deployment or real client acceptance. It does not start MySQL, change credentials, run seeders, repair database metadata or publish the application.

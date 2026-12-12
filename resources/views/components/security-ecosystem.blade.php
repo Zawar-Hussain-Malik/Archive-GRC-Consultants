@@ -1,4 +1,4 @@
-@props(['capabilities', 'outcomes' => []])
+@props(['capabilities', 'outcomes' => [], 'section' => []])
 
 @php
     $positions = [
@@ -8,6 +8,12 @@
         ['x' => 35, 'y' => 69, 'path' => 'M 310 252 C 310 292, 310 324, 310 357'],
     ];
     $initial = $capabilities[0] ?? [];
+    $labels = array_replace([
+        'center' => 'Your Organisation',
+        'mobileCenter' => 'Connected operating system',
+        'detail' => 'Connected capability',
+        'outcomes' => 'Engagement outcomes',
+    ], $section['labels'] ?? []);
 @endphp
 
 <aside class="security-ecosystem" data-security-ecosystem data-motion-reveal aria-label="Security ecosystem">
@@ -31,19 +37,18 @@
             @endforeach
             <g class="security-ecosystem__center" aria-hidden="true">
                 <rect x="238" y="188" width="144" height="64" rx="4" />
-                <text x="310" y="215" text-anchor="middle">Your</text>
-                <text x="310" y="236" text-anchor="middle">Organisation</text>
+                <text x="310" y="226" text-anchor="middle">{{ $labels['center'] }}</text>
             </g>
         </svg>
 
         <div class="security-ecosystem__mobile-center" aria-hidden="true">
-            <span>Connected operating system</span>
-            <strong>Your Organisation</strong>
+            <span>{{ $labels['mobileCenter'] }}</span>
+            <strong>{{ $labels['center'] }}</strong>
         </div>
 
         <div class="security-ecosystem__nodes" aria-label="Connected security capabilities">
             @foreach ($capabilities as $capability)
-                @php($position = $positions[$loop->index])
+                @php($position = $positions[$loop->index] ?? $positions[array_key_last($positions)])
                 <button
                     class="security-ecosystem__node {{ $loop->first ? 'is-active' : '' }}"
                     type="button"
@@ -63,13 +68,13 @@
     </div>
 
     <div class="security-ecosystem__detail" aria-live="polite">
-        <span data-ecosystem-detail-label>Connected capability</span>
+        <span data-ecosystem-detail-label>{{ $labels['detail'] }}</span>
         <strong data-ecosystem-detail-title>{{ $initial['title'] ?? '' }}</strong>
         <p data-ecosystem-detail-description>{{ $initial['description'] ?? '' }}</p>
     </div>
 
     @if ($outcomes)
-        <div class="security-ecosystem__outcomes" aria-label="Engagement outcomes">
+        <div class="security-ecosystem__outcomes" aria-label="{{ $labels['outcomes'] }}">
             @foreach ($outcomes as $outcome)
                 <span>
                     <b>{{ sprintf('%02d', $loop->iteration) }}</b>
