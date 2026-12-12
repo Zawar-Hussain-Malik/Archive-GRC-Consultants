@@ -4,6 +4,18 @@ The agreed business name is **Achieve GRC Consultants**. Production deployment r
 
 ## Completed in this development pass
 
+### ISO 27001 operating registers and applicability
+
+- Added assets, risk assessments, treatment plans and evidenced residual assessments as individually owned records, with immutable revisions, named client decisions, change logs and private CSV exports. Earlier approved releases survive new drafts.
+- Risk calculations use explicitly confirmed operational 5×5 criteria pinned to the exact approved risk-methodology document. Inherent/current assessments, estimated treatment targets and evidenced observed residual assessments remain distinct.
+- Named risk owners approve treatment plans. Actual implementation is recorded separately with dated evidence references. Risk-owner acceptance requests require a separate named authority decision, rationale and expiry; revoked, expired or stale acceptances are ineffective.
+- Added 93 initially undecided Annex A references with original Achieve prompts and additional custom controls. Inclusion/exclusion needs justification, basis, scope and individual client confirmation. Complete SoA snapshots receive separate exact-version approval; applicability does not exclude clauses 4–10 or assert control effectiveness.
+- Approval paths check current company/context, operational criteria and exact reviewed dependency revisions. Parent risk bindings cannot change through a later draft. Frozen SoA views/exports flag changed dependencies or expired evidence. Choices are bounded/searchable and history is paginated.
+- One independent final review was completed; material findings were corrected with regressions, including actual MariaDB case-insensitive control-key handling. Browser checks additionally found and fixed treatment-detail rendering and linked-risk SoA validation gaps.
+- The additive local migration was applied after a database backup; existing counts remained 0 clients, 1 staff account, 21 pages and 0 module grants. Synthetic browser records were confined to a separate SQLite fixture.
+
+Implementation is on `feature/iso27001-operating-registers`; see `docs/superpowers/plans/2026-12-12-operating-registers.md`. Processing remains local. Evidence references record client declarations; evidence uploads/connectors and automated operating-effectiveness checks remain later work.
+
 ### Controlled ISO 27001 preparation documents
 
 - Added a local generation library with eight original Achieve templates: scope, information security/access/supplier policies, document control, incident response, backup/recovery and risk assessment/treatment methodology. This is a focused preparation pack requiring client/practitioner review, not a complete operating ISMS or certification assertion.
@@ -63,6 +75,13 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 
 ## Verification
 
+- Operating-register final full SQLite and isolated MariaDB suites: **188 tests, 1,737 assertions each**, passed sequentially, including the existing website, portal, imports and controlled-document coverage. New register coverage includes 26 tests, permission/source/concurrency failures, risk-owner/authority separation, evidenced residual assessments, full 93-control snapshots and private exports.
+- Isolated browser checks passed asset/risk/plan review and approval, implementation recording, separate observed assessment approval, explicit risk acceptance request and authority decision, linked-risk control confirmation, incomplete SoA rejection and a complete synthetic 93-control SoA submission/approval. Private CSV exports included implementation/evidence details and decision/approval dates; anonymous export access redirected to login. All six checked register/SoA screens fit 390px without horizontal overflow.
+- The temporary port 8002 fixture server was stopped; the main website, health check and staff/client login pages returned HTTP 200 on port 8000. Real client data was not added.
+- PHP formatting, Blade compilation and compiled PHP syntax, module route listing, JavaScript syntax, Composer validation and whitespace checks passed. Private logs, fixture databases and backups remain ignored.
+
+Earlier phase verification retained below:
+
 - Controlled-document focused suite: **27 tests, 204 assertions**, passed, including exact approvals, immutable history, stale/cross-tenant/access failures, no-change reviews, replay/replacement, placeholders, full-length edits, interval/due-date history, recovery and legacy route preservation.
 - Final complete SQLite and MariaDB runs: **162 tests, 1,243 assertions each**, passed sequentially, including existing website, portal, engagement-download, foundation and import coverage.
 - Isolated browser checks passed eight-document generation, scope edits, named approval, review without change, risk-criteria approval, three-month interval changes, invalid-return recovery and private text/HTML exports. Library/document layouts had no horizontal overflow at 390px.
@@ -94,6 +113,6 @@ Staff credentials remain in the untracked `.env`; seeding does not rotate them. 
 
 ## Deferred
 
-Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, a larger practitioner-validated template library, Statement of Applicability, operating risk/asset registers, evidence and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance and the eight-document controlled preparation pack are implemented; authoritative baselines and document releases require explicit client approval. Real-client corpus/template validation, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
+Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, a larger practitioner-validated template library, evidence attachments/connectors and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance, controlled preparation documents and the operating registers/SoA slice are implemented; authoritative baselines and releases require explicit client approval. Real-client corpus/template/control mapping validation, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
 
 Production hosting/domain/HTTPS, external mail delivery, malware scanner deployment, operational backups and restore drills, production monitoring and real-client acceptance testing remain future release work. No production deployment or remote Git push was performed.

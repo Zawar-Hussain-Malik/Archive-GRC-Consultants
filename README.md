@@ -18,9 +18,25 @@ Clients maintain shared business information at `/portal/company`. Active member
 
 At `/portal/modules`, clients can request access and open authorised modules. Account owners assign programme managers, contributors, approvers or viewers to existing users in their organisation. Managers/contributors prepare the ISO 27001 context and scope, submit the saved draft against the company revision they reviewed, and an owner or named approver approves or returns it for changes. Base read-only users cannot gain write access through programme roles. Suspended and archived modules retain readable baselines; blocked access is hidden from clients. Access changes and approvals are audited, and stale forms are rejected.
 
-Activation records a declared setup baseline. Automated document imports, generated policies, Statement of Applicability, risks, evidence and certification readiness are planned for later phases. This phase uses manual forms and named approvals.
+Activation records a declared setup baseline. Local document imports, controlled document generation and operating registers/SoA build on that baseline as described below. Evidence connectors and broader readiness automation remain later phases.
 
 ## Local setup on Windows
+
+### Assets, risks, treatments and Statement of Applicability
+
+Open **ISO 27001 → Asset and risk registers** or **Statement of Applicability**. Assets, risks, treatment plans and post-treatment observations are separate records with accountable client owners, immutable revisions, exact source/dependency links, named approvals and change history. A new draft preserves the earlier approved release. Managers/contributors prepare and submit; programme approvers/account owners review assets, risks and observations. The named risk owner separately authorises treatment plans.
+
+First approve the current risk methodology document, then explicitly confirm its operational 5x5 scoring bands, review period and named acceptance authority. Free-text document generation settings are provenance; the platform does not silently treat them as executable criteria. Ratings must be 1–5; the server calculates likelihood × maximum confidentiality/integrity/availability impact under the pinned criteria. New approved criteria, scope or linked assets require reassessment before dependent approvals.
+
+Risks distinguish inherent/current assessments. Treatment plans contain target estimates, actions, necessary controls, resources, ownership and due dates. Approval does not mark work implemented or reduce observed scores. Record actual treatment execution with dated evidence references; only then prepare a separate post-treatment observation for client approval. Evidence references are client-declared locators and assessment notes; automated evidence collection and attachment workflows are later work.
+
+Risk acceptance requires an explicit named risk-owner request with rationale, chosen assessment and expiry, followed by a separate decision by the confirmed acceptance authority. Requests alone are not effective acceptance. Revoked, expired or source-stale decisions are visibly ineffective, and individual risk acceptance is separate from methodology, treatment and SoA approval.
+
+Initialise the SoA to create 93 undecided Annex A reference IDs and original Achieve review prompts, with support for extra necessary controls. Both inclusion and exclusion require justification, business/obligation basis and scope; included controls require ownership and implementation/evidence arrangements. Declared implementation is independent of applicability and requires dated evidence when marked implemented. Approved treatment necessities cannot be silently excluded. Each saved control decision is individually confirmed by an authorised client against its exact hash and scope sources. All reference/custom controls must be confirmed before submitting and approving a complete immutable SoA snapshot. These decisions cannot exclude management-system responsibilities in clauses 4–10.
+
+Private CSV exports distinguish latest drafts, approved record releases and exact SoA snapshots; spreadsheet formulas are escaped. Legacy engagement document URLs remain intact. The catalogue contains original review questions, not reproduced normative ISO text; practitioner mapping/real-client validation and operating-effectiveness assessment remain necessary release work.
+
+Forms pin the exact approved dependency releases shown to the client and reject unseen replacements or stale operational-criteria submissions. Approved parent-risk bindings cannot be reassigned through a new draft. Frozen SoA views and exports flag changed scope/dependencies or expired evidence while preserving historical decisions. CSV snapshots include implementation arrangements, evidence requirements, review dates and named approval dates. Reference and owner searches bound large choice lists; per-control confirmation status and named authority decisions are visible in the workspace.
 
 ### Controlled ISO 27001 documents
 

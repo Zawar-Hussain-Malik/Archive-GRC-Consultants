@@ -1,0 +1,1 @@
+@csrf<input type="hidden" name="version" value="{{ $record->version }}"><input type="hidden" name="revision_id" value="{{ $record->latest_revision_id }}"><input type="hidden" name="content_hash" value="{{ $record->latestRevision->content_hash }}">

@@ -34,15 +34,18 @@ use App\Http\Controllers\Portal\EngagementController as ClientEngagementControll
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
 use App\Http\Controllers\Portal\ModuleController;
 use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
+use App\Http\Controllers\Portal\OperatingRegistersController;
 use App\Http\Controllers\Portal\ProfileController as ClientProfileController;
 use App\Http\Controllers\Portal\ProgrammeDocumentController;
 use App\Http\Controllers\Portal\RequestController as ClientRequestController;
 use App\Http\Controllers\Portal\SecurityController as ClientSecurityController;
+use App\Http\Controllers\Portal\SoaController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\EnsureAssignedClientAccess;
 use App\Http\Middleware\EnsureClientUserIsActive;
 use App\Http\Middleware\EnsureStaffIsActive;
+use App\Models\IsmsRecord;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -98,6 +101,24 @@ Route::prefix('portal')
         Route::post('modules/{clientModule}/documents/{document}/review', [ProgrammeDocumentController::class, 'review'])->name('controlled-documents.review');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}', [ProgrammeDocumentController::class, 'show'])->name('controlled-documents.revision');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}/download', [ProgrammeDocumentController::class, 'download'])->name('controlled-documents.download');
+        Route::post('modules/{clientModule}/registers/method', [OperatingRegistersController::class, 'method'])->name('registers.method');
+        Route::post('modules/{clientModule}/registers/treatments/{record}/progress', [OperatingRegistersController::class, 'progress'])->name('registers.progress');
+        Route::post('modules/{clientModule}/registers/risks/{record}/acceptance', [OperatingRegistersController::class, 'acceptance'])->name('registers.acceptance');
+        Route::post('modules/{clientModule}/registers/acceptances/{acceptance}/{action}', [OperatingRegistersController::class, 'acceptanceDecision'])->whereNumber('acceptance')->whereIn('action', ['approve', 'reject', 'revoke'])->name('registers.acceptance-decision');
+        Route::get('modules/{clientModule}/registers/{kind}/export', [OperatingRegistersController::class, 'export'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->name('registers.export');
+        Route::get('modules/{clientModule}/registers/{kind}', [OperatingRegistersController::class, 'index'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->name('registers.index');
+        Route::post('modules/{clientModule}/registers/{kind}', [OperatingRegistersController::class, 'store'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->name('registers.store');
+        Route::get('modules/{clientModule}/registers/{kind}/{record}', [OperatingRegistersController::class, 'show'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->name('registers.show');
+        Route::patch('modules/{clientModule}/registers/{kind}/{record}', [OperatingRegistersController::class, 'update'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->name('registers.update');
+        Route::post('modules/{clientModule}/registers/{kind}/{record}/{action}', [OperatingRegistersController::class, 'decide'])->whereIn('kind', array_keys(IsmsRecord::KINDS))->whereIn('action', ['submit', 'approve', 'return'])->name('registers.decide');
+        Route::get('modules/{clientModule}/soa', [SoaController::class, 'index'])->name('soa.index');
+        Route::post('modules/{clientModule}/soa/initialize', [SoaController::class, 'initialize'])->name('soa.initialize');
+        Route::post('modules/{clientModule}/soa/custom', [SoaController::class, 'custom'])->name('soa.custom');
+        Route::get('modules/{clientModule}/soa/entries/{entry}', [SoaController::class, 'entry'])->name('soa.entry');
+        Route::patch('modules/{clientModule}/soa/entries/{entry}', [SoaController::class, 'save'])->name('soa.save');
+        Route::post('modules/{clientModule}/soa/entries/{entry}/confirm', [SoaController::class, 'confirm'])->name('soa.confirm');
+        Route::get('modules/{clientModule}/soa/revisions/{revision}/export', [SoaController::class, 'export'])->name('soa.export');
+        Route::post('modules/{clientModule}/soa/{action}', [SoaController::class, 'decide'])->whereIn('action', ['submit', 'approve', 'return'])->name('soa.decide');
         Route::get('history', ClientHistoryController::class)->name('history');
         Route::get('engagements/{engagement}', [ClientEngagementController::class, 'show'])->name('engagements.show');
         Route::get('conversations', [ClientConversationController::class, 'index'])->name('conversations.index');
