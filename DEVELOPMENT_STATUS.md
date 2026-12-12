@@ -4,6 +4,19 @@ The agreed business name is **Achieve GRC Consultants**. Production deployment r
 
 ## Completed in this development pass
 
+### Local document and ZIP assistance
+
+- Added dedicated private company/ISO intake for authorised modules, independent of legacy engagement document uploads. Administrators select documented source/working retention periods before uploads are enabled; no real-client policy or demo records were provisioned.
+- Added atomic same-database queue insertion, upload replay keys, checksums, consent, per-file reports, bounded ZIP inspection, scan/quarantine handling and local extraction from text PDFs, DOCX tables/paragraphs, XLSX cells, CSV and UTF-8 TXT. Optional local Tesseract supports English image OCR. No documents are sent to an external AI provider.
+- Added source-backed suggestions from explicit labels, adjacent headings and tables; conflicting values remain separate choices. Unknown or ambiguous names and unreadable/unsupported sources require manual follow-up. Broad prose interpretation, reporting-hierarchy inference and scanned-PDF OCR are outside this local parser's coverage.
+- Added named owner review with accept/edit/reject decisions, source/value hashes, current-draft comparison and stale-version checks. Only selected draft fields change. Company baseline and activation approval remain separate explicit actions; imported signatures do not execute new approvals.
+- Added cancellation, recoverable retries, attempt tokens and short final-promotion locks. Revoked/cancelled/replaced work cannot publish proposals. Cleanup checks and batch-directory reconciliation cover interrupted members; holds block disposal and destructive retry. Expiry removes raw/working material while preserving approved company history.
+- Completed independent review and fixed all nine Important findings with regression coverage. Also addressed the four related minor observations. A late worker-failure callback cannot fail its replacement attempt.
+- Applied both additive import migrations after the development backup. Preserved application counts: 0 clients, 1 staff account, 21 pages and 0 grants. Browser uploads and approvals used the separate SQLite fixture database only.
+- Enabled the installed PHP zip extension, backed up the previous configuration, and set local upload/request limits to 20/21 MB. Main site, database/imports worker and retention scheduler are running locally; the fixture server is stopped. These local processes do not install production supervision or startup services.
+
+Implementation is on `feature/iso27001-document-imports`. The user requested import assistance ahead of the roadmap's controlled-document-generation phase. Local parsing was selected explicitly; no broad extraction accuracy percentage is claimed. See `docs/superpowers/plans/2026-12-12-local-document-imports.md` and README for usage, limits and worker/scheduler commands.
+
 ### ISO 27001 platform foundation
 
 - Added an independent compliance-module catalogue, starting with ISO 27001:2022 and Amendment 1:2024. Administrator authorisation is separate from public framework publication, engagement status and standards labels.
@@ -37,8 +50,10 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 
 ## Verification
 
-- Full SQLite regression suite through `php artisan test --compact`: **107 tests, 796 assertions**, passed, including all previous public/portal regressions and 24 compliance tests.
-- Full MariaDB integration suite through the repeatable test script: **107 tests, 796 assertions**, passed against the isolated test database.
+- Full SQLite regression suite through `php artisan test --compact`: **135 tests, 1,039 assertions**, passed, including previous website/portal/foundation coverage and 28 import tests.
+- Full MariaDB integration suite through the repeatable script: **135 tests, 1,039 assertions**, passed against the isolated test database. Suites ran sequentially because their fake-storage directory is shared.
+- Focused final import suite: **28 tests, 243 assertions**, passed. Failure cases cover hostile paths/links, encryption/expansion, scan quarantine, unsupported formats, unsafe XML, cancelled/revoked work, stale review, empty values, conflicts, replay, retention/holds/orphans and cleanup/dispatch failure.
+- Isolated browser checks passed actual database-queued TXT and ZIP upload, source review, draft updates and separate company/activation approvals. A real HTTP submission with 400 suggestions succeeded within PHP's form limit. Import list/report/review had no horizontal overflow at 390px.
 - Independent Phase 1 review completed; four material findings were fixed with six added HTTP regressions. Focused suite: **24 tests, 224 assertions**, passed.
 - Isolated browser checks passed administrator grant, owner company approval, manager draft/submission and owner activation approval, plus a second baseline retaining the first. Managers had no approval control. Person-row removal/addition retained all submitted people. Company/module screens had no horizontal overflow at 390px; no console errors observed.
 - Public browser checks: all five public pages and both login pages return 200; service tabs, PDCA, framework filtering/expansion, About panels, all six service choices, all nine framework choices, framework-only enquiry progression and mobile navigation work. No browser console errors observed; no horizontal overflow on checked 390px home/contact layouts.
@@ -62,6 +77,6 @@ Staff credentials remain in the untracked `.env`; seeding does not rotate them. 
 
 ## Deferred
 
-AI document/ZIP extraction, generated policies/procedures, Statement of Applicability, risks, assets, evidence and ongoing control automation remain later compliance-platform phases. Phase 1 activation uses manual input and explicit client approval.
+Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, generated policies/procedures, Statement of Applicability, risks, assets, evidence and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance is implemented; authoritative baselines still require explicit client approval. Real-client corpus accuracy, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
 
 Production hosting/domain/HTTPS, external mail delivery, malware scanner deployment, operational backups and restore drills, production monitoring and real-client acceptance testing remain future release work. No production deployment or remote Git push was performed.

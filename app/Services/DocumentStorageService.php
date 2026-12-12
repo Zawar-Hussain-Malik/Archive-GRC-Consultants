@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\Process\Process;
 use Throwable;
 
 class DocumentStorageService
@@ -90,32 +89,6 @@ class DocumentStorageService
 
     private function scan(DocumentVersion $version): array
     {
-        $absolutePath = Storage::disk($version->disk)->path($version->stored_path);
-        $contents = file_get_contents($absolutePath);
-
-        if (is_string($contents) && str_contains($contents, 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE')) {
-            return ['status' => 'failed', 'message' => 'Known antivirus test signature detected.'];
-        }
-
-        $scannerPath = config('documents.scanner_path');
-        if (! $scannerPath) {
-            return ['status' => 'unavailable', 'message' => 'No malware scanner is configured for this environment.'];
-        }
-
-        try {
-            $process = new Process([$scannerPath, '--no-summary', $absolutePath]);
-            $process->setTimeout(60);
-            $process->run();
-
-            return match ($process->getExitCode()) {
-                0 => ['status' => 'passed', 'message' => 'No malware detected.'],
-                1 => ['status' => 'failed', 'message' => trim($process->getOutput().$process->getErrorOutput()) ?: 'Malware detected.'],
-                default => ['status' => 'error', 'message' => trim($process->getErrorOutput()) ?: 'The malware scan could not be completed.'],
-            };
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return ['status' => 'error', 'message' => 'The malware scanner could not be started.'];
-        }
+        return app(PrivateFileScanner::class)->scan(Storage::disk($version->disk)->path($version->stored_path));
     }
 }

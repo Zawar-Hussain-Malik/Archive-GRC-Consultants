@@ -10,6 +10,8 @@ The confirmed name is **Achieve GRC Consultants**. The local runtime, seeder saf
 
 The first compliance-platform phase adds a separate standards-module catalogue, administrator grants, explicit consultant assignments, programme roles, shared company drafts with approved revisions, and client-approved ISO 27001 activation. The approved roadmap is in `docs/superpowers/specs/2026-12-12-iso27001-platform-design.md`; the Phase 1 implementation and checks are recorded in `docs/superpowers/plans/2026-12-12-iso27001-foundation.md`. Existing marketing and delivery workflows remain available. AI extraction, generated management-system content, SoA and risk workflows belong to later phases.
 
+The next implemented slice is local existing-document/ZIP assistance, requested ahead of controlled document generation. It adds private queued intake, safe archive checks, local PDF/Office/text extraction, source-backed suggestions, named owner review into existing drafts, and configurable retention/holds. External AI is disabled by design per the user's instruction. Broad semantic interpretation and scanned-PDF OCR remain future work; missing/unreadable information has a manual path. See `docs/superpowers/plans/2026-12-12-local-document-imports.md` and the latest verification in DEVELOPMENT_STATUS.md.
+
 Achieve GRC is a consultancy platform combining a public marketing website, internal operations system, and organisation-scoped client delivery portal. The folder's old name, Archive GRC Consultants, is not the intended business name.
 
 The business workflow is:

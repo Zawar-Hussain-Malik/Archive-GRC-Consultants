@@ -4709,3 +4709,5 @@ textarea:focus {
 }
 .portal-panel details { margin-block: .75rem; }
 .portal-panel summary { cursor: pointer; font-weight: 600; }
+.compliance-import-source { padding: 1rem 0; border-bottom: 1px solid #dce4ec; }
+.compliance-hash { overflow-wrap: anywhere; }

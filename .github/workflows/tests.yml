@@ -37,6 +37,7 @@ jobs:
           extensions: pdo_sqlite, pdo_mysql, fileinfo, intl, mbstring, zip
           coverage: none
       - run: composer install --no-interaction --prefer-dist
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/phpunit
       - run: vendor/bin/phpunit --configuration phpunit.mysql.xml

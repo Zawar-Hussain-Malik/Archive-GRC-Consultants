@@ -10,6 +10,7 @@
 @endphp
 <div class="portal-page">
     <div class="portal-page-heading"><div><p class="portal-kicker">Management system</p><h1>{{ $programme->module->name }}</h1><p>{{ $programme->module->edition }} · {{ $programme->label() }}</p></div><div class="portal-heading-actions"><a href="{{ route('portal.modules.index') }}" class="portal-secondary-button">All modules</a><a href="{{ route('portal.company.edit') }}" class="portal-secondary-button">Company profile</a></div></div>
+    <section class="portal-panel"><h2>Bring your existing documents</h2><p>Upload company information, existing ISO documents or a ZIP. Review extracted suggestions before updating your drafts, or continue with the manual forms below.</p><a class="portal-secondary-button" href="{{ route('portal.imports.index', $programme) }}">Import existing documents</a></section>
     @if($programme->access_status !== 'granted')<div class="flash">Read-only: {{ $programme->label() }}. Existing approved baselines remain available.</div>@endif
     @if(!$profile?->currentRevision)<div class="flash">An account owner must approve the company profile before activation can be submitted.</div>@else<p>Current company baseline: revision {{ $profile->currentRevision->number }} · {{ $profile->currentRevision->data['legal_name'] }}.</p>@endif
     @if($programme->currentActivation)

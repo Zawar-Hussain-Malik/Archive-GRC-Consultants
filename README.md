@@ -22,6 +22,24 @@ Activation records a declared setup baseline. Automated document imports, genera
 
 ## Local setup on Windows
 
+### Local existing-document assistance
+
+From an authorised ISO 27001 workspace, choose **Import existing documents**. An administrator first selects documented original-source and extracted-material retention periods on the client's Compliance screen. Upload consent is required. Periods apply prospectively; each batch shows its actual disposal dates. Administrators can place/release disposal holds with an audited reason.
+
+Uploads use a separate private intake store and the **database / imports** queue, even when the legacy application's queue default is synchronous. Its database connection must match the application's connection so uploads and queue insertion commit together. Upload forms carry a replay key; deliberately importing another pack requires a fresh form. Start a worker alongside the web server:
+
+~~~powershell
+.\scripts\start-import-worker.ps1
+~~~
+
+Enable PHP's `zip`, `dom` and `fileinfo` extensions. Set `IMPORT_PDFTOTEXT_PATH` to a local Poppler `pdftotext` executable (the Windows default is the Git installation's copy). Optional `IMPORT_TESSERACT_PATH` enables English image OCR. No external AI or document service is called. PDF scans require a text/OCR export; unavailable tools and unreadable files appear in the report. DOCX/XLSX XML, CSV and UTF-8 TXT are parsed locally; macro/legacy formats, embedded Office content, encrypted files and nested ZIPs need conversion. Extraction recognises explicit labels, adjacent headings and tables; it does not interpret arbitrary prose or infer reporting hierarchies. It proposes named management only when a name is explicitly supplied.
+
+Inspect the file report, source excerpts and current drafts. Account owners accept/edit/reject every suggestion, choosing one value per conflicting field. Confirmation updates only selected draft fields and records the named reviewer and decision hashes. Accepting both management name and title also adds that named role to the company draft, as disclosed in the form. Blank accepted values are rejected. Company baseline approval and ISO activation approval remain separate explicit steps. Managers/contributors can upload; viewers cannot write. Cancel removes unaccepted intake material unless held; failed or stalled work can be retried while originals are retained. A stalled worker exposes retry after three minutes; a cancelled or replaced attempt cannot publish. Replayed jobs do not duplicate suggestions. Retry checks cleanup before requeuing and is blocked by disposal holds. Expiry reconciles the entire batch directory, including interrupted attempt files. A blocked archive member quarantines the parent archive download while safe document proposals remain available; unsupported members cannot be downloaded individually.
+
+Schedule `php artisan schedule:run` every minute to execute hourly `compliance:expire-imports`, or run that command directly in development. Disposal removes original uploads/archive members and extracted working text/candidates on their respective due dates; approved company/activation records remain separate. Holds pause disposal. This does not implement provider deletion, backup expiry or the platform-wide client-exit workflow; those remain production retention work. Configure real-client contractual periods, scanner enforcement and operational scheduling before pilot ingestion. Development does not silently provision a retention policy for real clients.
+
+Intake limits are in `config/imports.php`: 10 uploads / 20 MB combined, 100 archive members, 10 MB per member, 50 MB expanded, 100:1 expansion, 100 PDF pages, 1 MB per-source text/Office XML part, 2 MB total extracted text, 10,000 units and 400 suggestions. The review limit fits PHP's standard 1,000-input limit; a 400-suggestion browser submission was verified. Parser time/output and the overall job budget are bounded. Configure the web server/PHP upload and request limits to match the intended intake limit (`upload_max_filesize=20M`, `post_max_size=21M`); smaller server limits still apply. Existing engagement upload rules are unchanged.
+
 The current workstation uses C:/xampp85, MariaDB on port 3306 and this checkout on E:. The scripts locate PHP on PATH, then try C:/xampp85/php/php.exe and C:/xampp/php/php.exe. They resolve project paths from their own location.
 
 Enable PHP's intl, pdo_mysql, pdo_sqlite and fileinfo extensions. Composer's check-platform-reqs command checks the remaining package requirements.
