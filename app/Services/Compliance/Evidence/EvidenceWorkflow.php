@@ -37,7 +37,7 @@ class EvidenceWorkflow
         $rules['period_start'] = ['required', 'date_format:Y-m-d', 'before_or_equal:period_end'];
         $rules['period_end'] = ['required', 'date_format:Y-m-d', 'before_or_equal:observed_at'];
         $rules['observed_at'] = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
-        $rules['review_due'] = ['required', 'date_format:Y-m-d', 'after_or_equal:today'];
+        $rules['review_due'] = ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:9998-12-31'];
         $rules[$update ? 'version' : 'request_key'] = $update ? ['required', 'integer', 'min:0'] : ['required', 'uuid'];
 
         return $rules;

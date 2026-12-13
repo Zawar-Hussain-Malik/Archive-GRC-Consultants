@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 Schedule::command('compliance:expire-imports')->hourly()->withoutOverlapping();
 Schedule::command('compliance:expire-evidence')->hourly()->withoutOverlapping();
+Schedule::command('compliance:run-tasks')->hourly()->withoutOverlapping();

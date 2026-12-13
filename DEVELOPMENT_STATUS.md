@@ -4,6 +4,18 @@ The agreed business name is **Achieve GRC Consultants**. Production deployment r
 
 ## Completed in this development pass
 
+### Recurring compliance tasks, evidence reminders and overdue tracking
+
+- Added versioned, owned schedules with explicit cadence, calendar anchor, timezone and reminder lead. Issued periods retain their own owner/due/instructions snapshots. Anchored months/years avoid short-month/leap-year drift; end-of-day UTC cutoffs respect task timezones/DST. Bounded catch-up retains missed obligations rather than skipping them.
+- Owners submit actual activity results, performed dates and references; programme approvers review exact completion submissions. Explicit reassignment/rescheduling, returns, cancellation and reopening preserve history. Future schedule changes and pause/resume do not rewrite issued work. Completion does not modify ISO evidence/control/risk approvals.
+- Current approved evidence releases generate owner/due review tasks through the local command. Drafts do not. Source replacements/withdrawals supersede older review tasks; automatic source tasks cannot be separately completed or deferred to bypass evidence approval. Views/counts reflect source changes before the next reconciliation.
+- Added daily deduplicated, targeted in-app reminders for active owners and pending-work approvers, respecting portal opt-outs and fresh module access. No email/external delivery is invoked. Blocked notices are hidden across inbox/read/count/dashboard while legacy notices remain available. Inactive/viewer owners are flagged; suspended/archived work receives no new generation/reminders.
+- Added module task/schedule screens, filters, history and a separate portal operating-work summary. The hourly command is `compliance:run-tasks`. Evidence review dates use the existing application date timezone; schedules have explicit per-series timezones.
+- Only the named owner can submit completion. Early submissions notify approvers before the due reminder window. Exact owner/release ID searches reach records beyond bounded name results; inactive owner reassignment is explicit. Generated skipped civil dates roll forward with an audited original date, legacy invalid evidence dates appear as blocked tasks, and broken series retain their cursor and diagnostic without blocking unrelated reminders.
+- Additive migrations009/010 were applied after `storage/local-tasks-before.sql` and `storage/local-tasks-review-before.sql`; main counts remained0clients/1staff/21pages/0grants and0notifications/evidence/register/document records. Browser work uses a separate synthetic SQLite fixture.
+
+Implementation is on `feature/iso27001-recurring-tasks`; plan: `docs/superpowers/plans/2026-12-13-recurring-tasks.md`. Production remains deferred.
+
 ### Local evidence uploads linked to ISO 27001 records
 
 - Added a private evidence library, immutable file/metadata revisions and explicit links to exact control decisions and approved risk/treatment releases. One artifact can support multiple targets when the client approves its scope/period suitability.
@@ -86,6 +98,13 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 - Enabled the installed PHP intl extension (original php.ini backed up locally) and refreshed Composer lock metadata without upgrading package versions.
 
 ## Verification
+
+- Recurring-task final complete SQLite and isolated MariaDB suites: **246 tests, 2,648 assertions each**, passed sequentially. The new task suite has **31 tests, 519 assertions**, including owner-only submission, exact approval/replay/access boundaries, recurrence/DST/leap dates, catch-up, evidence supersession, early review/deduplication/opt-outs, calendar failure isolation, legacy deadline recovery and bounded reconciliation queries. Existing website, portal, import, controlled-document, register and evidence tests remain green.
+- One fresh independent review completed; material findings were fixed in one pass with observed failing-then-passing regressions. Generated skipped dates retain each period and an audited adjustment, invalid legacy evidence deadlines appear as blocked source-review work, and a bad series cannot roll back unrelated reminders. Owner/proof choice reachability, unavailable-owner handling and invalid zero evidence references were covered as workflow integrity fixes.
+- Isolated browser checks passed schedule creation/pause/future edits/resume, explicit reassignment/rescheduling, owner submission, separate client approval/return, cancellation/reopening, form recovery and source-only evidence review. An early submission due June 2027 generated exactly one approver reminder across two command runs. Non-owner approvers had no submission control. Exact owner/release searches and eight 390px task/schedule/dashboard/notification screens passed without horizontal overflow.
+- Backed-up additive migrations preserved local record counts. Formatting, Blade compilation/compiled PHP syntax, route registration, Composer validation and all public JavaScript syntax passed. The hourly task command ran locally without external delivery. The synthetic port8002 server was stopped; main public/health/staff/client login pages returned200, and anonymous task access redirected to client login. Production remains pending; no remote push or deployment was performed.
+
+Earlier evidence-phase verification:
 
 - Final evidence-phase complete SQLite and isolated MariaDB suites: **215 tests, 2,129 assertions each**, passed sequentially, including all existing website, portal, foundation, imports, controlled-document and register coverage. The evidence feature has 27 behavioral scenarios covering exact approvals, roles/tenant boundaries, immutability, stale sources/consent/hold forms, malformed uploads, private downloads, expiry and disposal.
 - Isolated browser checks passed retention selection, uploads linked to controls/risks/plans, submission/approval/return/withdrawal, metadata-only reuse, replacement artifacts, old-release downloads, quarantine, staff disposal holds and stale consent/hold rejection. Private downloads returned the exact bytes with attachment/no-store headers; anonymous access redirected to login. Long filenames retained permitted suffixes and wrapped at 390px; five checked client screens and the staff retention screen had no horizontal overflow.

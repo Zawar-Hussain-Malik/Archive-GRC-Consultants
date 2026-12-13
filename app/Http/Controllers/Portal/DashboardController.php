@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClientModule;
+use App\Models\ComplianceTask;
 use App\Models\Engagement;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,6 +39,9 @@ class DashboardController extends Controller
             'nextActions' => $nextActions,
             'openConversations' => $client->conversationThreads()->where('status', '!=', 'resolved')->count(),
             'recentNotifications' => $clientUser->portalNotifications()->limit(5)->get(),
+            'complianceOutstanding' => ComplianceTask::visibleTo($clientUser)->outstanding()->count(),
+            'complianceOverdue' => ComplianceTask::visibleTo($clientUser)->overdue()->count(),
+            'complianceProgrammes' => ClientModule::where('client_id', $client->id)->whereNotIn('access_status', ['blocked', 'requested'])->whereHas('module', fn ($q) => $q->where('code', 'iso27001'))->get(),
         ]);
     }
 }

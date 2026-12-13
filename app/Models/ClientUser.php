@@ -76,7 +76,7 @@ class ClientUser extends Authenticatable
 
     public function portalNotifications(): HasMany
     {
-        return $this->hasMany(PortalNotification::class)->latest();
+        return $this->hasMany(PortalNotification::class)->visibleTo($this)->latest();
     }
 
     public function roleLabel(): string

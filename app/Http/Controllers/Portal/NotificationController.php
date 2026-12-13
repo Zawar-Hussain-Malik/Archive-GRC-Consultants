@@ -19,7 +19,7 @@ class NotificationController extends Controller
 
     public function read(Request $request, PortalNotification $notification): RedirectResponse
     {
-        abort_unless($notification->client_user_id === $request->user('client')->id, 404);
+        abort_unless($notification->client_user_id === $request->user('client')->id && $request->user('client')->portalNotifications()->whereKey($notification->id)->exists(), 404);
         $notification->update(['read_at' => $notification->read_at ?? now()]);
 
         return $notification->url ? redirect($notification->url) : back();

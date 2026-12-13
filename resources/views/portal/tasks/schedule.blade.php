@@ -1,0 +1,16 @@
+@extends('layouts.portal')
+@section('title',$schedule->title)
+@section('content')
+<div class="portal-page compliance-tasks"><div class="portal-page-heading"><div><p class="portal-kicker">Compliance schedule</p><h1>{{ $schedule->title }}</h1><p>{{ $schedule->status }} · Version {{ $schedule->version }} · {{ $schedule->owner_name }}</p></div></div>
+    @include('portal.tasks.nav')
+    <section class="portal-panel"><h2>Calendar settings</h2><p>Every {{ $schedule->interval }} {{ $schedule->cadence }} · Anchor {{ $schedule->anchor_date->toDateString() }} · {{ $schedule->timezone }} · Reminder lead {{ $schedule->remind_days_before }} days.</p><p class="compliance-prewrap">{{ $schedule->instructions }}</p>
+        @if($schedule->generation_error)<div class="flash">{{ $schedule->generation_error }}</div>@endif
+        @if($schedule->cadence==='once' && $schedule->next_index>0)<p>The one-time occurrence has been issued.</p>@else<p>Next unissued date: {{ $calendar->date($schedule->anchor_date->toDateString(),$schedule->cadence,$schedule->interval,$schedule->next_index) }}. At most 100 periods are issued per run; missed periods continue in the next run.</p>@endif
+        <p>Issued tasks keep their own owner and due date. Pause stops future issuance; existing tasks and their reminders remain active until explicitly resolved. To change cadence, anchor or timezone, pause this series and create a replacement schedule.</p>
+        @if($canEdit)<form method="POST" action="{{ route('portal.tasks.schedule-action',[$programme,$schedule,$schedule->status==='active'?'pause':'resume']) }}" class="portal-form">@csrf<input type="hidden" name="version" value="{{ old('version',$schedule->version) }}"><label><span>Reason</span><textarea name="reason" required maxlength="2000"></textarea></label><label><input type="checkbox" name="confirm" value="1" required> Change future issuance while preserving existing obligations.</label><button class="portal-secondary-button">{{ $schedule->status==='active'?'Pause future issuance':'Resume future issuance' }}</button></form>@endif
+    </section>
+    @if($canEdit)<section class="portal-panel"><h2>Future-period settings</h2><form method="GET" class="portal-form"><label><span>Find active owner</span><input name="owner_search" maxlength="200" value="{{ request('owner_search') }}"></label><button class="portal-secondary-button">Find owners</button></form><form method="POST" action="{{ route('portal.tasks.update',[$programme,$schedule]) }}" class="portal-form">@include('portal.tasks.schedule-form')</form></section>@endif
+    <section class="portal-panel"><h2>Issued periods</h2>@foreach($issued as $task) @include('portal.tasks.row') @endforeach{{ $issued->withQueryString()->links() }}</section>
+    <section class="portal-panel"><h2>Schedule version history</h2>@foreach($history as $revision)<details><summary>Revision {{ $revision->number }} · {{ $revision->actor_name }} · {{ $revision->created_at }}</summary><p>{{ $revision->reason }}</p><pre class="compliance-prewrap">{{ json_encode($revision->data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre><p class="compliance-hash">{{ $revision->content_hash }}</p></details>@endforeach{{ $history->withQueryString()->links() }}</section>
+</div>
+@endsection

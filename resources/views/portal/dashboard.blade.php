@@ -15,6 +15,7 @@
             </div>
         </div>
 
+        @include('portal.tasks.dashboard')
         <section class="portal-metrics">
             <article class="portal-metric">
                 <span>Active engagements</span>
