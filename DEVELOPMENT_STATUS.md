@@ -1,8 +1,20 @@
-# Development status — 12 December 2026
+# Development status — 13 December 2026
 
 The agreed business name is **Achieve GRC Consultants**. Production deployment remains intentionally pending while development continues.
 
 ## Completed in this development pass
+
+### Local evidence uploads linked to ISO 27001 records
+
+- Added a private evidence library, immutable file/metadata revisions and explicit links to exact control decisions and approved risk/treatment releases. One artifact can support multiple targets when the client approves its scope/period suitability.
+- Captures accountable owner, activity, source, operating period, observation/review dates, frequency and actual results. Named client submit/approve/return/withdraw decisions and access/change history are preserved; prior approved releases remain during new drafts.
+- Reuses the local scanner, validates actual byte-detected file types, quarantines failed/error scans, enforces required scanning and verifies file integrity on private attachment-only downloads. Development scanner-unavailable status is explicit; no external AI, archive extraction or cloud storage is involved.
+- Staff select retention before uploads, with snapshotted disposal dates and per-item holds. Metadata amendments do not renew file retention. Hourly disposal preserves history and retries failures; orphan cleanup has a 24-hour grace period.
+- Control, risk and treatment pages show linked revision status. Changed sources/dependencies, expired evidence or unavailable files cannot remain current. Approving evidence does not automatically lower scores, implement controls, execute plans or accept risk.
+- Independent review findings were reproduced and fixed: database-specific storage/cleanup isolation, preserved filename suffixes, bounded Office package validation, transitive control dependencies, exact retention consent and versioned disposal holds. Return/withdraw confirmations describe the actual action even for inaccessible artifacts. Working control decisions remain linkable before full SoA approval; evidence approval does not approve applicability.
+- Additive migrations 007 and 008 were applied after `storage/local-evidence-before.sql` and `storage/local-evidence-review-before.sql` backups; existing main counts remained 0 clients, 1 staff account, 21 pages and 0 grants. Browser data remains in a distinct synthetic SQLite fixture.
+
+Implementation is on `feature/iso27001-evidence`; plan: `docs/superpowers/plans/2026-12-13-evidence.md`. Production commissioning remains deferred.
 
 ### ISO 27001 operating registers and applicability
 
@@ -75,6 +87,13 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 
 ## Verification
 
+- Final evidence-phase complete SQLite and isolated MariaDB suites: **215 tests, 2,129 assertions each**, passed sequentially, including all existing website, portal, foundation, imports, controlled-document and register coverage. The evidence feature has 27 behavioral scenarios covering exact approvals, roles/tenant boundaries, immutability, stale sources/consent/hold forms, malformed uploads, private downloads, expiry and disposal.
+- Isolated browser checks passed retention selection, uploads linked to controls/risks/plans, submission/approval/return/withdrawal, metadata-only reuse, replacement artifacts, old-release downloads, quarantine, staff disposal holds and stale consent/hold rejection. Private downloads returned the exact bytes with attachment/no-store headers; anonymous access redirected to login. Long filenames retained permitted suffixes and wrapped at 390px; five checked client screens and the staff retention screen had no horizontal overflow.
+- One fresh independent review's material findings were fixed with failing-then-passing regressions. Additional tests cover empty/unsafe/oversized Office XML without ingestion, two revisions sharing one disposed artifact, and preservation of other database namespaces/unclassified files.
+- The temporary evidence fixture server on port 8002 was stopped. Main website, health and staff/client login pages returned HTTP 200 on port 8000; the evidence-expiry command ran successfully against the main empty evidence store. Formatting, compiled Blade/PHP syntax, routes, Composer and JavaScript checks passed. Private logs, backups and synthetic fixtures remain ignored.
+
+Earlier register-phase verification:
+
 - Operating-register final full SQLite and isolated MariaDB suites: **188 tests, 1,737 assertions each**, passed sequentially, including the existing website, portal, imports and controlled-document coverage. New register coverage includes 26 tests, permission/source/concurrency failures, risk-owner/authority separation, evidenced residual assessments, full 93-control snapshots and private exports.
 - Isolated browser checks passed asset/risk/plan review and approval, implementation recording, separate observed assessment approval, explicit risk acceptance request and authority decision, linked-risk control confirmation, incomplete SoA rejection and a complete synthetic 93-control SoA submission/approval. Private CSV exports included implementation/evidence details and decision/approval dates; anonymous export access redirected to login. All six checked register/SoA screens fit 390px without horizontal overflow.
 - The temporary port 8002 fixture server was stopped; the main website, health check and staff/client login pages returned HTTP 200 on port 8000. Real client data was not added.
@@ -113,6 +132,6 @@ Staff credentials remain in the untracked `.env`; seeding does not rotate them. 
 
 ## Deferred
 
-Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, a larger practitioner-validated template library, evidence attachments/connectors and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance, controlled preparation documents and the operating registers/SoA slice are implemented; authoritative baselines and releases require explicit client approval. Real-client corpus/template/control mapping validation, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
+Broad semantic AI extraction, scanned-PDF OCR, legacy conversion, a larger practitioner-validated template library, evidence connectors and ongoing control automation remain later compliance-platform work. Local document/ZIP assistance, controlled preparation documents, operating registers/SoA and evidence uploads are implemented; authoritative baselines and releases require explicit client approval. Real-client corpus/template/control mapping validation, contractual retention choices, production scanner provisioning, backup/provider disposal and the complete client-exit workflow remain pilot/release work.
 
 Production hosting/domain/HTTPS, external mail delivery, malware scanner deployment, operational backups and restore drills, production monitoring and real-client acceptance testing remain future release work. No production deployment or remote Git push was performed.

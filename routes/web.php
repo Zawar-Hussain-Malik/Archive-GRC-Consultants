@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\EngagementController;
 use App\Http\Controllers\Admin\EngagementDeliverableController;
 use App\Http\Controllers\Admin\EngagementMilestoneController;
 use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\EvidencePolicyController;
 use App\Http\Controllers\Admin\FrameworkController as AdminFrameworkController;
 use App\Http\Controllers\Admin\ImportPolicyController;
 use App\Http\Controllers\Admin\LandingPageController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Portal\ConversationController as ClientConversationCont
 use App\Http\Controllers\Portal\DashboardController as ClientDashboardController;
 use App\Http\Controllers\Portal\DocumentVersionController as ClientDocumentVersionController;
 use App\Http\Controllers\Portal\EngagementController as ClientEngagementController;
+use App\Http\Controllers\Portal\EvidenceController;
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
 use App\Http\Controllers\Portal\ModuleController;
 use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
@@ -101,6 +103,12 @@ Route::prefix('portal')
         Route::post('modules/{clientModule}/documents/{document}/review', [ProgrammeDocumentController::class, 'review'])->name('controlled-documents.review');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}', [ProgrammeDocumentController::class, 'show'])->name('controlled-documents.revision');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}/download', [ProgrammeDocumentController::class, 'download'])->name('controlled-documents.download');
+        Route::get('modules/{clientModule}/evidence', [EvidenceController::class, 'index'])->name('evidence.index');
+        Route::post('modules/{clientModule}/evidence', [EvidenceController::class, 'store'])->middleware('throttle:10,1,evidence-upload')->name('evidence.store');
+        Route::get('modules/{clientModule}/evidence/{evidence}', [EvidenceController::class, 'show'])->name('evidence.show');
+        Route::patch('modules/{clientModule}/evidence/{evidence}', [EvidenceController::class, 'update'])->middleware('throttle:10,1,evidence-update')->name('evidence.update');
+        Route::get('modules/{clientModule}/evidence/{evidence}/revisions/{revision}/download', [EvidenceController::class, 'download'])->name('evidence.download');
+        Route::post('modules/{clientModule}/evidence/{evidence}/{action}', [EvidenceController::class, 'decide'])->whereIn('action', ['submit', 'approve', 'return', 'withdraw'])->name('evidence.decide');
         Route::post('modules/{clientModule}/registers/method', [OperatingRegistersController::class, 'method'])->name('registers.method');
         Route::post('modules/{clientModule}/registers/treatments/{record}/progress', [OperatingRegistersController::class, 'progress'])->name('registers.progress');
         Route::post('modules/{clientModule}/registers/risks/{record}/acceptance', [OperatingRegistersController::class, 'acceptance'])->name('registers.acceptance');
@@ -156,6 +164,8 @@ Route::prefix('admin')
             Route::delete('clients/{client}/modules/{clientModule}/members/{clientUser}', [ComplianceController::class, 'removeMember'])->whereNumber('clientUser')->name('compliance.members.remove');
             Route::post('clients/{client}/staff', [ComplianceController::class, 'staff'])->name('compliance.staff');
             Route::post('clients/{client}/import-policy', [ImportPolicyController::class, 'store'])->name('compliance.import-policy');
+            Route::post('clients/{client}/evidence-policy', [EvidencePolicyController::class, 'store'])->name('compliance.evidence-policy');
+            Route::post('clients/{client}/evidence/{evidence}/hold', [EvidencePolicyController::class, 'hold'])->name('compliance.evidence-hold');
             Route::post('clients/{client}/imports/{importBatch}/hold', [ImportPolicyController::class, 'hold'])->name('compliance.import-hold');
             Route::delete('clients/{client}/staff/{user}', [ComplianceController::class, 'removeStaff'])->name('compliance.staff.remove');
         });

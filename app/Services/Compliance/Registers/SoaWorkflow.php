@@ -132,14 +132,26 @@ class SoaWorkflow
         if (! in_array($entry->applicability, ['include', 'exclude'], true) || ! filled($entry->justification) || ! filled($entry->basis) || ! filled($entry->scope)) {
             throw ValidationException::withMessages(['entries' => 'Every control needs an explicit inclusion/exclusion, justification, basis and scope.']);
         }
-        abort_unless(($entry->links['sources'] ?? []) === $this->guard->sources($module), 409, 'The company or ISO context changed after this control was prepared. Rebase and confirm it again.');
-        if ($entry->applicability === 'exclude') {
-            $this->notRequiredByPlan($module, $entry->control_key);
-        } else {
+        if ($entry->applicability === 'include') {
             $this->guard->user($module, (int) $entry->owner_user_id);
             if (! filled($entry->implementation_description) || ! filled($entry->evidence_requirements)) {
                 throw ValidationException::withMessages(['entries' => 'Included controls need ownership, implementation arrangements and evidence expectations.']);
             }
+        }
+        $this->currentDependencies($module, $entry);
+    }
+
+    /** Freshness is independent of whether a working decision is ready for SoA approval. */
+    public function currentDependencies(ClientModule $module, SoaEntry $entry): void
+    {
+        if ($entry->version > 0 || ! empty($entry->links)) {
+            abort_unless(($entry->links['sources'] ?? []) === $this->guard->sources($module), 409, 'The company or ISO context changed after this control was prepared. Rebase and confirm it again.');
+        }
+        if ($entry->owner_user_id) {
+            $this->guard->user($module, (int) $entry->owner_user_id);
+        }
+        if ($entry->applicability === 'exclude') {
+            $this->notRequiredByPlan($module, $entry->control_key);
         }
         if ($entry->implementation_state === 'implemented' && (! $entry->evidence_reference || ! $entry->evidence_date || ! $entry->evidence_review_due || $entry->evidence_review_due->isBefore(today()))) {
             throw ValidationException::withMessages(['entries' => 'Declared implementation needs dated evidence and a current review date.']);
