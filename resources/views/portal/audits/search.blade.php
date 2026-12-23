@@ -1,0 +1,1 @@
+<form method="GET" class="portal-form"><label><span>Find active people by name or #ID (up to 100 matches)</span><input name="owner_search" maxlength="200" value="{{ request('owner_search') }}"></label><button class="portal-secondary-button">Find people</button></form>

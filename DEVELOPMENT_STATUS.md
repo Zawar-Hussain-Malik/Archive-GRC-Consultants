@@ -1,8 +1,20 @@
-# Development status — 13 December 2026
+# Development status — 23 December 2026
 
 The agreed business name is **Achieve GRC Consultants**. Production deployment remains intentionally pending while development continues.
 
 ## Completed in this development pass
+
+### Internal audits, findings and corrective actions
+
+- Added planned internal audits with scope, criteria, date, named auditor/process owner and documented competence/objectivity. Auditor and process owner must differ. Planned audits can be revised with history; cancellation is restricted to unperformed audits without reports or findings.
+- Only the named auditor submits actual dates, sampling, results, limitations and supporting references. Client approvers accept or return the exact saved report and its captured finding set. Accepted reports are immutable; acceptance does not close findings or assert control effectiveness.
+- Findings can be recorded by programme editors or the named auditor while the audit is planned/returned. Standalone findings support incident/complaint/other source references. Observed findings can be corrected before action submission and before audit acceptance, retaining prior content and invalidating stale audit forms.
+- Named action owners submit actual correction, cause, corrective action, completion date and operating evidence references. A different authorised client approver records an actual effectiveness check before closure. Ineffective decisions return work to open; reopening and explicit reassignment/rescheduling preserve all prior cycles. Single-person programmes need another authorised approver to close these actions.
+- Added scoped, paginated lists/details/history, overdue filters, independent auditor/process-owner searches by name or exact #ID, and private timestamped JSON audit snapshots. Audit finding observations at report submission remain distinct from the current action state in exports. Snapshots include the selected audit and its findings/history only; they are not a complete certification/auditor pack.
+- One independent review identified returned-finding correction and two-person selection beyond the first 100 choices; both were reproduced by failing tests and fixed. Browser checks cover the complete three-person cycle and returned finding correction; five checked mobile pages have no horizontal overflow and the browser reported no console errors.
+- Backed up the development database to ignored `storage/local-audits-before.sql`, then applied only migration011. Existing counts stayed 0 clients/1 staff/21 pages/0 grants and 0 notifications/evidence/register/document records. Synthetic browser records are confined to a copied SQLite fixture on temporary port8002. The main local MariaDB/website were restarted without seeding.
+
+Implementation is on `feature/iso27001-audits-actions`; plan: `docs/superpowers/plans/2026-12-23-audits-corrective-actions.md`. Full final database verification is recorded below. Management review, metrics/objectives, suppliers/access/awareness and incident/change workflows remain subsequent operating slices. No external delivery, production deployment or remote push is included.
 
 ### Recurring compliance tasks, evidence reminders and overdue tracking
 
@@ -98,6 +110,9 @@ The approved roadmap and completed Phase 1 checklist are under `docs/superpowers
 - Enabled the installed PHP intl extension (original php.ini backed up locally) and refreshed Composer lock metadata without upgrading package versions.
 
 ## Verification
+
+- Audit/improvement final complete SQLite and isolated MariaDB suites: **269 tests, 2,869 assertions each**, passed sequentially after both review fixes. The audit feature adds 23 scenarios/221 assertions covering the report/action cycle, independent decisions, stale forms/replays, tenant/role/archived boundaries, cancellation/replanning, returned-observation correction, >100-person lookup reachability, dates, private exports, filtering, escaped rendering and navigation. Existing application suites remain green.
+- Isolated browser checks completed the actual three-person audit/action lifecycle, report return/correction/resubmission, reopening and future-date validation recovery. Five checked 390px pages fit without horizontal overflow; no console errors. Snapshot downloads returned200 with private/no-store headers, while anonymous export access redirected to login. The temporary8002 listener is stopped and main8000 public/health/staff/client login pages returned200. Formatting, compiled Blade/PHP syntax, routes and whitespace checks passed. Database backup/migration retained existing records. Production remains pending.
 
 - Recurring-task final complete SQLite and isolated MariaDB suites: **246 tests, 2,648 assertions each**, passed sequentially. The new task suite has **31 tests, 519 assertions**, including owner-only submission, exact approval/replay/access boundaries, recurrence/DST/leap dates, catch-up, evidence supersession, early review/deduplication/opt-outs, calendar failure isolation, legacy deadline recovery and bounded reconciliation queries. Existing website, portal, import, controlled-document, register and evidence tests remain green.
 - One fresh independent review completed; material findings were fixed in one pass with observed failing-then-passing regressions. Generated skipped dates retain each period and an audited adjustment, invalid legacy evidence deadlines appear as blocked source-review work, and a bad series cannot roll back unrelated reminders. Owner/proof choice reachability, unavailable-owner handling and invalid zero evidence references were covered as workflow integrity fixes.

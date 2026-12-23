@@ -131,6 +131,17 @@ Demo clients/requests are disabled by default. To explicitly initialize sample o
 
 Do not use migrate:fresh on the application database. It deletes existing data. PHPUnit's MariaDB configuration uses only archive_laravel_testing, with a test bootstrap guard rejecting the application database.
 
+## Internal audits and corrective actions
+
+Open **Client portal → Modules → ISO 27001 → Internal audits** or **Findings and corrective actions**.
+
+1. Plan scope, criteria, date and competent/objective auditor. The auditor and audited process owner must be different active people. Use independent name/#ID searches to find each person.
+2. The named auditor or programme editor records observed findings before report submission. The auditor submits actual date, samples, results, limitations and evidence references. A client approver accepts or returns the exact report. Planned/returned observations can be corrected with history; accepted reports remain immutable.
+3. Named finding owners submit corrections, cause analysis, actual corrective actions, completion dates and operating references. A **different authorised client approver** records the effectiveness method and actual result. Effective closes; ineffective returns to open. Reopening, reassignment and rescheduling preserve history. Audit acceptance alone never closes findings.
+4. Download a private JSON snapshot from an audit to retain its report, current findings and decision history at the export timestamp. The export reports approval/action states separately and is not a certification pack. Uploaded supporting files remain in the existing Evidence library; these workflows record their references.
+
+Standalone findings support other explicit sources. Source audit reports must be accepted before their corrective-action completion can be submitted. Planned audits can be revised; only unperformed audits without reports/findings can be cancelled. Suspended programmes remain read-only, blocked grants deny access, and archived clients cannot write. Management reviews and the remaining operating workflows are subsequent work; production setup remains pending.
+
 ## Verification
 
 ~~~powershell
