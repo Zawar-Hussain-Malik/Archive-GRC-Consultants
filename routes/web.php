@@ -36,6 +36,7 @@ use App\Http\Controllers\Portal\DocumentVersionController as ClientDocumentVersi
 use App\Http\Controllers\Portal\EngagementController as ClientEngagementController;
 use App\Http\Controllers\Portal\EvidenceController;
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
+use App\Http\Controllers\Portal\ManagementReviewController;
 use App\Http\Controllers\Portal\ModuleController;
 use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
 use App\Http\Controllers\Portal\OperatingRegistersController;
@@ -105,6 +106,11 @@ Route::prefix('portal')
         Route::post('modules/{clientModule}/documents/{document}/review', [ProgrammeDocumentController::class, 'review'])->name('controlled-documents.review');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}', [ProgrammeDocumentController::class, 'show'])->name('controlled-documents.revision');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}/download', [ProgrammeDocumentController::class, 'download'])->name('controlled-documents.download');
+        Route::get('modules/{clientModule}/reviews', [ManagementReviewController::class, 'index'])->name('reviews.index');
+        Route::post('modules/{clientModule}/reviews', [ManagementReviewController::class, 'store'])->name('reviews.store');
+        Route::get('modules/{clientModule}/reviews/{review}', [ManagementReviewController::class, 'show'])->whereNumber('review')->name('reviews.show');
+        Route::get('modules/{clientModule}/reviews/{review}/snapshot', [ManagementReviewController::class, 'snapshot'])->whereNumber('review')->name('reviews.snapshot');
+        Route::post('modules/{clientModule}/reviews/{review}/{action}', [ManagementReviewController::class, 'action'])->whereNumber('review')->whereIn('action', ['save', 'refresh', 'submit', 'approve', 'return', 'cancel'])->name('reviews.action');
         Route::get('modules/{clientModule}/audits', [ComplianceAuditController::class, 'index'])->name('audits.index');
         Route::post('modules/{clientModule}/audits', [ComplianceAuditController::class, 'store'])->name('audits.store');
         Route::get('modules/{clientModule}/audits/{audit}', [ComplianceAuditController::class, 'show'])->whereNumber('audit')->name('audits.show');

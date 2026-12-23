@@ -1,0 +1,33 @@
+.management-reviews .portal-form {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: 0;
+}
+
+.management-reviews .portal-primary-button,
+.management-reviews .portal-secondary-button {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.management-reviews fieldset,
+.management-reviews label,
+.management-reviews input,
+.management-reviews select,
+.management-reviews textarea {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.management-reviews fieldset {
+    margin-inline: 0;
+}
+
+.management-reviews input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    padding: 0;
+}

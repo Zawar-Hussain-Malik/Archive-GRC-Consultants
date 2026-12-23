@@ -140,7 +140,18 @@ Open **Client portal → Modules → ISO 27001 → Internal audits** or **Findin
 3. Named finding owners submit corrections, cause analysis, actual corrective actions, completion dates and operating references. A **different authorised client approver** records the effectiveness method and actual result. Effective closes; ineffective returns to open. Reopening, reassignment and rescheduling preserve history. Audit acceptance alone never closes findings.
 4. Download a private JSON snapshot from an audit to retain its report, current findings and decision history at the export timestamp. The export reports approval/action states separately and is not a certification pack. Uploaded supporting files remain in the existing Evidence library; these workflows record their references.
 
-Standalone findings support other explicit sources. Source audit reports must be accepted before their corrective-action completion can be submitted. Planned audits can be revised; only unperformed audits without reports/findings can be cancelled. Suspended programmes remain read-only, blocked grants deny access, and archived clients cannot write. Management reviews and the remaining operating workflows are subsequent work; production setup remains pending.
+Standalone findings support other explicit sources. Source audit reports must be accepted before their corrective-action completion can be submitted. Planned audits can be revised; only unperformed audits without reports/findings can be cancelled. Suspended programmes remain read-only, blocked grants deny access, and archived clients cannot write. Production setup remains pending.
+
+## Management reviews
+
+Open **Client portal → Modules → ISO 27001 → Management reviews**.
+
+1. Plan the review period, meeting date/timezone and named chair. Record the chair's actual business responsibility and management mandate. Chair candidates need client approval rights, which can be delegated through programme roles.
+2. Inspect the captured current-position summary and source links. Counts and up to100references per area reflect capture time, with explicit truncation; they do not reconstruct the past review period or establish effectiveness. Add the client analysis for prior actions, context/needs, feedback, performance/objectives, audits/findings, risks/treatments, improvement/resource needs and actual meeting decisions. Missing measurements must be recorded explicitly.
+3. Save partial drafts as needed, then submit the exact saved record. Approval requires actual meeting details, chair attendance and complete proposed actions or an explicit no-action reason. Only the named eligible chair can approve with confirmation of the recorded mandate and actual meeting. Approvers can return for corrections. Source company/scope changes require an explicit draft refresh and review.
+4. Approval issues owned follow-ups into **Compliance tasks**, including original resource decisions, due dates/timezone and reminder leads. Existing local reminders and owner/client completion review apply. Later task changes leave the approved meeting record intact. Private JSON exports include the saved review and current follow-up/history separately.
+
+Up to25actions are supported. Save before using people search. Without JavaScript, up to three blank rows are appended after each draft save until the limit; clear unused rows to remove them. Approved reviews remain immutable; only unperformed draft plans can be cancelled. Objectives/KPI workflows, the remaining operating registers and the combined auditor pack are still future work.
 
 ## Verification
 
