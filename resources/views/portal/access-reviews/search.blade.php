@@ -1,0 +1,1 @@
+<form method="GET" class="portal-form"><label><span>Find active owners by name or #ID (up to 100 matches)</span><input name="owner_search" maxlength="200" value="{{ is_string(request('owner_search'))?request('owner_search'):'' }}"></label><button class="portal-secondary-button">Find owners</button></form>

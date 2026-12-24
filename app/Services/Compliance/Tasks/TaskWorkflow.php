@@ -98,6 +98,7 @@ class TaskWorkflow
             abort_if((bool) $task->evidence_revision_id, 409, 'Review the evidence through its own approval workflow. Derived review tasks cannot be completed, cancelled or rescheduled separately.');
             abort_if((bool) $task->objective_period_id, 409, 'Review the objective measurement through its source workflow. Ordinary task actions cannot replace a reviewed result.');
             abort_if((bool) $task->supplier_review_period_id, 409, 'Record and review the actual supplier assessment through its source workflow. Ordinary task completion cannot substitute for supplier review.');
+            abort_if((bool) $task->access_review_period_id, 409, 'Prepare and approve the actual access review through its source workflow. Ordinary task completion cannot replace assignment decisions.');
             $before = $task->toArray();
             if ($action === 'submit') {
                 abort_unless($task->owner_user_id === $actor->id, 403, 'Only the assigned owner can submit this activity. Reassignment requires a separate recorded decision.');

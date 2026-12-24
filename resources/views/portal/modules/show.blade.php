@@ -50,6 +50,7 @@
     @if($programme->module->code==='iso27001')<section class="portal-panel"><h2>Management review</h2><p>Prepare actual review inputs, record management decisions and follow up approved actions.</p><a class="portal-secondary-button" href="{{ route('portal.reviews.index',$programme) }}">Management reviews</a></section>@endif
     @if($programme->module->code==='iso27001')<section class="portal-panel"><h2>Objectives and measurements</h2><p>Approve measurable targets and methods, record actual results and follow up missed targets.</p><a class="portal-secondary-button" href="{{ route('portal.objectives.index',$programme) }}">Objectives and measurements</a></section>@endif
     @if($programme->module->code==='iso27001')<section class="portal-panel"><h2>Supplier reviews</h2><p>Maintain approved service facts, assess actual supplier performance and record client decisions with owned follow-ups.</p><a class="portal-secondary-button" href="{{ route('portal.suppliers.index',$programme) }}">Suppliers and reviews</a></section>@endif
+    @if($programme->module->code==='iso27001')<section class="portal-panel"><h2>Access reviews</h2><p>Review actual account-entitlement assignments, population coverage and authorised decisions with owned follow-ups.</p><a class="portal-secondary-button" href="{{ route('portal.access-reviews.index',$programme) }}">Access reviews</a></section>@endif
     @include('compliance.events')
 </div>
 @endsection
