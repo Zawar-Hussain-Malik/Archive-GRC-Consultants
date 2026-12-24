@@ -9,6 +9,7 @@ use App\Models\EvidenceItem;
 use App\Models\PortalNotification;
 use App\Models\TaskSchedule;
 use App\Services\Compliance\AccessReviews\AccessReviewRunner;
+use App\Services\Compliance\Learning\LearningRunner;
 use App\Services\Compliance\Metrics\ObjectiveRunner;
 use App\Services\Compliance\Suppliers\SupplierRunner;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,9 @@ class TaskRunner
                 $success = false;
             }
             if (! app(AccessReviewRunner::class)->runModule($module)) {
+                $success = false;
+            }
+            if (! app(LearningRunner::class)->runModule($module)) {
                 $success = false;
             }
             TaskSchedule::where('client_module_id', $module->id)->where('status', 'active')->orderBy('id')->chunkById(50, function ($schedules) use ($module, &$success) {
@@ -166,7 +170,7 @@ class TaskRunner
 
     private function remind(ClientModule $module): void
     {
-        ComplianceTask::where('client_module_id', $module->id)->outstanding()->with('owner', 'evidenceItem', 'supplierPeriod.supplier', 'accessPeriod.scope')->orderBy('id')->chunkById(100, function ($tasks) use ($module) {
+        ComplianceTask::where('client_module_id', $module->id)->outstanding()->with('owner', 'evidenceItem', 'supplierPeriod.supplier', 'accessPeriod.scope', 'learningPeriod.requirement')->orderBy('id')->chunkById(100, function ($tasks) use ($module) {
             $reviews = [];
             foreach ($tasks as $task) {
                 $today = now($task->timezone)->toDateString();

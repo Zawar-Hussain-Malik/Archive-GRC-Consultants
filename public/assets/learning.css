@@ -1,0 +1,5 @@
+.learning-records .portal-form { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; }
+.learning-records .portal-primary-button, .learning-records .portal-secondary-button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.learning-records label, .learning-records input, .learning-records select, .learning-records textarea { min-width: 0; max-width: 100%; }
+.learning-records input[type="checkbox"] { width: auto; height: auto; padding: 0; }
+.learning-records details { margin-block: 1rem; }

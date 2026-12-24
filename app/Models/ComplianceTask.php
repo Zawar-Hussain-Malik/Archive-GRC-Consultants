@@ -55,6 +55,11 @@ class ComplianceTask extends Model
         return $this->belongsTo(AccessReviewPeriod::class, 'access_review_period_id');
     }
 
+    public function learningPeriod()
+    {
+        return $this->belongsTo(LearningPeriod::class, 'learning_period_id');
+    }
+
     public function scopeVisibleTo(Builder $q, ClientUser $actor): void
     {
         $q->where('client_id', $actor->client_id)->whereHas('programme', fn ($m) => $m->whereNotIn('access_status', ['blocked', 'requested'])->whereHas('client'));
@@ -68,6 +73,7 @@ class ComplianceTask extends Model
         $q->where(fn ($q) => $q->whereNull('evidence_revision_id')->orWhereHas('evidenceItem', fn ($e) => $e->whereColumn('approved_revision_id', 'compliance_tasks.evidence_revision_id')));
         $q->where(fn ($q) => $q->whereNull('supplier_review_period_id')->orWhereHas('supplierPeriod', fn ($p) => $p->currentSource()));
         $q->where(fn ($q) => $q->whereNull('access_review_period_id')->orWhereHas('accessPeriod', fn ($p) => $p->currentSource()));
+        $q->where(fn ($q) => $q->whereNull('learning_period_id')->orWhereHas('learningPeriod', fn ($p) => $p->currentSource()));
     }
 
     public function scopeOutstanding(Builder $q): void
@@ -82,6 +88,9 @@ class ComplianceTask extends Model
 
     public function effectiveStatus(): string
     {
+        if ($this->learning_period_id && in_array($this->status, ['open', 'in_review', 'blocked'], true) && $this->learningPeriod?->effectiveStatus() === 'superseded') {
+            return 'superseded';
+        }
         if ($this->access_review_period_id && in_array($this->status, ['open', 'in_review', 'blocked'], true) && $this->accessPeriod?->effectiveStatus() === 'superseded') {
             return 'superseded';
         }

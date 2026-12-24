@@ -4,3 +4,4 @@
 <p>Current source links may have changed since this capture. Refreshing a draft saves a new snapshot; saved meeting records retain their original inputs.</p></section>@include('portal.objectives.review-inputs')
 @include('portal.suppliers.review-inputs')
 @include('portal.access-reviews.review-inputs')
+@include('portal.learning.review-inputs')

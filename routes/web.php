@@ -37,6 +37,7 @@ use App\Http\Controllers\Portal\DocumentVersionController as ClientDocumentVersi
 use App\Http\Controllers\Portal\EngagementController as ClientEngagementController;
 use App\Http\Controllers\Portal\EvidenceController;
 use App\Http\Controllers\Portal\HistoryController as ClientHistoryController;
+use App\Http\Controllers\Portal\LearningController;
 use App\Http\Controllers\Portal\ManagementReviewController;
 use App\Http\Controllers\Portal\ModuleController;
 use App\Http\Controllers\Portal\NotificationController as ClientNotificationController;
@@ -109,6 +110,13 @@ Route::prefix('portal')
         Route::post('modules/{clientModule}/documents/{document}/review', [ProgrammeDocumentController::class, 'review'])->name('controlled-documents.review');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}', [ProgrammeDocumentController::class, 'show'])->name('controlled-documents.revision');
         Route::get('modules/{clientModule}/documents/{document}/revisions/{revision}/download', [ProgrammeDocumentController::class, 'download'])->name('controlled-documents.download');
+        Route::get('modules/{clientModule}/learning', [LearningController::class, 'index'])->name('learning.index');
+        Route::post('modules/{clientModule}/learning', [LearningController::class, 'store'])->name('learning.store');
+        Route::get('modules/{clientModule}/learning/{requirement}', [LearningController::class, 'show'])->whereNumber('requirement')->name('learning.show');
+        Route::get('modules/{clientModule}/learning/{requirement}/snapshot', [LearningController::class, 'snapshot'])->whereNumber('requirement')->name('learning.snapshot');
+        Route::post('modules/{clientModule}/learning/{requirement}/{action}', [LearningController::class, 'action'])->whereNumber('requirement')->whereIn('action', ['save', 'submit', 'approve', 'return', 'pause', 'resume', 'retire'])->name('learning.action');
+        Route::get('modules/{clientModule}/learning/{requirement}/periods/{period}', [LearningController::class, 'period'])->whereNumber(['requirement', 'period'])->name('learning.period');
+        Route::post('modules/{clientModule}/learning/{requirement}/periods/{period}/{action}', [LearningController::class, 'periodAction'])->whereNumber(['requirement', 'period'])->whereIn('action', ['save', 'submit', 'acknowledge', 'approve', 'return', 'withdraw', 'reassign', 'cancel'])->name('learning.period-action');
         Route::get('modules/{clientModule}/access-reviews', [AccessReviewsController::class, 'index'])->name('access-reviews.index');
         Route::post('modules/{clientModule}/access-reviews', [AccessReviewsController::class, 'store'])->name('access-reviews.store');
         Route::get('modules/{clientModule}/access-reviews/{scope}', [AccessReviewsController::class, 'show'])->whereNumber('scope')->name('access-reviews.show');

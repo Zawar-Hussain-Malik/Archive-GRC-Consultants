@@ -56,7 +56,7 @@ class ComplianceTaskController extends Controller
             $query->where('owner_user_id', $request->user('client')->id);
         }
 
-        return view('portal.tasks.index', [...$this->shared($request, $clientModule), 'filter' => $filter, 'tasks' => $query->with('owner', 'evidenceItem', 'supplierPeriod.supplier', 'accessPeriod.scope')->orderBy('due_at')->orderBy('id')->paginate(20), 'outstanding' => (clone $base)->outstanding()->count(), 'overdue' => (clone $base)->overdue()->count(), 'review' => (clone $base)->outstanding()->where('status', 'in_review')->count()]);
+        return view('portal.tasks.index', [...$this->shared($request, $clientModule), 'filter' => $filter, 'tasks' => $query->with('owner', 'evidenceItem', 'supplierPeriod.supplier', 'accessPeriod.scope', 'learningPeriod.requirement')->orderBy('due_at')->orderBy('id')->paginate(20), 'outstanding' => (clone $base)->outstanding()->count(), 'overdue' => (clone $base)->overdue()->count(), 'review' => (clone $base)->outstanding()->where('status', 'in_review')->count()]);
     }
 
     public function schedules(Request $request, ClientModule $clientModule)
