@@ -56,7 +56,7 @@ class ComplianceTaskController extends Controller
             $query->where('owner_user_id', $request->user('client')->id);
         }
 
-        return view('portal.tasks.index', [...$this->shared($request, $clientModule), 'filter' => $filter, 'tasks' => $query->with('owner', 'evidenceItem')->orderBy('due_at')->orderBy('id')->paginate(20), 'outstanding' => (clone $base)->outstanding()->count(), 'overdue' => (clone $base)->overdue()->count(), 'review' => (clone $base)->outstanding()->where('status', 'in_review')->count()]);
+        return view('portal.tasks.index', [...$this->shared($request, $clientModule), 'filter' => $filter, 'tasks' => $query->with('owner', 'evidenceItem', 'supplierPeriod.supplier')->orderBy('due_at')->orderBy('id')->paginate(20), 'outstanding' => (clone $base)->outstanding()->count(), 'overdue' => (clone $base)->overdue()->count(), 'review' => (clone $base)->outstanding()->where('status', 'in_review')->count()]);
     }
 
     public function schedules(Request $request, ClientModule $clientModule)
@@ -114,6 +114,6 @@ class ComplianceTaskController extends Controller
         $this->read($request, $clientModule, $task);
         $this->workflow->action($clientModule, $request->user('client'), $task, $action, $request->all());
 
-        return redirect()->route('portal.tasks.show', [$clientModule, $task])->with('success','Task decision recorded: '.$action.'.');
+        return redirect()->route('portal.tasks.show', [$clientModule, $task])->with('success', 'Task decision recorded: '.$action.'.');
     }
 }

@@ -540,8 +540,8 @@ class ComplianceTasksTest extends TestCase
         $this->approveEvidence($module, $item);
         $this->schedule($module, $owner, ['cadence' => 'once', 'interval' => 1, 'anchor_date' => '2040-01-01']);
         $this->artisan('compliance:run-tasks')->assertSuccessful();
-        $this->assertDatabaseCount('compliance_tasks',2);
-        $this->assertLessThanOrEqual(255,mb_strlen(ComplianceTask::whereNotNull('evidence_revision_id')->first()->title));
-        $this->assertSame('2040-01-01',ComplianceTask::whereNotNull('schedule_id')->first()->due_date->toDateString());
+        $this->assertDatabaseCount('compliance_tasks', 2);
+        $this->assertLessThanOrEqual(255, mb_strlen(ComplianceTask::whereNotNull('evidence_revision_id')->first()->title));
+        $this->assertSame('2040-01-01', ComplianceTask::whereNotNull('schedule_id')->first()->due_date->toDateString());
     }
 }

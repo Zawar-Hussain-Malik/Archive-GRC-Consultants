@@ -9,6 +9,7 @@ use App\Models\EvidenceItem;
 use App\Models\PortalNotification;
 use App\Models\TaskSchedule;
 use App\Services\Compliance\Metrics\ObjectiveRunner;
+use App\Services\Compliance\Suppliers\SupplierRunner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,9 @@ class TaskRunner
             }
             $this->evidence($module);
             $success = app(ObjectiveRunner::class)->runModule($module);
+            if (! app(SupplierRunner::class)->runModule($module)) {
+                $success = false;
+            }
             TaskSchedule::where('client_module_id', $module->id)->where('status', 'active')->orderBy('id')->chunkById(50, function ($schedules) use ($module, &$success) {
                 foreach ($schedules as $schedule) {
                     if (! $this->materialise($module, $schedule)) {
@@ -158,7 +162,7 @@ class TaskRunner
 
     private function remind(ClientModule $module): void
     {
-        ComplianceTask::where('client_module_id', $module->id)->outstanding()->with('owner', 'evidenceItem')->orderBy('id')->chunkById(100, function ($tasks) use ($module) {
+        ComplianceTask::where('client_module_id', $module->id)->outstanding()->with('owner', 'evidenceItem', 'supplierPeriod.supplier')->orderBy('id')->chunkById(100, function ($tasks) use ($module) {
             $reviews = [];
             foreach ($tasks as $task) {
                 $today = now($task->timezone)->toDateString();

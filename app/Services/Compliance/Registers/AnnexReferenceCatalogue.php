@@ -24,6 +24,6 @@ class AnnexReferenceCatalogue
             }
         }
 
-return $rows;
+        return $rows;
     }
 }

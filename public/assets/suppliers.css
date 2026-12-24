@@ -1,0 +1,5 @@
+.supplier-reviews .portal-form { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; }
+.supplier-reviews .portal-primary-button, .supplier-reviews .portal-secondary-button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.supplier-reviews label, .supplier-reviews input, .supplier-reviews select, .supplier-reviews textarea { min-width: 0; max-width: 100%; }
+.supplier-reviews input[type="checkbox"] { width: auto; height: auto; padding: 0; }
+.supplier-reviews details { margin-block: 1rem; }

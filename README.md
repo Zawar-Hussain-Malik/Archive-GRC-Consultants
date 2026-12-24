@@ -163,6 +163,16 @@ Open **Client portal → Modules → ISO 27001 → Objectives and measurements**
 4. A missed target requires a named follow-up owner, due date and action. Result approval completes the measurement obligation and issues the ordinary follow-up atomically; execution of that follow-up does not rewrite the measured outcome. Withdrawal reopens measurement work and preserves earlier follow-ups for explicit review. Ordinary task completion cannot substitute for source measurement review. Only unperformed obligations can be cancelled without a result.
 5. New/refreshed management-review packs capture currently reviewed actual values, criteria, outcomes and coverage references. Older packs remain unchanged. Objective exports identify coverage limits (latest100periods/results, up to200related tasks and500history events); use the live paginated views for records outside that export. These results do not imply company-wide compliance, certification or verified control effectiveness.
 
+## Suppliers and actual reviews
+
+Open **Client portal → Modules → ISO 27001 → Suppliers and reviews**.
+
+1. Prepare the supplier/service scope, owner, information access, dependencies, criticality and basis, contract references, agreed requirements and review method. Select the first due date, cadence, timezone and reminder lead with a frequency rationale. Submit and approve the exact numbered profile. This approves recorded facts and the review plan; an actual assessment is still outstanding.
+2. The existing hourly `compliance:run-tasks` command issues anchored obligations (up to100 per profile/run) and local in-app reminders. Only the named reviewer submits actual reviewed date, scope, requirements/performance/changes/assurance assessments, evidence references, limitations and recommendation. Optional uploaded evidence must remain current, approved and available at client approval. An approver records an explicit handling decision and its basis.
+3. Recommendations of needs action, unacceptable or insufficient information require an owner, due date and action. Approval completes only the source assessment obligation and issues the follow-up atomically. Complete follow-ups through the existing task workflow; their execution preserves the original assessment and decision. Ordinary task completion cannot replace supplier assessment. Returns, withdrawal and reassignment retain history; only unperformed obligations can be cancelled.
+4. Draft profile changes preserve operative approved facts. Approving a revised profile starts its explicitly dated series and supersedes prior pending obligations without calling them completed. Earlier approved assessments remain historical and do not satisfy the new profile. Pause/retirement stops future issuance, retaining existing work. Recorded decisions do not suspend external services, implement controls or accept risk.
+5. New/refreshed management-review packs capture bounded current approved profiles and actual approved source-matching assessments. Older packs stay unchanged. Private JSON downloads include the operative approved profile separately from the latest100 revisions,100 periods,100 assessments,200 related tasks and500 selected-source events, with totals and limits. Use paginated live screens for further history.
+
 ## Verification
 
 ~~~powershell

@@ -45,6 +45,11 @@ class ComplianceTask extends Model
         return $this->belongsTo(TaskSchedule::class, 'schedule_id');
     }
 
+    public function supplierPeriod()
+    {
+        return $this->belongsTo(SupplierReviewPeriod::class, 'supplier_review_period_id');
+    }
+
     public function scopeVisibleTo(Builder $q, ClientUser $actor): void
     {
         $q->where('client_id', $actor->client_id)->whereHas('programme', fn ($m) => $m->whereNotIn('access_status', ['blocked', 'requested'])->whereHas('client'));
@@ -56,6 +61,7 @@ class ComplianceTask extends Model
     public function scopeCurrentSource(Builder $q): void
     {
         $q->where(fn ($q) => $q->whereNull('evidence_revision_id')->orWhereHas('evidenceItem', fn ($e) => $e->whereColumn('approved_revision_id', 'compliance_tasks.evidence_revision_id')));
+        $q->where(fn ($q) => $q->whereNull('supplier_review_period_id')->orWhereHas('supplierPeriod', fn ($p) => $p->currentSource()));
     }
 
     public function scopeOutstanding(Builder $q): void
@@ -70,6 +76,9 @@ class ComplianceTask extends Model
 
     public function effectiveStatus(): string
     {
+        if ($this->supplier_review_period_id && in_array($this->status, ['open', 'in_review', 'blocked'], true) && $this->supplierPeriod?->effectiveStatus() === 'superseded') {
+            return 'superseded';
+        }
         if ($this->evidence_revision_id && $this->evidenceItem?->approved_revision_id !== $this->evidence_revision_id) {
             return 'superseded';
         }
