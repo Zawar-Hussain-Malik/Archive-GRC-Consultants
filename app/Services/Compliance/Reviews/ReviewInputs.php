@@ -4,6 +4,7 @@ namespace App\Services\Compliance\Reviews;
 
 use App\Models\ClientModule;
 use App\Models\ComplianceTask;
+use App\Services\Compliance\Metrics\MetricSnapshot;
 use App\Services\Compliance\Registers\RegisterGuard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,6 @@ class ReviewInputs
         $result['tasks']['overdue'] = (clone $tasks)->overdue()->count();
         $result['soa_approved_revision_id'] = $scope('soa_workspaces')->value('approved_revision_id');
 
-        return $result;
+        return [...$result, ...app(MetricSnapshot::class)->capture($module)];
     }
 }

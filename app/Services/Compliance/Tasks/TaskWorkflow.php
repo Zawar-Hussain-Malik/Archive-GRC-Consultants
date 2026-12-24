@@ -96,6 +96,7 @@ class TaskWorkflow
             $data = Validator::make($input, ['version' => ['required', 'integer'], 'confirm' => ['accepted'], 'reason' => ['required', 'string', 'max:5000']])->validate();
             abort_unless($task->version === (int) $data['version'], 409, 'Task changed. Reload and review the current record.');
             abort_if((bool) $task->evidence_revision_id, 409, 'Review the evidence through its own approval workflow. Derived review tasks cannot be completed, cancelled or rescheduled separately.');
+            abort_if((bool) $task->objective_period_id, 409, 'Review the objective measurement through its source workflow. Ordinary task actions cannot replace a reviewed result.');
             $before = $task->toArray();
             if ($action === 'submit') {
                 abort_unless($task->owner_user_id === $actor->id, 403, 'Only the assigned owner can submit this activity. Reassignment requires a separate recorded decision.');

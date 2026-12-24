@@ -1,0 +1,3 @@
+@csrf
+<input type="hidden" name="version" value="{{ $record->version }}">@if($record instanceof \App\Models\ObjectivePeriod)<input type="hidden" name="measurement_id" value="{{ $record->latest_measurement_id }}"><input type="hidden" name="content_hash" value="{{ $record->latestMeasurement?->content_hash }}">@else<input type="hidden" name="content_hash" value="{{ $record->content_hash }}">@endif
+<label><span>Reason for this action</span><textarea name="reason" required maxlength="2000" rows="2">{{ $formValue('reason') }}</textarea></label><label><input type="checkbox" name="confirm" value="1" required> I reviewed the exact saved definition or result, its coverage and supporting references.</label>

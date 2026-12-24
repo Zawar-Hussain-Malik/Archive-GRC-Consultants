@@ -8,6 +8,7 @@ use App\Models\ComplianceTask;
 use App\Models\EvidenceItem;
 use App\Models\PortalNotification;
 use App\Models\TaskSchedule;
+use App\Services\Compliance\Metrics\ObjectiveRunner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class TaskRunner
                 return true;
             }
             $this->evidence($module);
-            $success = true;
+            $success = app(ObjectiveRunner::class)->runModule($module);
             TaskSchedule::where('client_module_id', $module->id)->where('status', 'active')->orderBy('id')->chunkById(50, function ($schedules) use ($module, &$success) {
                 foreach ($schedules as $schedule) {
                     if (! $this->materialise($module, $schedule)) {
@@ -206,6 +207,6 @@ class TaskRunner
 
     private function log(ClientModule $module, string $type, int $id, string $action, string $reason, array $metadata): void
     {
-        DB::table('isms_events')->insert(['client_id' => $module->client_id, 'client_module_id' => $module->id, 'subject_type' => $type, 'subject_id' => $id, 'action' => $action, 'actor_name' => 'Local compliance scheduler', 'reason' => $reason, 'metadata' => json_encode($metadata,JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('isms_events')->insert(['client_id' => $module->client_id, 'client_module_id' => $module->id, 'subject_type' => $type, 'subject_id' => $id, 'action' => $action, 'actor_name' => 'Local compliance scheduler', 'reason' => $reason, 'metadata' => json_encode($metadata, JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now()]);
     }
 }

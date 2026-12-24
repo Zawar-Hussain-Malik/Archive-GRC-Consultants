@@ -1,0 +1,4 @@
+.performance-objectives .portal-form { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; }
+.performance-objectives .portal-primary-button, .performance-objectives .portal-secondary-button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.performance-objectives label, .performance-objectives input, .performance-objectives select, .performance-objectives textarea { min-width: 0; max-width: 100%; }
+.performance-objectives input[type="checkbox"] { width: auto; height: auto; padding: 0; }
