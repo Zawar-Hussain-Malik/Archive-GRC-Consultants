@@ -38,6 +38,8 @@ The combined auditor-pack phase adds immutable numbered captures of approved com
 
 Next roadmap work is practitioner/real-client pilot validation and production readiness, followed by appropriately scoped dependency automation and pilot connectors. The product blueprint's content, retention, full operating-cycle and pilot gates are not established merely by local automated tests. External AI remains disabled; production release and deeper automation require their own concrete plans.
 
+Pilot-readiness preparation is now recorded in `docs/pilot/READINESS_ASSESSMENT.md` and `docs/pilot/ACCEPTANCE_GUIDE.md`: read-only inventory, a practitioner review inventory, one linked operating/review/auditor cycle, measurement definitions and unresolved operational/product gates. All99development table counts were preserved; current local/debug/HTTP/log-mail/optional-scan settings remain unchanged. The reusable `app:preflight` command has a concrete design and test plan in `docs/superpowers/plans/2026-12-25-pilot-readiness.md`, awaiting design review before implementation. No production or practitioner sign-off is inferred from this preparation.
+
 Achieve GRC is a consultancy platform combining a public marketing website, internal operations system, and organisation-scoped client delivery portal. The folder's old name, Archive GRC Consultants, is not the intended business name.
 
 The business workflow is:

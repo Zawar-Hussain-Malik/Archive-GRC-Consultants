@@ -1,0 +1,69 @@
+# Pilot Readiness Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Add a read-only configuration preflight command and an evidence-based pilot/commissioning handover without asserting production or practitioner approval.
+
+**Architecture:** A focused report service reads cached configuration, resolved local filesystem metadata and database/schema state. A thin Artisan command renders text or JSON and translates configuration failures into exit status. The acceptance guide preserves human evidence gates.
+
+**Tech Stack:** Existing Laravel 12, PHP 8.2+, Artisan, PHPUnit, SQLite and isolated MariaDB. No new package, schema, UI or external service.
+
+**Spec:** `docs/superpowers/specs/2026-12-25-pilot-readiness-design.md`; original platform design sections 15–17.
+
+## Global Constraints
+
+- "External AI remains disabled; production release and deeper automation require their own concrete plans." — PROJECT_CONTEXT.md.
+- "Production deployment is deliberately deferred while development continues." — PRODUCTION_OPERATIONS_GUIDE.md.
+- No production or real-client writes, mail, scanning, service control, migration/seed/rollback, remote integration or deployment in this slice.
+- Preserve inline implementation on the local feature branch and one independent final review; no per-task delegation or additional reviewers.
+- All command contract values, check IDs, statuses, redaction rules, manual gates and bounds are defined in the spec.
+
+## Review Focus
+
+- A zero exit code must never imply manual evidence or production readiness was verified; test both fully passing profiles and unresolved manual gates.
+- A failure can carry credentials in driver exceptions or configuration; test secret/path/address sentinels are absent from text, JSON and error output.
+- A plausible root can resolve into public storage through a prefix collision or symlink; test directory boundaries, equality and resolved links.
+- Composite mailers can fall back to logging or cycle indefinitely; test nested valid members, capture fallback, cycles, missing/unknown members and the 10-level bound.
+- A diagnostic can accidentally migrate, enqueue, write storage or stop at the first broken dependency; test unavailable database/migration repository plus independent rows and unchanged state.
+
+## Task 1: Read-only report and Artisan contract
+
+**Files:** Create `app/Services/Operations/PreflightReport.php`, `app/Console/Commands/ApplicationPreflight.php`, `tests/Feature/ApplicationPreflightTest.php`.
+
+**Interfaces:** `PreflightReport::build(string $profile): array` accepts only local/production and returns the version 1 report from the spec. `ApplicationPreflight` signature is `app:preflight {--profile=local} {--json}`. Invalid profile is rejected before report building with exit 2; valid reports use exit 1 for failed automatic checks, otherwise 0. No output includes actual configuration values.
+
+- [ ] Write `test_local_report_is_read_only_and_always_retains_manual_gates`, `test_valid_production_configuration_is_not_release_approval`, `test_production_profile_reports_current_local_blockers`, `test_invalid_profile_returns_two_without_probes`, `test_text_and_json_describe_identical_exit_scope`; assert exact version/profile/verdict/manual IDs/status/exit values from the spec.
+- [ ] Write `test_unavailable_database_and_missing_repository_are_redacted_without_hiding_other_checks`, `test_pending_migrations_are_counted_without_execution`, `test_key_cipher_and_malformed_configuration_fail_safely`; assert no secret/connection/path/address sentinel or exception detail in either format.
+- [ ] Write `test_private_disk_paths_obey_resolved_directory_boundaries`, `test_nested_mailers_reject_capture_fallback_cycles_unknown_members_and_depth_over_ten`, `test_scan_and_session_flags_are_profile_specific`; public equality/descendants/links fail, outside `public-backup` sibling passes, missing roots fail, and case normalization applies only on Windows. Use isolated test filesystem paths, never configure production services.
+- [ ] Observe missing-command RED using `php vendor/phpunit/phpunit/phpunit --filter ApplicationPreflightTest` and record the actual result.
+- [ ] Implement the two focused files using Laravel's existing key validation, migration-file discovery/repository APIs, local path metadata and read-only schema queries. Static messages only; no raw values or exceptions; collect all independent rows after a failed check.
+- [ ] Run focused tests on SQLite and then `--configuration phpunit.mysql.xml --filter ApplicationPreflightTest`. Assert existing table counts/files are unchanged, and that Mail/Queue/Bus receive no work. Test guards must reject the application database for destructive fixtures.
+
+## Task 2: Pilot/operations handover and final verification
+
+**Files:** Update `docs/pilot/ACCEPTANCE_GUIDE.md`, `docs/pilot/READINESS_ASSESSMENT.md`, `PRODUCTION_OPERATIONS_GUIDE.md`, `README.md`, `PROJECT_CONTEXT.md`, `DEVELOPMENT_STATUS.md`, this ledger.
+
+**Interfaces:** Consume the exact command/report from Task 1. Keep real mail/scanner/worker/scheduler/backup/restore/practitioner/pilot/exit evidence as not verified until it actually exists. Record current local findings separately from production requirements.
+
+- [ ] Update terminal instructions, exit meanings and JSON privacy boundary. Correct worker/scheduler/role/rollback documentation and replace invented operational durations with explicit commissioning decisions.
+- [ ] Verify source references and every pilot step against current controllers/tests; leave practitioner mapping and real-client outcomes unapproved/unmeasured.
+- [ ] Run one final independent read-only whole-branch review. Regrade findings; fix material issues in one observed RED→GREEN pass. No re-review. Record any remaining limitations and their tradeoffs.
+- [ ] Run full SQLite then isolated MariaDB sequentially, repository Pint, changed PHP lint, `artisan list` discovery, `git diff --check`. No browser needed for a CLI/docs change unless review reveals affected portal behavior.
+- [ ] Run the actual command in local and production profiles against unchanged development configuration, capturing only redacted output. Compare main table counts and initial service state before/after; production profile is expected to fail local-only configuration. No main backup/migration is needed because no schema/data writes are permitted.
+- [ ] Update handover evidence, commit locally on `feature/pilot-readiness`, and leave the branch in place with no push/merge/deployment.
+
+## Execution ledger
+
+Base `d7563258`, clean `feature/iso27001-auditor-packs`; created local `feature/pilot-readiness`. No AGENTS.md found. Existing inline/local-checkpoint preference retained. Design/implementation approval is pending; no application command or service has been added.
+
+Read-only inventory on 25 December 2026: PHP 8.5.12 and installed non-dev Composer platform requirements pass. MariaDB connected; 49 migrations recorded, none pending. All 99 table counts unchanged. Private root exists, is readable and resolves outside public; the import queue uses the application's database connection. ZIP reader/PDF extractor present. Environment is local, debug true, canonical URL HTTP, secure-cookie flag false, log mail, optional scanning and no configured scanner. Zero programmes/import/evidence retention policies. These are expected local settings, not settings changed for production.
+
+Three hourly scheduler definitions exist; actual worker/scheduler execution is not established. No mail/scanner/provider/restore/practitioner/pilot proof was generated. Ports 8000/8002 remain off; MariaDB3306/PID21244 remains on. Ignored inventory helper/JSON contain no secrets or tenant bodies. No main configuration, schema, records or production services changed.
+
+Preparatory documentation: the operations guide now correctly describes the dedicated imports worker even under a legacy sync queue, its existing restart/timeout contract, the three hourly jobs, restricted auditor accounts and018rollback prerequisite. Unapproved fixed backup/retention/recovery targets were replaced with explicit commissioning decisions. Application-key recovery guidance now requires a compatibility plan rather than blind replacement. These are documentation corrections, not commissioned controls or application implementation. Local document links/whitespace are checked; command tests/full suites belong to the approved implementation tasks, not this documentation-only preparation.
+
+Ruling: Configuration-only success returns exit 0 while manual gates remain explicitly not_verified — useful repeatable configuration checks cannot establish human or operational evidence — an operator must not use this exit status alone as a deployment/release gate; the report and guide make that scope explicit.
+
+Ruling: Keep current local scanning/mail/HTTP behavior unchanged — a preflight diagnoses the environment selected by its operator rather than commissioning it — production checks will intentionally fail until an authorised commissioning step supplies verified infrastructure.
+
+Planning checkpoint: self-review clarified exact JSON keys/invalid-profile output and that an outside public-backup sibling must pass directory-boundary checks. All new local document links and staged whitespace pass. A second read-only reconciliation against the preserved pre018SQL backup confirms all94pre-existing non-migration counts unchanged and all4pack tables empty. No application executable code changed, so full suites were not rerun for this Markdown-only preparation; prior verified application results remain in DEVELOPMENT_STATUS.md. User design-review approval is pending under writing-plans; do not start Task 1 until it arrives. Prepared documents are saved on the local branch without push/merge/deployment.

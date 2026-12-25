@@ -220,7 +220,7 @@ Open **Client portal → Modules → ISO 27001 → Combined auditor packs**.
 
 Migration018 cannot be rolled back while auditor-role accounts exist, because older code does not understand their restricted role. An operator must explicitly migrate those accounts before removing pack support. This does not prevent ordinary additive upgrades.
 
-Practitioner review, real-client pilot acceptance, deeper automation and production commissioning remain next-stage work. These local workflows do not establish the completion gates in the original product roadmap.
+Practitioner review, real-client pilot acceptance, deeper automation and production commissioning remain next-stage work. These local workflows do not establish the completion gates in the original product roadmap. The [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) and [local readiness assessment](docs/pilot/READINESS_ASSESSMENT.md) record the evidence still needed. A [read-only preflight command is designed](docs/superpowers/plans/2026-12-25-pilot-readiness.md) and awaiting review; it is not implemented yet.
 
 ## Verification
 
