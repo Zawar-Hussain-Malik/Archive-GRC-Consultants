@@ -1,0 +1,3 @@
+@csrf
+<input type="hidden" name="case_id" value="{{ $record->id }}"><input type="hidden" name="version" value="{{ $record->version }}"><input type="hidden" name="revision_id" value="{{ $latest->id }}"><input type="hidden" name="content_hash" value="{{ $latest->content_hash }}"><input type="hidden" name="phase" value="{{ $latest->phase }}"><input type="hidden" name="approved_request_id" value="{{ $record->approved_request_id }}">
+<label><span>Reason for this action</span><textarea name="reason" rows="2" required maxlength="2000">{{ $formValue('reason') }}</textarea></label><label><input type="checkbox" name="confirm" value="1" required> I reviewed this exact saved operating record, sources and limitations.</label>

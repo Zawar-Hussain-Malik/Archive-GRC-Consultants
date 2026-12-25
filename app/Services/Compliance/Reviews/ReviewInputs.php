@@ -7,6 +7,7 @@ use App\Models\ComplianceTask;
 use App\Services\Compliance\AccessReviews\AccessReviewSnapshot;
 use App\Services\Compliance\Learning\LearningSnapshot;
 use App\Services\Compliance\Metrics\MetricSnapshot;
+use App\Services\Compliance\Operations\OperationSnapshot;
 use App\Services\Compliance\Registers\RegisterGuard;
 use App\Services\Compliance\Suppliers\SupplierSnapshot;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +54,6 @@ class ReviewInputs
         $result['tasks']['overdue'] = (clone $tasks)->overdue()->count();
         $result['soa_approved_revision_id'] = $scope('soa_workspaces')->value('approved_revision_id');
 
-        return [...$result, ...app(MetricSnapshot::class)->capture($module), ...app(SupplierSnapshot::class)->capture($module), ...app(AccessReviewSnapshot::class)->capture($module), ...app(LearningSnapshot::class)->capture($module)];
+        return [...$result, ...app(MetricSnapshot::class)->capture($module), ...app(SupplierSnapshot::class)->capture($module), ...app(AccessReviewSnapshot::class)->capture($module), ...app(LearningSnapshot::class)->capture($module), ...app(OperationSnapshot::class)->capture($module)];
     }
 }

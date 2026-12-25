@@ -5,3 +5,4 @@
 @include('portal.suppliers.review-inputs')
 @include('portal.access-reviews.review-inputs')
 @include('portal.learning.review-inputs')
+@include('portal.operations.review-inputs')
