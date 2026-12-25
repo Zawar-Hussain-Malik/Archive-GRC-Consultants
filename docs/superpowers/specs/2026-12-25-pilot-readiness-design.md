@@ -1,6 +1,6 @@
 # Pilot readiness: configuration preflight and acceptance evidence
 
-Status: proposed implementation design, awaiting the user's review. The local read-only assessment and pilot guide are prepared; the reusable command is not implemented yet.
+Status: explicitly approved by the user; implementation and verification are in progress. The local read-only assessment and pilot guide are prepared.
 
 ## Purpose
 
