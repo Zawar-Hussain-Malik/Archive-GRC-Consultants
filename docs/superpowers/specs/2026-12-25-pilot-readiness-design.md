@@ -46,7 +46,7 @@ Production profile also checks:
 | `required_scanning` | Required malware scanning is enabled. |
 | `scanner_file` | Configured scanner is an existing executable file. Do not execute it; its suitability, signatures and operation remain manual. |
 
-Known outbound transports for this installed application: smtp, sendmail, mailgun, ses, ses-v2, postmark and resend. Malformed configuration must become a redacted failed row, not a crash or accidental pass. A database failure must not prevent the report's unrelated checks from completing. Dependent checks fail with a fixed explanation when their prerequisite cannot be examined.
+Known outbound transports for this installed application: smtp, sendmail, mailgun, ses, ses-v2, postmark and resend. Resolve effective mail URL/query and legacy-driver overrides using the installed framework's pure configuration parser, without constructing a transport. Malformed configuration must become a redacted failed row, not a crash or accidental pass. A database failure must not prevent the report's unrelated checks from completing. Dependent checks fail with a fixed explanation when their prerequisite cannot be examined.
 
 ## Manual gates that remain visible in every report
 

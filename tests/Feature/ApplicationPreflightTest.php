@@ -338,6 +338,37 @@ class ApplicationPreflightTest extends TestCase
         $this->assertSame('not_verified', array_column($report['manual_gates'], null, 'id')['mail_delivery']['status']);
     }
 
+    public function test_mail_url_overrides_are_resolved_without_transport_creation_or_secret_output(): void
+    {
+        $this->production();
+        foreach (['log://PRIVATE-USER:PRIVATE-PASSWORD@private-host', 'smtp://PRIVATE-USER:PRIVATE-PASSWORD@private-host?driver=log', ['PRIVATE-MALFORMED-URL'], ''] as $url) {
+            config(['mail.mailers.smtp.url' => $url]);
+            [$exit, $report, $raw] = $this->report('production');
+            $this->assertSame(1, $exit);
+            $this->assertSame('fail', $this->checks($report)['mail_transport']['status']);
+            $this->assertStringNotContainsString('PRIVATE-', $raw);
+            $this->assertStringNotContainsString('private-host', $raw);
+        }
+        config(['mail.mailers.smtp.url' => 'smtp://PRIVATE-USER:PRIVATE-PASSWORD@private-host']);
+        [$exit, $report, $raw] = $this->report('production');
+        $this->assertSame(0, $exit);
+        $this->assertSame('pass', $this->checks($report)['mail_transport']['status']);
+        $this->assertStringNotContainsString('PRIVATE-', $raw);
+    }
+
+    public function test_legacy_mail_driver_override_cannot_hide_capture_only_delivery(): void
+    {
+        $this->production();
+        config(['mail.driver' => 'log']);
+        [$exit, $report] = $this->report('production');
+        $this->assertSame(1, $exit);
+        $this->assertSame('fail', $this->checks($report)['mail_transport']['status']);
+        config(['mail.driver' => 'smtp']);
+        [$exit, $report] = $this->report('production');
+        $this->assertSame(0, $exit);
+        $this->assertSame('pass', $this->checks($report)['mail_transport']['status']);
+    }
+
     public function test_scan_and_session_flags_are_profile_specific(): void
     {
         $this->production();

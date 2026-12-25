@@ -23,7 +23,11 @@ Status: production deployment is deliberately deferred while development continu
 7. Smoke-test admin and client authentication, role restrictions, enquiry submission, portal invitation email, document upload/scan/preview/download, and the `/up` health endpoint.
 8. Verify backup success and perform a restore check before the first live client is provisioned.
 
-Use the [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) to collect practitioner, operating-cycle and commissioning evidence. The [local assessment](docs/pilot/READINESS_ASSESSMENT.md) describes the development installation; it is not a production sign-off. The reusable `app:preflight` command is currently a proposed design awaiting implementation, not an available release gate.
+Use the [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) to collect practitioner, operating-cycle and commissioning evidence. The [local assessment](docs/pilot/READINESS_ASSESSMENT.md) describes the development installation; it is not a production sign-off.
+
+Run `php artisan app:preflight --profile=production` on the intended installation, or add `--json` for a redacted version 1 report. Default `--profile=local` checks the development prerequisites. These profiles inspect current configuration; neither configures the host. Exit0 means automated configuration checks passed, exit1 means at least one failed, and exit2 rejects an invalid profile without probes. The verdict remains `manual_validation_required` even when every configuration row passes. Do not use a zero exit alone to authorise deployment or release.
+
+Reports expose stable check IDs, fixed explanations/actions and aggregate counts rather than secret values or driver exceptions. They never send mail, execute scanners, mutate records, enqueue jobs or start services. Mail URL/query, failover and legacy overrides are resolved without creating a transport. All eight practitioner/operational evidence gates remain explicitly not verified. File metadata cannot establish scanner suitability, provider connectivity, storage aliases, actual write permissions or successful execution. Unknown adapters and network/stream filesystem locators require an explicitly reviewed extension rather than a guessed pass.
 
 ## Imports worker and hourly schedules
 
@@ -66,7 +70,7 @@ Recovery sequence:
 
 ## Security and accessibility review cadence
 
-- Monthly: inactive users, privileged roles, failed emails, document scan failures, application updates and overdue milestones.
+- At the recorded operational review cadence: inactive users, privileged roles, failed emails, document scan failures, application updates and overdue milestones.
 - At the recorded review cadence: restore drill, access review, keyboard-only navigation, visible focus, mobile layouts, heading hierarchy and colour contrast. Treat the cadence as an approved operational decision, not evidence that a review occurred.
 - Before each release: full automated test suite, cached-view compilation, route review, dependency vulnerability review, production configuration diff and rollback rehearsal.
 - After material changes: verify that consultants cannot access website, credential, staff, audit or email-governance routes and that client users cannot access another organisation's records.

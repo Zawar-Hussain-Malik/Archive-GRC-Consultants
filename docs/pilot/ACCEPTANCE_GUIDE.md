@@ -71,6 +71,8 @@ The product design's proposed quality gates are targets for an agreed corpus, no
 
 The operations owner must provide actual evidence of the hosting root/TLS/proxy trust boundary, private storage permissions, imports worker, all three hourly commands, approved external delivery, scanner pass/quarantine/unavailable cases, and failure/restart monitoring. Command registration and configuration flags alone are insufficient.
 
+Retain a redacted `php artisan app:preflight --profile=production --json` report alongside that evidence. Its zero exit means configuration checks passed, not that any manual gate was verified. Fix reported configuration problems through the authorised commissioning process and rerun; the diagnostic itself does not repair configuration or supply missing implementation/evidence. Record the code revision and actual assessment date with the report. Use the local profile for development prerequisites, not as a substitute production profile.
+
 Record explicitly approved backup cadence/retention, recovery point/time objectives, holds, access ownership, provider/backup disposal and restore drill cadence. These values come from authorised business/contractual decisions; the earlier guide's example durations are not automatically approved requirements.
 
 Restore a paired database and private-file recovery set in an isolated environment. Validate schema/release compatibility, representative row counts and exact hashes/downloads, tenant isolation and restricted auditor grants. Confirm expired/revoked grants and applicable disposal decisions cannot silently reactivate. Full client-exit and restore-time deletion support remains a product gap to implement and validate before claiming it works.

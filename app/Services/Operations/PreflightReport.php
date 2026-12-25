@@ -3,6 +3,7 @@
 namespace App\Services\Operations;
 
 use Illuminate\Encryption\Encrypter;
+use Illuminate\Support\ConfigurationUrlParser;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Throwable;
@@ -113,7 +114,7 @@ class PreflightReport
             });
             $checks[] = $this->check('persistent_sessions', fn () => in_array(config('session.driver'), ['file', 'native', 'cookie', 'database', 'apc', 'redis', 'memcached', 'dynamodb'], true));
             $checks[] = $this->check('session_cookies', fn () => config('session.secure') === true && config('session.http_only') === true && in_array(config('session.same_site'), ['lax', 'strict'], true));
-            $checks[] = $this->check('mail_transport', fn () => $this->outboundMailer(config('mail.default')));
+            $checks[] = $this->check('mail_transport', fn () => $this->outboundMailer(config('mail.driver') ?? config('mail.default')));
             $checks[] = $this->check('mail_sender', fn () => is_string(config('mail.from.address')) && filter_var(config('mail.from.address'), FILTER_VALIDATE_EMAIL) !== false);
             $checks[] = $this->check('required_scanning', fn () => config('documents.require_malware_scan') === true);
             $checks[] = $this->check('scanner_file', function (): bool {
@@ -178,11 +179,20 @@ class PreflightReport
         if (! is_string($name) || $name === '' || $depth > 10 || isset($seen[$name])) {
             return false;
         }
-        $mailer = config('mail.mailers.'.$name);
-        if (! is_array($mailer) || ! is_string($mailer['transport'] ?? null)) {
+        $mailer = config('mail.driver') ? config('mail') : config('mail.mailers.'.$name);
+        if (! is_array($mailer)) {
             return false;
         }
-        $transport = $mailer['transport'];
+        // Match MailManager's pure configuration resolution, including URL
+        // query overrides, without constructing a transport or contacting it.
+        if (isset($mailer['url'])) {
+            $mailer = array_merge($mailer, (new ConfigurationUrlParser)->parseConfiguration($mailer));
+            $mailer['transport'] = $mailer['driver'] ?? null;
+        }
+        $transport = $mailer['transport'] ?? config('mail.driver');
+        if (! is_string($transport)) {
+            return false;
+        }
         if (in_array($transport, ['smtp', 'sendmail', 'mailgun', 'ses', 'ses-v2', 'postmark', 'resend'], true)) {
             return true;
         }

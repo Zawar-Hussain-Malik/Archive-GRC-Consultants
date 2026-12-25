@@ -39,12 +39,21 @@ The current main database has zero programmes and zero import/evidence retention
 | Client exit and disposal | Import/evidence retention and holds exist | Remaining whole-client exit/dependency disposal, provider/backup handling and restore-time deletion decisions implemented and tested. This is a product gap, not a manual check that can be signed away. |
 | Operations guide accuracy | Readiness preparation corrects imports worker/scheduler/role/rollback instructions and removes assumed fixed backup/retention/recovery targets | Operators still need to supply approved values and actual execution evidence; command usage will be added after implementation. |
 
-## Proposed engineering implementation
+## Repeatable configuration preflight
 
-The proposed `app:preflight` command will repeat safe configuration checks and keep all manual gates visible. It will not send mail, scan files, start services, migrate records or certify readiness. Its design and exact test plan are awaiting review:
+The approved `app:preflight` command repeats safe configuration checks and keeps all eight manual gates visible. It does not send mail, scan files, start services, migrate records or certify readiness. Run it from the project directory using the installed PHP executable:
+
+```text
+php artisan app:preflight
+php artisan app:preflight --profile=production --json
+```
+
+Actual execution against the unchanged development configuration returned local exit0 (6passed,0failed) and production exit1 (8passed,6failed), with8manual gates unverified in both reports. Production failures were `production_environment`, `https_url`, `session_cookies`, `mail_transport`, `required_scanning` and `scanner_file`. Invalid-profile JSON returned exit2 without reflecting the supplied value. Text mode agreed with JSON scope/exit semantics. Before/after comparisons against the preserved development SQL backup confirmed unchanged existing record counts and empty pack tables. No configuration was repaired or service started by the command.
+
+Exit0 is limited to automatic configuration checks. It cannot establish delivery, real scanner behavior, scheduler/worker operation, recoverability, practitioner coverage or a pilot outcome. Known outbound transports include effective URL/query/legacy overrides; unsupported adapters and network/stream filesystem locators fail closed. See the implementation and evidence records:
 
 - [Design](../superpowers/specs/2026-12-25-pilot-readiness-design.md)
 - [Implementation plan](../superpowers/plans/2026-12-25-pilot-readiness.md)
 - [Pilot acceptance guide](ACCEPTANCE_GUIDE.md)
 
-The guide can be used for review now. Actual practitioner approval, operational commissioning, real-client processing and the reusable command require their appropriate next steps; no status in this assessment substitutes for them.
+The guide can be used for review now. Actual practitioner approval, operational commissioning and real-client processing still require their appropriate evidence and authorisation; no status in this assessment substitutes for them.

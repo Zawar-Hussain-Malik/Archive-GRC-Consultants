@@ -220,7 +220,25 @@ Open **Client portal → Modules → ISO 27001 → Combined auditor packs**.
 
 Migration018 cannot be rolled back while auditor-role accounts exist, because older code does not understand their restricted role. An operator must explicitly migrate those accounts before removing pack support. This does not prevent ordinary additive upgrades.
 
-Practitioner review, real-client pilot acceptance, deeper automation and production commissioning remain next-stage work. These local workflows do not establish the completion gates in the original product roadmap. The [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) and [local readiness assessment](docs/pilot/READINESS_ASSESSMENT.md) record the evidence still needed. A [read-only preflight command is designed](docs/superpowers/plans/2026-12-25-pilot-readiness.md) and awaiting review; it is not implemented yet.
+Practitioner review, real-client pilot acceptance, deeper automation and production commissioning remain next-stage work. These local workflows do not establish the completion gates in the original product roadmap. The [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) and [local readiness assessment](docs/pilot/READINESS_ASSESSMENT.md) record the evidence still needed.
+
+## Read-only configuration preflight
+
+Run from the project directory after installing dependencies and configuring the application:
+
+```text
+php artisan app:preflight
+php artisan app:preflight --profile=production
+php artisan app:preflight --profile=production --json
+```
+
+If PHP is not on PATH in this XAMPP installation, replace `php` with `C:/xampp85/php/php.exe`. The default `local` profile checks the application key, database connectivity/migration state, resolved private roots and transactional imports queue. The `production` profile additionally checks production/debug mode, HTTPS URL syntax, persistent sessions/cookie flags, effective outbound mail configuration and required scanner-file configuration. It evaluates the current environment; selecting a profile never changes it.
+
+Exit `0` means automatic configuration checks passed; `1` means at least one failed; `2` means an invalid profile and no probes. **A zero exit is not production approval.** Eight manual evidence gates always remain `not_verified`: hosting/storage, worker/scheduler operation, real mail delivery, scanner operation, backup/restore, retention/client exit, practitioner mapping and measured pilot outcomes. No readiness score, certification or automatic release permission is produced.
+
+`--json` emits only a version 1 report with `scope=configuration_only`, the selected profile, verdict, stable check IDs/status/messages/next actions, pending-migration count and separate pass/fail/manual totals. It includes no configuration values, credentials, hostnames, addresses, private paths, tenant bodies or driver exception details. An invalid-profile JSON response contains only `format_version` and `error=invalid_profile`. Treat operator evidence according to the organisation's record-handling requirements.
+
+The command makes read-only database/schema queries and local filesystem metadata checks. It does not migrate/seed, dispatch work, create files/cache entries, send mail, invoke scanners, start services or contact providers. It does not instantiate remote storage adapters. Stream/UNC locators and unknown session/mail adapters fail closed and need an explicitly reviewed extension. Path/readability checks do not establish actual upload permissions, web-server aliases, TLS, scanner suitability or operational supervision. Follow the [operations guide](PRODUCTION_OPERATIONS_GUIDE.md) and [pilot acceptance guide](docs/pilot/ACCEPTANCE_GUIDE.md) for the actual evidence.
 
 ## Verification
 
