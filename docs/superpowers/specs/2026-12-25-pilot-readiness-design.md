@@ -1,6 +1,6 @@
 # Pilot readiness: configuration preflight and acceptance evidence
 
-Status: explicitly approved by the user; implementation and verification are in progress. The local read-only assessment and pilot guide are prepared.
+Status: explicitly approved by the user, implemented and locally verified. See the implementation plan and DEVELOPMENT_STATUS.md for fresh test evidence. Configuration success does not establish practitioner or production approval; all manual gates remain unverified.
 
 ## Purpose
 

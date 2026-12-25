@@ -50,7 +50,9 @@ php artisan app:preflight --profile=production --json
 
 Actual execution against the unchanged development configuration returned local exit0 (6passed,0failed) and production exit1 (8passed,6failed), with8manual gates unverified in both reports. Production failures were `production_environment`, `https_url`, `session_cookies`, `mail_transport`, `required_scanning` and `scanner_file`. Invalid-profile JSON returned exit2 without reflecting the supplied value. Text mode agreed with JSON scope/exit semantics. Before/after comparisons against the preserved development SQL backup confirmed unchanged existing record counts and empty pack tables. No configuration was repaired or service started by the command.
 
-Exit0 is limited to automatic configuration checks. It cannot establish delivery, real scanner behavior, scheduler/worker operation, recoverability, practitioner coverage or a pilot outcome. Known outbound transports include effective URL/query/legacy overrides; unsupported adapters and network/stream filesystem locators fail closed. See the implementation and evidence records:
+Exit0 is limited to automatic configuration checks. It cannot establish delivery, real scanner behavior, scheduler/worker operation, recoverability, practitioner coverage or a pilot outcome. Known outbound transports include effective URL/query/legacy overrides; unsupported adapters and network/stream filesystem locators fail closed.
+
+Local implementation verification includes25focused scenarios, both full524-test engine suites, the effective-session/sender/legacy-composite regressions and separate real-process stdout/stderr checks. See [development status](../../DEVELOPMENT_STATUS.md) for assertion totals, the intentional SQLite engine-specific skip, timings and source checkpoints. This establishes tested software contracts, not any of the unverified human/operational outcomes above. Implementation references:
 
 - [Design](../superpowers/specs/2026-12-25-pilot-readiness-design.md)
 - [Implementation plan](../superpowers/plans/2026-12-25-pilot-readiness.md)
