@@ -35,7 +35,7 @@ class OperationalCasesController extends Controller
 
             return is_scalar($old) || $old === null ? $old : $fallback;
         };
-        $users = $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer');
+        $users = $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor']);
         $authorities = (clone $users)->where(fn ($q) => $q->where('role', 'account_owner')->orWhereIn('id', $module->members()->where('role', 'approver')->select('client_user_id')));
         $search = function ($query, $key, array $selected) use ($request, $value) {
             $term = $request->query($key, '');

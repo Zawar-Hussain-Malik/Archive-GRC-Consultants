@@ -151,7 +151,7 @@ Open **Client portal → Modules → ISO 27001 → Management reviews**.
 3. Save partial drafts as needed, then submit the exact saved record. Approval requires actual meeting details, chair attendance and complete proposed actions or an explicit no-action reason. Only the named eligible chair can approve with confirmation of the recorded mandate and actual meeting. Approvers can return for corrections. Source company/scope changes require an explicit draft refresh and review.
 4. Approval issues owned follow-ups into **Compliance tasks**, including original resource decisions, due dates/timezone and reminder leads. Existing local reminders and owner/client completion review apply. Later task changes leave the approved meeting record intact. Private JSON exports include the saved review and current follow-up/history separately.
 
-Up to25actions are supported. Save before using people search. Without JavaScript, up to three blank rows are appended after each draft save until the limit; clear unused rows to remove them. Approved reviews remain immutable; only unperformed draft plans can be cancelled. The remaining operating registers and combined auditor pack are still future work.
+Up to25actions are supported. Save before using people search. Without JavaScript, up to three blank rows are appended after each draft save until the limit; clear unused rows to remove them. Approved reviews remain immutable; only unperformed draft plans can be cancelled. The additional operating workflows and combined auditor packs are described below.
 
 ## Objectives and performance measurements
 
@@ -207,6 +207,21 @@ Open the relevant register from **Client portal → Modules → ISO 27001 → In
 
 The platform records communication decisions and evidence references; it does not deliver external incident notifications, operate systems or invent legal notification deadlines.
 
+## Combined auditor packs
+
+Open **Client portal → Modules → ISO 27001 → Combined auditor packs**.
+
+1. Choose the audience, confidentiality, activity period, sections and optional exact source IDs. Name an eligible client release authority and record their actual mandate. Capture freezes approved company/scope, the available approved SoA, selected approved risk/treatment and document releases, period evidence and actual review records, and current open actions. Referenced older approved policies/methods are included separately. No consultant-only notes, conversations or unrelated tenant records are included.
+2. Read the complete frozen capture and disclosed omissions before submitting. Company/scope/SoA/current policies and open actions describe capture time; actual activity uses each source's recorded local dates. Evidence and management-review intervals overlap the selected period. Historical assessment definitions are labelled as the releases used for those results, with separate operative/source-current flags. Register approval, owner-reported treatment execution, approved residual assessments and risk acceptance/expiry/revocation are distinct. Future periods can include reviewed planned changes and finite exceptions; their approval does not establish execution.
+3. Source changes before submission/approval require an explicit new numbered capture. Only the named current authority can approve the exact release with mandate and limitations confirmations and a decision basis. A deliberately limited pack, including one without an approved SoA, can be released only with its gaps disclosed and explicitly confirmed. It is not a completeness, certification or control-effectiveness assertion. New drafts preserve prior approved releases.
+4. Staff provision active **Auditor — shared packs only** client accounts through existing client access management. The named release authority grants a specific approved revision to a same-client auditor account with an explicit UTC expiry, at most366days ahead. No invitation or email is sent by the pack screen. Auditors sign in to their shared inbox and can read/download/print only granted releases, their exact authorised attachments, and their own password-security page. They receive no ordinary workspace notifications or module rights. Other client roles retain their normal access.
+5. Every request rechecks the exact grant, release, recipient, programme, authority, expiry and withdrawal. Shares never transfer to a newer revision. Revoke one share or withdraw one selected release to stop subsequent portal access immediately. Reader JSON includes the grant scope/UTC expiry and public release decision; private preparation, return and sharing reasons remain internal. Already downloaded copies cannot be recalled and remain subject to the stated confidentiality requirements.
+6. Files stay in private retention-controlled storage. Frozen evidence metadata does not guarantee later file availability: expiry, disposal, withdrawal, required scanning and integrity are checked at download. Packs do not create permanent file copies that bypass retention. A section contains at most100items, with eligible/omitted counts; a capture is capped at16MiB and rejects larger content instead of silently shortening it. Risk decision histories and document dependencies also disclose their100item limits. Private preparation exports pin the operative body and its approval separately from bounded100revision/200decision/200share/500event histories; revision histories contain metadata rather than repeated full bodies.
+
+Migration018 cannot be rolled back while auditor-role accounts exist, because older code does not understand their restricted role. An operator must explicitly migrate those accounts before removing pack support. This does not prevent ordinary additive upgrades.
+
+Practitioner review, real-client pilot acceptance, deeper automation and production commissioning remain next-stage work. These local workflows do not establish the completion gates in the original product roadmap.
+
 ## Verification
 
 ~~~powershell
@@ -223,7 +238,7 @@ php artisan view:cache
 php vendor/laravel/pint/builds/pint --test
 ~~~
 
-The first suite uses in-memory SQLite. The second tests actual MariaDB migrations and workflows against the isolated integration database. Both use fake private storage and captured mail. The GitHub Actions workflow runs both suites on PHP 8.2 and 8.5 after push; local verification does not imply CI has run remotely.
+The first suite uses in-memory SQLite. The second tests actual MariaDB migrations and workflows against the isolated integration database, including a separate-process row-lock regression that SQLite explicitly skips. Both use synthetic records, isolated test storage/namespaces and captured mail. Run them sequentially because their fake-storage folders are shared. The GitHub Actions workflow runs both suites on PHP 8.2 and 8.5 after push; local verification does not imply CI has run remotely.
 
 ## Optional XAMPP Apache mapping
 

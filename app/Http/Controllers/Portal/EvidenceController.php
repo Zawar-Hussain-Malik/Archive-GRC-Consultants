@@ -50,7 +50,7 @@ class EvidenceController extends Controller
         $ownerTerm = $request->query('owner_search', '');
         abort_unless(is_string($ownerTerm) && mb_strlen($ownerTerm) <= 200, 422);
         $ownerId = $item?->latestRevision?->data['owner_user_id'];
-        $ownerQuery = $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer');
+        $ownerQuery = $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor']);
         $users = (clone $ownerQuery)->where('name', 'like', '%'.$ownerTerm.'%')->orderBy('id')->limit(100)->get();
         if ($ownerId) {
             $users = $users->merge((clone $ownerQuery)->whereKey($ownerId)->get())->unique('id');

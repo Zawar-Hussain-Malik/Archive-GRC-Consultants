@@ -30,7 +30,7 @@ class ComplianceAuditController extends Controller
     {
         $term = $request->query('owner_search', '');
         abort_unless(is_string($term) && mb_strlen($term) <= 200, 422);
-        $query = $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer');
+        $query = $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor']);
         $exact = preg_match('/^#([1-9][0-9]{0,17})$/D', $term, $match) ? (int) $match[1] : null;
         $users = (clone $query)->when($exact, fn ($q) => $q->whereKey($exact), fn ($q) => $q->where('name', 'like', '%'.$term.'%'))->orderBy('id')->limit(100)->get();
         $users = $users->merge((clone $query)->whereKey($selected)->get())->unique('id');

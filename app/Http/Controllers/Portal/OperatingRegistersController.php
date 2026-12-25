@@ -49,7 +49,7 @@ class OperatingRegistersController extends Controller
             }
         }
 
-        return ['programme' => $module, 'users' => $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer')->when(request()->query('owner_search'), fn ($q) => $q->where('name', 'like', '%'.mb_substr((string) request()->query('owner_search'), 0, 200).'%'))->limit(100)->get(), 'canEdit' => $this->access->canEdit($module, $request->user('client')), 'canApprove' => $this->access->canApprove($module, $request->user('client')), 'sources' => $sources, 'sourceMessage' => $sourceMessage, 'method' => $method, 'methodReady' => $methodReady, 'kinds' => IsmsRecord::KINDS, 'guard' => $this->guard];
+        return ['programme' => $module, 'users' => $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor'])->when(request()->query('owner_search'), fn ($q) => $q->where('name', 'like', '%'.mb_substr((string) request()->query('owner_search'), 0, 200).'%'))->limit(100)->get(), 'canEdit' => $this->access->canEdit($module, $request->user('client')), 'canApprove' => $this->access->canApprove($module, $request->user('client')), 'sources' => $sources, 'sourceMessage' => $sourceMessage, 'method' => $method, 'methodReady' => $methodReady, 'kinds' => IsmsRecord::KINDS, 'guard' => $this->guard];
     }
 
     public function index(Request $request, ClientModule $clientModule, string $kind = 'assets')

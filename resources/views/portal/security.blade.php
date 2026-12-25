@@ -1,4 +1,4 @@
-@extends('layouts.portal')
+@extends(auth('client')->user()->role==='auditor'?'layouts.auditor':'layouts.portal')
 
 @section('title', 'Portal security')
 

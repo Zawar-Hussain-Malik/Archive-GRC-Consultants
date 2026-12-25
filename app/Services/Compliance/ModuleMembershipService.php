@@ -20,7 +20,7 @@ class ModuleMembershipService
             abort_unless($this->access->canRead($record, $actor), 404);
             abort_unless($record->access_status === 'granted' && ($actor instanceof User ? $actor->isAdmin() : $this->access->canManageMembers($record, $actor)), 403);
             $user = ClientUser::where('client_id', $record->client_id)->whereKey($userId)->where('is_active', true)->first();
-            if (! $user || ($user->role === 'viewer' && $role !== 'viewer') || ! array_key_exists($role, ClientModuleMember::ROLES)) {
+            if (! $user || $user->role === 'auditor' || ($user->role === 'viewer' && $role !== 'viewer') || ! array_key_exists($role, ClientModuleMember::ROLES)) {
                 throw ValidationException::withMessages(['client_user_id' => 'Choose an active user from this organisation. Read-only accounts cannot receive write or approval roles.']);
             }
             $record->members()->updateOrCreate(['client_user_id' => $user->id], ['role' => $role]);

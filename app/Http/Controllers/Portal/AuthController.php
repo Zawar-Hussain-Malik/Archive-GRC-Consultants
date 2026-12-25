@@ -14,7 +14,7 @@ class AuthController extends Controller
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::guard('client')->check()) {
-            return redirect('/portal/dashboard');
+            return redirect(Auth::guard('client')->user()->role === 'auditor' ? '/portal/shared-packs' : '/portal/dashboard');
         }
 
         return view('portal.login');
@@ -47,7 +47,7 @@ class AuthController extends Controller
             'actor_email' => $clientUser->email,
         ]);
 
-        return redirect()->intended('/portal/dashboard');
+        return $clientUser->role === 'auditor' ? redirect('/portal/shared-packs') : redirect()->intended('/portal/dashboard');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FrameworkController;
 use App\Http\Controllers\Portal\AccessReviewsController;
+use App\Http\Controllers\Portal\AuditorPacksController;
 use App\Http\Controllers\Portal\AuthController as ClientAuthController;
 use App\Http\Controllers\Portal\CompanyController;
 use App\Http\Controllers\Portal\ComplianceAuditController;
@@ -48,11 +49,13 @@ use App\Http\Controllers\Portal\ProfileController as ClientProfileController;
 use App\Http\Controllers\Portal\ProgrammeDocumentController;
 use App\Http\Controllers\Portal\RequestController as ClientRequestController;
 use App\Http\Controllers\Portal\SecurityController as ClientSecurityController;
+use App\Http\Controllers\Portal\SharedPacksController;
 use App\Http\Controllers\Portal\SoaController;
 use App\Http\Controllers\Portal\SupplierReviewsController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\EnsureAssignedClientAccess;
+use App\Http\Middleware\EnsureAuditorScope;
 use App\Http\Middleware\EnsureClientUserIsActive;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Models\IsmsRecord;
@@ -79,8 +82,21 @@ Route::prefix('portal')
 
 Route::prefix('portal')
     ->as('portal.')
-    ->middleware(['auth:client', EnsureClientUserIsActive::class, 'throttle:120,1'])
+    ->middleware(['auth:client', EnsureClientUserIsActive::class, EnsureAuditorScope::class, 'throttle:120,1'])
     ->group(function (): void {
+        Route::get('shared-packs', [SharedPacksController::class, 'index'])->name('shared-packs.index');
+        Route::get('shared-packs/{share}', [SharedPacksController::class, 'show'])->whereNumber('share')->name('shared-packs.show');
+        Route::get('shared-packs/{share}/print', [SharedPacksController::class, 'show'])->whereNumber('share')->name('shared-packs.print');
+        Route::get('shared-packs/{share}/download', [SharedPacksController::class, 'download'])->whereNumber('share')->name('shared-packs.download');
+        Route::get('shared-packs/{share}/evidence/{evidence}', [SharedPacksController::class, 'attachment'])->whereNumber(['share', 'evidence'])->name('shared-packs.attachment');
+        Route::get('modules/{clientModule}/packs', [AuditorPacksController::class, 'index'])->name('packs.index');
+        Route::post('modules/{clientModule}/packs', [AuditorPacksController::class, 'store'])->name('packs.store');
+        Route::get('modules/{clientModule}/packs/{pack}', [AuditorPacksController::class, 'show'])->whereNumber('pack')->name('packs.show');
+        Route::get('modules/{clientModule}/packs/{pack}/snapshot', [AuditorPacksController::class, 'snapshot'])->whereNumber('pack')->name('packs.snapshot');
+        Route::get('modules/{clientModule}/packs/{pack}/revisions/{revision}/download', [AuditorPacksController::class, 'release'])->whereNumber(['pack', 'revision'])->name('packs.release');
+        Route::post('modules/{clientModule}/packs/{pack}/revisions/{revision}/{action}', [AuditorPacksController::class, 'revisionAction'])->whereNumber(['pack', 'revision'])->whereIn('action', ['share', 'withdraw'])->name('packs.revision-action');
+        Route::post('modules/{clientModule}/packs/{pack}/shares/{share}/revoke', [AuditorPacksController::class, 'revoke'])->whereNumber(['pack', 'share'])->name('packs.revoke');
+        Route::post('modules/{clientModule}/packs/{pack}/{action}', [AuditorPacksController::class, 'action'])->whereNumber('pack')->whereIn('action', ['capture', 'submit', 'approve', 'return'])->name('packs.action');
         Route::get('dashboard', ClientDashboardController::class)->name('dashboard');
         Route::get('company', [CompanyController::class, 'edit'])->name('company.edit');
         Route::patch('company', [CompanyController::class, 'update'])->name('company.update');

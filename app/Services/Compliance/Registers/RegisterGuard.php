@@ -39,7 +39,7 @@ class RegisterGuard
 
     public function user(ClientModule $module, int $id): ClientUser
     {
-        $user = ClientUser::whereKey($id)->where('client_id', $module->client_id)->where('is_active', true)->where('role', '!=', 'viewer')->first();
+        $user = ClientUser::whereKey($id)->where('client_id', $module->client_id)->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor'])->first();
         if (! $user) {
             throw ValidationException::withMessages(['owner_user_id' => 'Select an active non-viewer in this organisation.']);
         }

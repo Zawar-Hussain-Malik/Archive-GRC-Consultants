@@ -1,0 +1,3 @@
+@csrf
+@php($target=$target??$latest)
+<input type="hidden" name="pack_id" value="{{ $pack->id }}"><input type="hidden" name="version" value="{{ $pack->version }}"><input type="hidden" name="revision_id" value="{{ $target->id }}"><input type="hidden" name="content_hash" value="{{ $target->content_hash }}"><label><span>Reason for this exact action</span><textarea name="reason" required rows="2" maxlength="2000">{{ $formValue('reason') }}</textarea></label><label><input type="checkbox" name="confirm" value="1" required> I reviewed this exact frozen release, its scope, source dates and limitations.</label>

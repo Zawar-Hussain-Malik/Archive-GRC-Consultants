@@ -34,7 +34,7 @@ class ManagementReviewController extends Controller
         };
         $oldActions = $request->old('actions', $review?->data['actions'] ?? []);
         $actionRows = array_slice(array_values(array_map(fn ($row) => array_filter($row, fn ($value) => is_scalar($value) || $value === null), array_filter(is_array($oldActions) ? $oldActions : [], 'is_array'))), 0, 25);
-        $active = $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer');
+        $active = $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor']);
         $choices = [];
         foreach (['chair', 'owner'] as $role) {
             $term = $request->query($role.'_search', '');

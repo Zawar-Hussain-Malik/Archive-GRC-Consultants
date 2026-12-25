@@ -14,6 +14,7 @@ class PortalNotificationService
     {
         $client->clientUsers()
             ->where('is_active', true)
+            ->where('role', '!=', 'auditor')
             ->get()
             ->each(function ($clientUser) use ($type, $title, $body, $url, $data): void {
                 $preferences = $clientUser->notification_preferences ?? [];

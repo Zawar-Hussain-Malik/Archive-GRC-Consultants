@@ -43,7 +43,7 @@ class AccessReviewsController extends Controller
         };
         $term = $request->query('owner_search', '');
         abort_unless(is_string($term) && mb_strlen($term) <= 200, 422);
-        $query = $module->client->clientUsers()->where('is_active', true)->where('role', '!=', 'viewer');
+        $query = $module->client->clientUsers()->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor']);
         $exact = preg_match('/^#([1-9][0-9]{0,17})$/D', $term, $match) ? (int) $match[1] : null;
         $draft = $period?->draft ?? $period?->latestSubmission?->data ?? [];
         $rawRows = $request->old('rows', $draft['rows'] ?? [[]]);

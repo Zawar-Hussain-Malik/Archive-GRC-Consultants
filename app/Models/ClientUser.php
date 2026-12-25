@@ -15,6 +15,7 @@ class ClientUser extends Authenticatable
         'account_owner' => 'Account owner',
         'member' => 'Team member',
         'viewer' => 'Read-only viewer',
+        'auditor' => 'Auditor — shared packs only',
     ];
 
     protected $fillable = [

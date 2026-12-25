@@ -192,7 +192,7 @@ class TaskRunner
             if (! $reviews) {
                 return;
             }
-            ClientUser::where('client_id', $module->client_id)->where('is_active', true)->where('role', '!=', 'viewer')
+            ClientUser::where('client_id', $module->client_id)->where('is_active', true)->whereNotIn('role', ['viewer', 'auditor'])
                 ->where(fn ($q) => $q->where('role', 'account_owner')->orWhereExists(fn ($m) => $m->selectRaw('1')->from('client_module_members')->whereColumn('client_user_id', 'client_users.id')->where('client_module_id', $module->id)->where('role', 'approver')))
                 ->orderBy('id')->chunkById(100, function ($approvers) use ($module, $reviews) {
                     foreach ($approvers as $recipient) {
@@ -206,7 +206,7 @@ class TaskRunner
 
     private function notify(ClientModule $module, ComplianceTask $task, ClientUser $recipient, string $today, string $stage): void
     {
-        if (! $recipient->is_active || $recipient->role === 'viewer' || $recipient->client_id !== $module->client_id || ($recipient->notification_preferences['portal_updates'] ?? true) === false) {
+        if (! $recipient->is_active || in_array($recipient->role, ['viewer', 'auditor'], true) || $recipient->client_id !== $module->client_id || ($recipient->notification_preferences['portal_updates'] ?? true) === false) {
             return;
         }
         $key = hash('sha256', json_encode([$task->id, $recipient->id, $task->getRawOriginal('due_at'), $today, $stage]));

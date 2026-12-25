@@ -18,7 +18,7 @@ class ComplianceAccess
             return $actor->isAdmin() || ($actor->isConsultant() && DB::table('client_staff_assignments')->where('client_id', $module->client_id)->where('user_id', $actor->id)->exists());
         }
 
-        return $actor->client_id === $module->client_id && ! in_array($module->access_status, ['blocked', 'requested'], true);
+        return $actor->role !== 'auditor' && $actor->client_id === $module->client_id && ! in_array($module->access_status, ['blocked', 'requested'], true);
     }
 
     public function canEdit(ClientModule $module, ClientUser|User $actor): bool
