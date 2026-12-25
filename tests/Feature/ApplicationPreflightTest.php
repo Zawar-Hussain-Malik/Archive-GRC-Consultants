@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Mockery;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class ApplicationPreflightTest extends TestCase
@@ -404,6 +405,123 @@ class ApplicationPreflightTest extends TestCase
             $this->assertSame(1, $exit);
             $this->assertSame('fail', $this->checks($report)['import_queue_connection']['status']);
             $this->assertStringNotContainsString('PRIVATE-', $raw);
+        }
+    }
+
+    public function test_cache_backed_sessions_validate_the_effective_store_without_resolving_it(): void
+    {
+        $this->production();
+        Cache::spy();
+        config(['cache.stores.private_file' => ['driver' => 'file'], 'cache.stores.private_redis' => ['driver' => 'redis'], 'cache.stores.volatile' => ['driver' => 'array']]);
+        foreach ([
+            ['memcached', 'array', 'fail'], ['memcached', 'missing', 'fail'], ['memcached', ['PRIVATE-STORE'], 'fail'],
+            ['dynamodb', 'volatile', 'fail'], ['apc', 'volatile', 'fail'], ['memcached', 'private_file', 'pass'],
+            ['redis', 'private_file', 'fail'], ['redis', 'private_redis', 'pass'], ['redis', null, 'pass'],
+            ['file', 'array', 'pass'], ['database', 'array', 'pass'],
+        ] as [$driver, $store, $expected]) {
+            config(['session.driver' => $driver, 'session.store' => $store]);
+            [, $report, $raw] = $this->report('production');
+            $this->assertSame($expected, $this->checks($report)['persistent_sessions']['status']);
+            $this->assertStringNotContainsString('PRIVATE-STORE', $raw);
+        }
+        config(['session.driver' => 'redis', 'session.store' => 'private_redis', 'session.connection' => ['PRIVATE-CONNECTION']]);
+        [, $report] = $this->report('production');
+        $this->assertSame('fail', $this->checks($report)['persistent_sessions']['status']);
+        config(['session.connection' => '']);
+        [, $report] = $this->report('production');
+        $this->assertSame('pass', $this->checks($report)['persistent_sessions']['status']);
+        config(['session.connection' => '0']);
+        [, $report] = $this->report('production');
+        $this->assertSame('pass', $this->checks($report)['persistent_sessions']['status']);
+        config(['session.driver' => 'memcached', 'session.store' => '0', 'cache.stores.0' => ['driver' => 'array']]);
+        [, $report] = $this->report('production');
+        $this->assertSame('pass', $this->checks($report)['persistent_sessions']['status']);
+        config(['cache.stores.memcached.driver' => 'array', 'cache.stores.0.driver' => 'file']);
+        [, $report] = $this->report('production');
+        $this->assertSame('fail', $this->checks($report)['persistent_sessions']['status']);
+        Cache::shouldNotHaveReceived('store');
+    }
+
+    public function test_effective_root_mailer_sender_uses_framework_override_precedence(): void
+    {
+        $this->production();
+        foreach ([
+            ['sender@example.test', ['address' => 'PRIVATE-INVALID', 'name' => 'Synthetic'], null, 'fail'],
+            ['PRIVATE-GLOBAL-INVALID', ['address' => 'selected@example.test', 'name' => 'Synthetic'], null, 'pass'],
+            ['sender@example.test', ['name' => 'Synthetic'], null, 'fail'],
+            ['sender@example.test', null, null, 'fail'],
+            ['sender@example.test', ['address' => 'selected@example.test', 'name' => ['PRIVATE-NAME']], null, 'fail'],
+            ['sender@example.test', false, 'smtp://private-host?from[address]=PRIVATE-INVALID&from[name]=Synthetic', 'fail'],
+            ['PRIVATE-GLOBAL-INVALID', false, 'smtp://private-host?from[address]=selected%40example.test&from[name]=Synthetic', 'pass'],
+        ] as [$global, $override, $url, $expected]) {
+            config(['mail.from' => ['address' => $global, 'name' => 'Synthetic'], 'mail.mailers.smtp' => ['transport' => 'smtp']]);
+            if ($override !== false) {
+                config(['mail.mailers.smtp.from' => $override]);
+            }
+            if ($url !== null) {
+                config(['mail.mailers.smtp.url' => $url]);
+            }
+            [, $report, $raw] = $this->report('production');
+            $this->assertSame($expected, $this->checks($report)['mail_sender']['status']);
+            foreach (['PRIVATE-', 'private-host', 'selected@example.test', 'sender@example.test'] as $secret) {
+                $this->assertStringNotContainsString($secret, $raw);
+            }
+        }
+    }
+
+    public function test_legacy_composite_members_honor_framework_transport_names_and_capture_fallback(): void
+    {
+        $this->production();
+        foreach (['failover', 'roundrobin'] as $driver) {
+            foreach ([['smtp', 'sendmail'], ['smtp', 'log']] as $members) {
+                config(['mail.driver' => $driver, 'mail.mailers' => $members]);
+                [$exit, $report] = $this->report('production');
+                $this->assertSame(in_array('log', $members, true) ? 1 : 0, $exit);
+                $this->assertSame(in_array('log', $members, true) ? 'fail' : 'pass', $this->checks($report)['mail_transport']['status']);
+            }
+        }
+    }
+
+    public function test_actual_cli_stdout_and_stderr_redact_secret_bearing_invalid_configuration(): void
+    {
+        $script = <<<'PHP'
+if (getenv('APP_ENV') !== 'testing' || getenv('DB_CONNECTION') !== 'sqlite' || getenv('DB_DATABASE') !== ':memory:') { exit(3); }
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+// Cached configuration must not redirect fixture creation to an application DB.
+$fixture = Illuminate\Support\Facades\DB::connection();
+if ($fixture->getDriverName() !== 'sqlite' || $fixture->getDatabaseName() !== ':memory:') { exit(3); }
+$settings = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+$app->usePublicPath($settings['public']);
+config($settings['config']);
+$app->instance('env', 'production');
+// Isolated in-memory fixture setup only; no application migrations run.
+$repository = $app->make('migration.repository');
+$repository->createRepository();
+Illuminate\Support\Facades\Schema::create('jobs', fn ($table) => $table->id());
+foreach (array_keys($app->make('migrator')->getMigrationFiles(database_path('migrations'))) as $name) { $repository->log($name, 1); }
+config($settings['fault']);
+$input = new Symfony\Component\Console\Input\ArrayInput(['command' => 'app:preflight', '--profile' => 'production', '--json' => true]);
+exit($kernel->handle($input, new Symfony\Component\Console\Output\ConsoleOutput));
+PHP;
+        $base = ['app.key' => 'base64:'.base64_encode(str_repeat('k', 32)), 'app.cipher' => 'AES-256-CBC', 'app.debug' => false, 'app.url' => 'https://preflight.example.test', 'filesystems.disks.local.driver' => 'local', 'filesystems.disks.local.root' => $this->sandbox.'/private', 'documents.disk' => 'local', 'documents.require_malware_scan' => true, 'documents.scanner_path' => PHP_BINARY, 'queue.connections.database.driver' => 'database', 'queue.connections.database.connection' => null, 'queue.connections.database.table' => 'jobs', 'session.driver' => 'file', 'session.secure' => true, 'session.http_only' => true, 'session.same_site' => 'lax', 'mail.default' => 'smtp', 'mail.driver' => null, 'mail.mailers.smtp' => ['transport' => 'smtp'], 'mail.from' => ['address' => 'sender@example.test', 'name' => 'Synthetic']];
+        foreach ([['mail.mailers.smtp.from' => ['address' => 'PRIVATE-INVALID-SENDER', 'name' => 'Synthetic']], ['database.default' => 'PRIVATE-CONNECTION', 'mail.mailers.smtp.url' => 'smtp://PRIVATE-USER:PRIVATE-PASSWORD@private-host?driver[]=log']] as $fault) {
+            $process = new Process([PHP_BINARY, '-r', $script], base_path(), ['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'DB_URL' => '']);
+            $process->setTimeout(20)->setInput(json_encode(['public' => $this->sandbox.'/public', 'config' => $base, 'fault' => $fault], JSON_THROW_ON_ERROR));
+            $exit = $process->run();
+            $stdout = $process->getOutput();
+            $stderr = $process->getErrorOutput();
+            $this->assertSame('', $stderr, 'Malformed configuration must not write driver details to process stderr.');
+            $this->assertSame(1, $exit);
+            $report = json_decode($stdout, true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame('configuration_failed', $report['verdict']);
+            $this->assertCount(14, $report['checks']);
+            $this->assertCount(8, $report['manual_gates']);
+            foreach (['PRIVATE-', 'private-host', $this->sandbox] as $secret) {
+                $this->assertStringNotContainsString($secret, $stdout.$stderr);
+            }
         }
     }
 }

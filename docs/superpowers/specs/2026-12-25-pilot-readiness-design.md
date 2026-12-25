@@ -39,14 +39,14 @@ Production profile also checks:
 | --- | --- |
 | `production_environment` | Actual application environment is production and debug is false. |
 | `https_url` | Canonical application URL is syntactically HTTPS with a host and no embedded user credentials. No network request or certificate claim. |
-| `persistent_sessions` | The selected configured session driver is persistent, not `array`/`null`. |
+| `persistent_sessions` | The selected session driver/effective cache store is a supported persistent backend. Reject missing/volatile/unsupported stores; Redis session overrides must select a Redis store and configured connection. Inspect metadata without resolving cache clients. |
 | `session_cookies` | Secure and HTTP-only flags are true, with explicit `lax` or `strict` SameSite for the current portal. |
 | `mail_transport` | Configured transport graph has only known outbound transports. `log`, `array`, unknown transports, cycles or missing members fail. Resolve failover/roundrobin members, with at most 10 levels; do not send mail or test provider connectivity. |
-| `mail_sender` | Configured sender has valid email syntax; domain ownership/delivery remain manual. |
+| `mail_sender` | Effective root-mailer sender object (selected-mailer/URL override, otherwise global fallback) has valid email syntax and a nullable/string name. Domain ownership/delivery remain manual. An explicitly null/malformed override does not fall back. |
 | `required_scanning` | Required malware scanning is enabled. |
 | `scanner_file` | Configured scanner is an existing executable file. Do not execute it; its suitability, signatures and operation remain manual. |
 
-Known outbound transports for this installed application: smtp, sendmail, mailgun, ses, ses-v2, postmark and resend. Resolve effective mail URL/query and legacy-driver overrides using the installed framework's pure configuration parser, without constructing a transport. Malformed configuration must become a redacted failed row, not a crash or accidental pass. A database failure must not prevent the report's unrelated checks from completing. Dependent checks fail with a fixed explanation when their prerequisite cannot be examined.
+Known outbound transports for this installed application: smtp, sendmail, mailgun, ses, ses-v2, postmark and resend. Resolve effective mail URL/query and legacy-driver overrides using the installed framework's pure configuration parser, without constructing a transport. Legacy composite members use their names as transport overrides, matching MailManager. Root sender overrides follow MailManager's exact presence/fallback rules. Malformed configuration must become a redacted failed row, not a crash or accidental pass. A database failure must not prevent the report's unrelated checks from completing. Dependent checks fail with a fixed explanation when their prerequisite cannot be examined.
 
 ## Manual gates that remain visible in every report
 

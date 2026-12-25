@@ -19,10 +19,10 @@ class PreflightReport
         'import_queue_connection' => ['The database import queue matches the application connection and has a table.', 'The database import queue connection or table could not be validated.', 'Check the database queue driver, matching application connection and queue table.'],
         'production_environment' => ['The application is in production mode with debug disabled.', 'Production mode with debug disabled could not be confirmed.', 'Select the intended production environment and disable debug during authorised commissioning.'],
         'https_url' => ['The canonical URL has HTTPS syntax without embedded credentials.', 'The canonical URL could not be validated as credential-free HTTPS.', 'Configure the approved canonical HTTPS URL; verify actual TLS separately.'],
-        'persistent_sessions' => ['A supported persistent session driver is selected.', 'A supported persistent session driver could not be confirmed.', 'Select and commission a supported persistent session backend.'],
+        'persistent_sessions' => ['The effective session configuration selects a supported persistent backend.', 'A supported persistent session backend could not be confirmed.', 'Check the session driver and effective cache-store override, then commission the backend.'],
         'session_cookies' => ['Secure, HTTP-only and explicit SameSite cookie settings are enabled.', 'The production cookie settings could not be confirmed.', 'Enable secure and HTTP-only cookies with the approved lax or strict SameSite setting.'],
         'mail_transport' => ['The mail transport graph contains only recognised outbound transports.', 'The mail transport graph is missing, unsupported, cyclic or includes capture-only delivery.', 'Configure supported outbound transports without log or array fallback; verify delivery separately.'],
-        'mail_sender' => ['The configured sender has valid email syntax.', 'The configured sender could not be validated.', 'Configure the approved sender; verify domain ownership and receipt separately.'],
+        'mail_sender' => ['The effective root-mailer sender has valid configuration and email syntax.', 'The effective root-mailer sender could not be validated.', 'Configure the approved sender object; verify domain ownership and receipt separately.'],
         'required_scanning' => ['Required malware scanning is enabled.', 'Required malware scanning is not enabled.', 'Enable required scanning during authorised commissioning.'],
         'scanner_file' => ['A configured executable scanner file exists.', 'A configured executable scanner file could not be found.', 'Provision the approved scanner and separately verify its operation and update lifecycle.'],
     ];
@@ -112,10 +112,10 @@ class PreflightReport
 
                 return is_array($parts) && strtolower($parts['scheme'] ?? '') === 'https' && ! empty($parts['host']) && ! array_key_exists('user', $parts) && ! array_key_exists('pass', $parts);
             });
-            $checks[] = $this->check('persistent_sessions', fn () => in_array(config('session.driver'), ['file', 'native', 'cookie', 'database', 'apc', 'redis', 'memcached', 'dynamodb'], true));
+            $checks[] = $this->check('persistent_sessions', fn () => $this->persistentSessions());
             $checks[] = $this->check('session_cookies', fn () => config('session.secure') === true && config('session.http_only') === true && in_array(config('session.same_site'), ['lax', 'strict'], true));
             $checks[] = $this->check('mail_transport', fn () => $this->outboundMailer(config('mail.driver') ?? config('mail.default')));
-            $checks[] = $this->check('mail_sender', fn () => is_string(config('mail.from.address')) && filter_var(config('mail.from.address'), FILTER_VALIDATE_EMAIL) !== false);
+            $checks[] = $this->check('mail_sender', fn () => $this->validSender());
             $checks[] = $this->check('required_scanning', fn () => config('documents.require_malware_scan') === true);
             $checks[] = $this->check('scanner_file', function (): bool {
                 $path = config('documents.scanner_path');
@@ -174,14 +174,50 @@ class PreflightReport
         return is_string($path) && $path !== '' && ! str_contains($path, "\0") && ! str_contains($path, '://') && ! str_starts_with(str_replace('\\', '/', $path), '//');
     }
 
-    private function outboundMailer(mixed $name, array $seen = [], int $depth = 1): bool
+    private function persistentSessions(): bool
     {
-        if (! is_string($name) || $name === '' || $depth > 10 || isset($seen[$name])) {
+        $driver = config('session.driver');
+        if (in_array($driver, ['file', 'native', 'cookie', 'database'], true)) {
+            return true;
+        }
+        if (! in_array($driver, ['apc', 'redis', 'memcached', 'dynamodb'], true)) {
             return false;
+        }
+        $store = config('session.store');
+        if ($store === null || $store === '' || $store === '0') {
+            $store = $driver;
+        }
+        if (! is_string($store)) {
+            return false;
+        }
+        $configuration = config('cache.stores.'.$store);
+        if (! is_array($configuration) || ! in_array($configuration['driver'] ?? null, ['file', 'database', 'redis', 'memcached', 'dynamodb'], true)) {
+            return false;
+        }
+        if ($driver === 'redis') {
+            // SessionManager calls RedisStore::setConnection on this backend.
+            if ($configuration['driver'] !== 'redis') {
+                return false;
+            }
+            $connection = config('session.connection');
+            if ($connection === null || $connection === '' || $connection === '0') {
+                $connection = 'default';
+            }
+
+            return is_string($connection) && $connection !== '' && (is_array(config('database.redis.'.$connection)) || is_array(config('database.redis.clusters.'.$connection)));
+        }
+
+        return true;
+    }
+
+    private function mailerConfiguration(mixed $name): ?array
+    {
+        if (! is_string($name) || $name === '') {
+            return null;
         }
         $mailer = config('mail.driver') ? config('mail') : config('mail.mailers.'.$name);
         if (! is_array($mailer)) {
-            return false;
+            return null;
         }
         // Match MailManager's pure configuration resolution, including URL
         // query overrides, without constructing a transport or contacting it.
@@ -189,7 +225,32 @@ class PreflightReport
             $mailer = array_merge($mailer, (new ConfigurationUrlParser)->parseConfiguration($mailer));
             $mailer['transport'] = $mailer['driver'] ?? null;
         }
-        $transport = $mailer['transport'] ?? config('mail.driver');
+
+        return $mailer;
+    }
+
+    private function validSender(): bool
+    {
+        $mailer = $this->mailerConfiguration(config('mail.driver') ?? config('mail.default'));
+        if ($mailer === null) {
+            return false;
+        }
+        // Arr::get used by MailManager falls back only when the key is absent.
+        $sender = array_key_exists('from', $mailer) ? $mailer['from'] : config('mail.from');
+
+        return is_array($sender) && is_string($sender['address'] ?? null) && filter_var($sender['address'], FILTER_VALIDATE_EMAIL) !== false && array_key_exists('name', $sender) && ($sender['name'] === null || is_string($sender['name']));
+    }
+
+    private function outboundMailer(mixed $name, array $seen = [], int $depth = 1, bool $legacyMember = false): bool
+    {
+        if (! is_string($name) || $name === '' || $depth > 10 || isset($seen[$name])) {
+            return false;
+        }
+        $mailer = $this->mailerConfiguration($name);
+        if ($mailer === null) {
+            return false;
+        }
+        $transport = $legacyMember ? $name : ($mailer['transport'] ?? config('mail.driver'));
         if (! is_string($transport)) {
             return false;
         }
@@ -202,7 +263,7 @@ class PreflightReport
         }
         $seen[$name] = true;
         foreach ($members as $member) {
-            if (! $this->outboundMailer($member, $seen, $depth + 1)) {
+            if (! $this->outboundMailer($member, $seen, $depth + 1, (bool) config('mail.driver'))) {
                 return false;
             }
         }

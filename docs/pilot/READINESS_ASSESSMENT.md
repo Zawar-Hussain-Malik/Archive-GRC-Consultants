@@ -37,7 +37,7 @@ The current main database has zero programmes and zero import/evidence retention
 | Hosting edge and private volume | Local path boundary; global trusted-proxy setting in bootstrap | Host-specific document root, HTTPS/proxy-header trust boundary, request limits and private-volume permissions validated before release. |
 | Backups and restore | Development SQL backups retained from earlier additive migrations | Paired database/private-file recovery set, agreed objectives/retention, isolated restore with hashes/downloads and recorded outcome. A SQL file alone does not establish recoverability. |
 | Client exit and disposal | Import/evidence retention and holds exist | Remaining whole-client exit/dependency disposal, provider/backup handling and restore-time deletion decisions implemented and tested. This is a product gap, not a manual check that can be signed away. |
-| Operations guide accuracy | Readiness preparation corrects imports worker/scheduler/role/rollback instructions and removes assumed fixed backup/retention/recovery targets | Operators still need to supply approved values and actual execution evidence; command usage will be added after implementation. |
+| Operations guide accuracy | Imports worker/scheduler/role/rollback instructions and explicit commissioning decisions are documented, together with available preflight usage and exit limits | Operators still need to supply approved values and actual execution evidence; a documented command is not a commissioned control. |
 
 ## Repeatable configuration preflight
 
